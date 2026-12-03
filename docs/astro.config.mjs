@@ -2,9 +2,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
 
-// DOCS_SITE and DOCS_BASE come from the release workflow's Pages job. Without them the site builds for the
-// root of an unnamed host (.invalid is reserved for exactly this), as CI and local builds do.
-const site = process.env.DOCS_SITE || 'https://ashlar.invalid';
+const site = process.env.DOCS_SITE || 'https://kurvball.github.io';
 const base = (process.env.DOCS_BASE || '').replace(/\/+$/, '');
 
 export default defineConfig({

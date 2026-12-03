@@ -15,7 +15,8 @@ lines.
 - **A tag** `vX.Y.Z` on the commit that holds that version.
 - **A GitHub Release** for the tag, its notes the version's section of `CHANGELOG.md`, with the package's
   tarball (`kurvball-ashlar-X.Y.Z.tgz`, what `pnpm pack` makes) attached.
-- **npm** and **the docs on GitHub Pages**: written, switched off; see [Switches](#switches).
+- **The docs** on GitHub Pages, at https://kurvball.github.io/ashlar/, built from the release's tag.
+- **npm**: written, switched off; see [Switches](#switches).
 
 The private docs package, `ashlar-docs`, is never versioned or tagged (`ignore` in `.changeset/config.json`).
 
@@ -115,7 +116,8 @@ You can also write the file by hand:
    - publishes to npm only when that switch is on, under the dist-tag `latest`, unless that version is there;
    - writes the tag to the file `CHANGESETS_OUTPUT` names, as a `git-tag` event, which is how the Changesets
      action learns that something was released (its `published` output);
-   - deploys the docs to GitHub Pages only when that switch is on.
+   - then, from `main` and while `DOCS_PAGES` is `true`, the Release workflow's `docs` job calls
+     `docs.yml` with the new tag, which builds the docs from it and deploys them to GitHub Pages.
 
 Each step skips only itself when it is already done, so **a release that fails halfway is finished by
 re-running the Release workflow** on the Version Packages merge commit (Actions › Release › Re-run jobs). Do
@@ -200,13 +202,33 @@ writes an `.npmrc` that reads the token, and there is none. Nothing uses it then
 
 ### The docs on GitHub Pages
 
-Pages needs a public repository, or GitHub Pro for a private one.
+They are on: https://kurvball.github.io/ashlar/. Pages needs a public repository, or GitHub Pro for a private
+one. To switch them on elsewhere:
 
-1. In the repository's settings, under **Pages**, set the source to **GitHub Actions**.
+1. Turn Pages on with GitHub Actions as its source: `gh api -X POST repos/<owner>/<repo>/pages -f
+build_type=workflow` (or **Settings › Pages › Source: GitHub Actions**).
 2. Add the repository variable `DOCS_PAGES` = `true`.
 
-The next release from `main` builds the docs with the Pages address (`DOCS_SITE`) and path (`DOCS_BASE`,
-such as `/ashlar`) and deploys them. `docs/scripts/build.ts` moves every root link under that path.
+`.github/workflows/docs.yml` deploys them. It builds the docs from a tag, a branch or a commit (its `ref`
+input; empty means the latest release), with the Pages address (`DOCS_SITE`) and path (`DOCS_BASE`, such as
+`/ashlar`), and deploys `docs/dist`. Two things run it:
+
+- **A release from `main`**: the Release workflow's `docs` job calls it with the new tag, so the site always
+  shows what was last released.
+- **You, at any time**, to deploy without a release, for a fix to the docs alone or after switching Pages on:
+
+  ```bash
+  gh workflow run docs.yml
+  gh workflow run docs.yml -f ref=v1.1.1
+  ```
+
+  Run it from `main` (the default): the `github-pages` environment deploys only from the default branch.
+
+Pages serves the site under `/ashlar/`, while the Markdown links from the root (`/concepts/feature-map/`).
+`docs/scripts/build.ts` moves every root link under the path once the site is built, Starlight's pages, the
+Markdown and the components alike, then checks every internal link and asset of the built site: each must
+lead to a file, and each `#anchor` to an id on its page, or the build fails. CI builds the docs both ways, at
+`/` and under `/ashlar`.
 
 ## Repository settings the workflow needs
 
@@ -223,8 +245,10 @@ Rehearse and other projects can take this pipeline as it is. What to change:
 - `.changeset/config.json`: the `ignore` list (private packages that are never released) and `baseBranch`.
 - `pnpm-workspace.yaml`: list `'.'` when the released package is the workspace's root, or Changesets won't see
   it.
-- `release.yml`: the branches it runs on, if the default branch isn't `main`, and the docs job's build command
-  and output folder, or the job itself if there is no docs site. Which branch is the main line (the latest
+- `release.yml`: the branches it runs on, if the default branch isn't `main`, and its `docs` job, or drop that
+  job if there is no docs site.
+- `docs.yml`: the docs' build command and output folder; `docs/scripts/build.ts` for the base path and the
+  link check. Which branch is the main line (the latest
   release, the `latest` dist-tag, the docs) comes from the repository's default branch, which the workflow
   passes to `scripts/release.ts` as `RELEASE_MAIN_BRANCH`.
 - `ci.yml`: a `workflow_dispatch` trigger, the changeset check, and `fetch-depth: 0`.
