@@ -42,3 +42,8 @@ jobs:
       - run: pnpm build
       - run: pnpm smoke
       - run: pnpm docs:build
+      - name: The docs under /ashlar, as GitHub Pages serves them
+        if: matrix.node == 24
+        run: pnpm docs:build
+        env:
+          DOCS_BASE: /ashlar

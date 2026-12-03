@@ -1,0 +1,61 @@
+name: Docs
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The tag, branch or commit to build the docs from. Empty means the latest release.
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      ref:
+        description: The tag, branch or commit to build the docs from. Empty means the latest release.
+        type: string
+        required: false
+        default: ''
+
+jobs:
+  deploy:
+    name: Deploy the docs to GitHub Pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Choose what to build
+        id: which
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          if [ -z "$REF" ]; then REF=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name); fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "The docs build from $REF."
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.which.outputs.ref }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: pnpm docs:build
+        env:
+          DOCS_SITE: ${{ steps.pages.outputs.origin }}
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
