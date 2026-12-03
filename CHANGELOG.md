@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.1.1
+
+_Released 2026-12-03._
+
+### Patch Changes
+
+- The docs are on GitHub Pages at https://kurvball.github.io/ashlar/, and package.json's homepage points there. Every docs build checks each internal link and anchor of the built site.
+
 ## 1.1.0
 
 _Released 2026-12-03._
