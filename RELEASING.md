@@ -99,12 +99,14 @@ You can also write the file by hand:
    behind `main`: the workflow rebuilds it on every push to `main`, so a pull request that is behind means
    that run is still going or failed. Wait for it, or re-run it, rather than merging a release that lacks the
    newest changes.
-3. **Wait for its checks.** GitHub doesn't run CI for a pull request that a workflow opens or updates with
-   `GITHUB_TOKEN`: it lists a `pull_request` run for it that waits for approval (`action_required`, no jobs).
-   So the Release workflow starts CI on it with `gh workflow run ci.yml --ref changeset-release/main` right
-   after it opens or updates the pull request. That run's checks (Node 22, Node 24) show on the pull request's
-   commit and are the ones that count; approving the waiting run would only run CI a second time. No personal
-   token is needed. A commit you push to the branch yourself, such as a wording fix, runs CI as usual.
+3. **Wait for its checks.** GitHub doesn't run CI by itself for a pull request that a workflow opens or
+   updates with `GITHUB_TOKEN`: it holds that `pull_request` run for approval (`action_required`, no jobs).
+   The ruleset on `main` counts only that run's checks (**Node 22**, **Node 24**), so the Release workflow
+   approves it right after it opens or updates the pull request, and it runs. No personal token is needed. If
+   the workflow couldn't (it says so in a warning), approve it yourself: **Approve and run workflows** on the
+   pull request, or `gh api -X POST repos/kurvball/ashlar/actions/runs/<run id>/approve`. A run started with
+   `gh workflow run ci.yml` shows on the commit too, but doesn't satisfy the ruleset. A commit you push to the
+   branch yourself, such as a wording fix, runs CI as usual.
 4. **Merge it** with a merge commit. The push to `main` runs the Release workflow again. With no changesets
    left, it runs `pnpm release:publish` (`scripts/release.ts`), which:
    - stops with an error if the tag `vX.Y.Z` exists on another line (a release branch already shipped that
@@ -240,6 +242,9 @@ lead to a file, and each `#anchor` to an id on its page, or the build fails. CI 
   requests"**, so the Release workflow can open the Version Packages pull request. Turn it on for every
   repository that runs this workflow. In an organization, the organization's own Actions settings must allow
   it first.
+- A ruleset on `main` with no bypass: a pull request with its review threads resolved, the checks **Node 22**
+  and **Node 24**, merge commits only, and no force-push or deletion. With it, the Version Packages pull
+  request needs its held CI run approved, which the Release workflow does (step 3 of the release).
 - Nothing else: the workflow uses `GITHUB_TOKEN` only.
 
 ## Copying this setup to another repository

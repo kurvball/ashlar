@@ -1,5 +1,14 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/kurvball/ashlar/discussions/categories/q-a
+    about: Questions go to Discussions, where the answers stay searchable.
+  - name: Propose an idea
+    url: https://github.com/kurvball/ashlar/discussions/categories/ideas
+    about: Ideas start in Discussions. An idea the maintainer agrees to becomes an accepted issue.
+  - name: Read the docs
+    url: https://kurvball.github.io/ashlar/
+    about: How to set Ashlar up, every command, and the config.
   - name: Report a security vulnerability
     url: https://github.com/kurvball/ashlar/security/advisories/new
     about: Report it privately, never in a public issue.

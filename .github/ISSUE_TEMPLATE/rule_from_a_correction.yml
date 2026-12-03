@@ -1,7 +1,7 @@
 name: Rule from a correction
 description: An agent did something wrong, a person corrected it, and a rule should catch it next time.
 title: 'Rule: '
-labels: ['rule']
+labels: ['rule', 'needs-triage']
 body:
   - type: markdown
     attributes:

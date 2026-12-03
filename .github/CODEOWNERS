@@ -1,0 +1,5 @@
+* @daguenette
+/.github/ @daguenette
+/scripts/release.ts @daguenette
+/scripts/changelog.ts @daguenette
+/.changeset/config.json @daguenette

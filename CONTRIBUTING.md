@@ -1,8 +1,52 @@
 # Contributing to Ashlar
 
-Thank you for helping. This file says how to set up, the house rules, and how a change gets merged. By taking
-part, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). For a security problem, don't open an issue:
-see [SECURITY.md](SECURITY.md).
+Thank you for helping. This file says what is likely to be accepted, where each kind of request goes, how to
+set up, the house rules, and how a change gets merged. By taking part, you agree to the
+[Code of Conduct](CODE_OF_CONDUCT.md) and the [AI policy](AI_POLICY.md). For a security problem, don't open an
+issue: see [SECURITY.md](SECURITY.md).
+
+## What is likely to be accepted
+
+- A fix for a bug that has an issue, with a test that fails without the fix.
+- A rule from a correction: a real case where an agent did something wrong and a person corrected it. Start
+  with the **Rule from a correction** form.
+- A docs fix: a wrong command, a broken example, a typo. It needs no issue.
+- Support for a project layout Ashlar misreads, with the smallest repository that shows it.
+
+These need an issue labelled `accepted` before any code, because they change what every project gets:
+
+- a new command or option, or a new key in the config;
+- a change to a JSON output (a new shape is a major release: see [RELEASING.md](RELEASING.md));
+- a new rule, or a rule's default (a rule on by default can fail a check that passed the day before);
+- a new stack.
+
+Not accepted: a rule with no correction behind it, a rewrite for style alone, and a large generated change its
+author can't explain.
+
+## Where each request goes
+
+- **A question:** [Discussions › Q&A](https://github.com/kurvball/ashlar/discussions/categories/q-a).
+- **An idea:** [Discussions › Ideas](https://github.com/kurvball/ashlar/discussions/categories/ideas). When the
+  maintainer agrees, they open an issue labelled `accepted`.
+- **A bug:** the [bug form](https://github.com/kurvball/ashlar/issues/new?template=bug_report.yml). It is
+  labelled `needs-triage` until the maintainer looks at it.
+- **A rule from a correction:** its
+  [form](https://github.com/kurvball/ashlar/issues/new?template=rule_from_a_correction.yml).
+- **A security problem:** privately, as [SECURITY.md](SECURITY.md) says. Never in a public thread.
+- **A pull request:** it links the bug's issue, or an `accepted` issue. A docs fix or a typo links nothing.
+
+To take an `accepted` issue, say so in a comment on it. If no pull request follows within 14 days, anyone may
+take it.
+
+## Reply times
+
+One maintainer keeps these:
+
+- an issue or a pull request gets a first reply within 7 days;
+- an issue labelled `needs-info` closes after 14 days without an answer, and you can reopen it at any time;
+- a pull request closes after 30 days without an answer to a review;
+- no bot closes an accepted issue for its age;
+- a security report is acknowledged within 3 business days.
 
 ## Set up
 
@@ -23,7 +67,7 @@ pnpm install
 | `pnpm smoke`      | Packs Ashlar, installs the tarball in a fresh project and runs its commands there.                                     |
 | `pnpm docs:build` | Builds the docs site, and fails on any warning or on any internal link or anchor of the built site that leads nowhere. |
 
-All five pass before a pull request is merged, and CI runs them on Node 22 and 24.
+All six pass before a pull request is merged, and CI runs them on Node 22 and 24.
 
 To run Ashlar from source, without a build: `node src/cli.ts check`.
 
@@ -115,6 +159,13 @@ Never edit the version in `package.json` or `CHANGELOG.md` by hand: the release 
 
 ## Branches and pull requests
 
+- Everything goes through a pull request, the maintainer's own changes included. A ruleset on `main`, with
+  no bypass, requires a pull request with every review thread resolved and the checks **Node 22** and
+  **Node 24** passing, and blocks force-pushes and deleting `main`.
 - One pull request per change, from its own branch off `main`.
-- The pull request template asks what changed, why, how it was checked, and what a person tries. Fill it in.
-- A pull request is merged with a merge commit: no squash and no rebase, so every commit keeps its message.
+- The pull request template asks for the linked issue, what changed and why, how it was checked, what a
+  person tries, how AI was used, and the changeset. Fill it in.
+- The changeset says what users will notice, and thanks an outside contributor by handle ("Thanks @name.").
+- Leave "Allow edits by maintainers" on, so the maintainer can finish your branch.
+- A pull request is merged with a merge commit: squash and rebase are off, so every commit keeps its message.
+  Its branch is deleted on merge.

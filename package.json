@@ -13,7 +13,7 @@
     "onboarding",
     "typescript"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "David-Alexandre Guenette",
   "repository": {
     "type": "git",

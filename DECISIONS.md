@@ -5,8 +5,10 @@ plain decision. Add a line only on a person's word. `ashlar onboard` reads them 
 `onboarding/`, and `ashlar brief` gives each agent the ones for its area.
 
 - 2026-12-03 @daguenette [*] owner: @daguenette
-- 2026-12-03 @daguenette [*] Ashlar is David's own project, built as open source.
-- 2026-12-03 @daguenette [*] No LICENSE file until a licence is chosen: the README says "Licence: to be decided".
+- 2026-12-03 @daguenette [*] Ashlar is made by Kurvball as open source, at kurvball/ashlar.
+- 2026-12-03 @daguenette [*] MIT, copyright Kurvball, as for every Kurvball open-source project.
+- 2026-12-03 @daguenette [*] Questions and ideas go to GitHub Discussions, not Discord; issues are for bugs and accepted work.
+- 2026-12-03 @daguenette [*] Security escalations and conduct reports go to oss@kurvball.ca; security reports start in GitHub's private vulnerability reporting.
 - 2026-12-03 @daguenette [*] The command stays `ashlar`, and the package is not published to npm.
 - 2026-12-03 @daguenette [*] Other tools read Ashlar only through commands that print JSON, and never require it.
 - 2026-12-03 @daguenette [*] Rehearse never requires Ashlar: Ashlar fills Rehearse's blocks for the projects that use Ashlar.

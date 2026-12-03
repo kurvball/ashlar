@@ -1,12 +1,12 @@
 name: Bug report
 description: Ashlar did something wrong, or something it shouldn't.
 title: 'Bug: '
-labels: ['bug']
+labels: ['bug', 'needs-triage']
 body:
   - type: markdown
     attributes:
       value: |
-        One bug per issue, please. For a security problem, don't open an issue: see the [security policy](https://github.com/kurvball/ashlar/security/policy).
+        One bug per issue, please. A question or an idea goes to [Discussions](https://github.com/kurvball/ashlar/discussions) instead. For a security problem, don't open an issue: see the [security policy](https://github.com/kurvball/ashlar/security/policy). Write the report yourself: see the [AI policy](https://github.com/kurvball/ashlar/blob/main/AI_POLICY.md).
   - type: textarea
     id: ran
     attributes:
@@ -47,7 +47,7 @@ body:
     attributes:
       label: Ashlar version
       description: The `version` in `node_modules/@kurvball/ashlar/package.json`.
-      placeholder: 0.1.0
+      placeholder: 1.1.1
     validations:
       required: true
   - type: input
