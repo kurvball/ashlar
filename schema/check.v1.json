@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/check.v1.json",
+  "title": "ashlar check --json",
+  "description": "Whether any file's count rose above the baseline, each rule's totals, and every rise with its breaks.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "seconds": {
+      "type": "number"
+    },
+    "files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "baseline": {
+      "enum": ["held", "taken", "shrunk", "risen", "none"]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "baseline": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["rule", "count", "baseline"],
+        "additionalProperties": false
+      }
+    },
+    "rises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "baseline": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "breaks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "column": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fresh": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["file", "line", "column", "size", "fresh"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["rule", "file", "count", "baseline", "message", "breaks", "added"],
+        "additionalProperties": false
+      }
+    },
+    "taken": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "baseline": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["rule", "file", "count", "baseline"],
+        "additionalProperties": false
+      }
+    },
+    "slack": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "moves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": ["from", "to"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "ok", "seconds", "files", "baseline", "rules", "rises", "taken", "slack", "moves"],
+  "additionalProperties": false
+}

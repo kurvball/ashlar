@@ -1,0 +1,142 @@
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { USAGE } from '../../src/usage.ts';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const CONTENT = fileURLToPath(new URL('../src/content/docs/', import.meta.url));
+
+function write(path: string, text: string): void {
+  const file = join(CONTENT, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+}
+
+const coded = (text: string): string =>
+  text.replace(
+    /\S*<[^>\s]+>\S*|--[a-z][a-z-]*|\.claude\/\S+/g,
+    (token) => `\`${token.replace(/[.,]$/, '')}\`${/[.,]$/.test(token) ? token.slice(-1) : ''}`,
+  );
+
+function cli(): string {
+  const blocks: { command: string; says: string[] }[] = [];
+  for (const line of USAGE.split('\n').slice(1)) {
+    if (line.startsWith('  ashlar ')) blocks.push({ command: line.trim(), says: [] });
+    else if (line.trim() && blocks.length > 0) blocks.at(-1)!.says.push(line.trim());
+  }
+  const sections: string[] = [];
+  let last = '';
+  for (const block of blocks) {
+    const name = block.command.split(' ')[1]!;
+    if (name !== last) sections.push(`## ashlar ${name}`, '');
+    last = name;
+    sections.push('```sh', block.command, '```', '');
+    if (block.says.length > 0) sections.push(coded(block.says.join(' ')), '');
+  }
+  return [
+    '---',
+    'title: CLI',
+    'description: Every ashlar command and its flags, generated from the usage text the command prints.',
+    '---',
+    '',
+    'Run every command from inside the repository, through your package manager: `pnpm exec ashlar`,',
+    '`yarn ashlar` or `npx --no-install ashlar`. Ashlar finds `ashlar.config.ts` in the folder you run it from',
+    'or the nearest one above it.',
+    '',
+    '| Exit code | Means |',
+    '| --- | --- |',
+    '| 0 | It did what it was asked, and nothing failed. |',
+    '| 1 | It ran, and something failed: a count rose, a reach stopped, the guide is stale. |',
+    '| 2 | It couldn’t run: the config or the command line is wrong. It says why on stderr. |',
+    '',
+    'Every command that takes `--json` prints one JSON object (or, for `drive --all`, one array) with a',
+    '`version`. See [JSON outputs](/reference/json/).',
+    '',
+    ...sections,
+  ].join('\n');
+}
+
+interface Schema {
+  title?: string;
+  description?: string;
+  type?: string | string[];
+  const?: unknown;
+  enum?: unknown[];
+  properties?: Record<string, Schema>;
+  required?: string[];
+  items?: Schema;
+  anyOf?: Schema[];
+  $ref?: string;
+  $defs?: Record<string, Schema>;
+  pattern?: string;
+}
+
+const plural = (type: string): string => (/^[a-z]+$/.test(type) ? `${type}s` : type);
+
+function typeOf(schema: Schema): string {
+  if (schema.const !== undefined) return `\`${JSON.stringify(schema.const)}\``;
+  if (schema.enum) return schema.enum.map((value) => `\`${JSON.stringify(value)}\``).join(' or ');
+  if (schema.anyOf) return schema.anyOf.map(typeOf).join(' or ');
+  if (schema.$ref) return schema.$ref.split('/').at(-1)!;
+  if (schema.type === 'array') return `list of ${schema.items ? plural(typeOf(schema.items)) : 'values'}`;
+  if (Array.isArray(schema.type)) return schema.type.join(' or ');
+  return schema.type ?? 'value';
+}
+
+function fields(schema: Schema, prefix = ''): string[] {
+  const rows: string[] = [];
+  for (const [key, value] of Object.entries(schema.properties ?? {})) {
+    const path = `${prefix}${key}`;
+    rows.push(`| \`${path}\` | ${typeOf(value)} |`);
+    if (value.type === 'object') rows.push(...fields(value, `${path}.`));
+    if (value.type === 'array' && value.items?.type === 'object')
+      rows.push(...fields(value.items, `${path}[].`));
+  }
+  return rows;
+}
+
+function json(): string {
+  const folder = join(ROOT, 'schema');
+  const sections: string[] = [];
+  for (const file of readdirSync(folder).sort()) {
+    const schema = JSON.parse(readFileSync(join(folder, file), 'utf8')) as Schema;
+    const body = schema.$defs?.run && schema.anyOf ? schema.$defs.run : schema;
+    sections.push(`## ${schema.title}`, '', `${schema.description} Schema: \`schema/${file}\`.`, '');
+    if (body !== schema) sections.push('It prints one of these objects, or a list of them with `--all`.', '');
+    sections.push('| Field | Type |', '| --- | --- |', ...fields(body), '');
+  }
+  return [
+    '---',
+    'title: JSON outputs',
+    'description: What each command prints with --json, generated from the JSON Schemas Ashlar ships.',
+    '---',
+    '',
+    'Every command that takes `--json` prints one JSON value on stdout and nothing else. Each carries a',
+    '`version` and has a JSON Schema in `schema/`, shipped in the package as `@kurvball/ashlar/schema/<name>.v1.json`.',
+    'Two answer to Rehearse rather than to Ashlar: `dependents` and `rehearse` carry Rehearse’s `v`, and follow',
+    'its contract.',
+    'A new field is added without a new version; a field that changes or goes raises the version.',
+    'Tools such as Rehearse read these and nothing else.',
+    '',
+    ...sections,
+  ].join('\n');
+}
+
+function changelog(): string {
+  const text = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
+  const body = text.slice(text.indexOf('\n## '));
+  return [
+    '---',
+    'title: Changelog',
+    'description: What changed in each version of Ashlar, copied from CHANGELOG.md.',
+    '---',
+    '',
+    'Ashlar follows [semantic versioning](https://semver.org/spec/v2.0.0.html), and this page is',
+    '`CHANGELOG.md`.',
+    body,
+  ].join('\n');
+}
+
+write('reference/cli.md', cli());
+write('reference/json.md', json());
+write('changelog.md', changelog());

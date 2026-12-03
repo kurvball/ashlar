@@ -1,0 +1,55 @@
+name: Rule from a correction
+description: An agent did something wrong, a person corrected it, and a rule should catch it next time.
+title: 'Rule: '
+labels: ['rule']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every Ashlar rule comes from a correction. Give one real case: it becomes the rule's test, and the rule gets an entry in `ledger.json`. Leave out anything private.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What did an agent do wrong?
+      description: What it wrote, and what a person had to correct. Counts help, such as "130 effects in 39 files".
+      placeholder: An agent cleared a "Copied" flag with a useEffect and a setTimeout inside a feature, and the flag flickered.
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: The case's file
+      description: Where the code was, from the repository's root.
+      placeholder: src/features/turns/copyButton.tsx
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The case's code
+      description: The smallest piece of that file that shows it.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: says
+    attributes:
+      label: What should the rule say instead?
+      description: The message an agent reads when the rule fires. Say what to do, not only what not to do.
+      placeholder: A flag that clears itself uses a hook from primitives/, not an effect and a timer.
+    validations:
+      required: true
+  - type: textarea
+    id: replaces
+    attributes:
+      label: What prose does it replace?
+      description: A line in AGENTS.md, CLAUDE.md, a skill or a review comment that people keep writing. Say "None" if it replaces nothing.
+      placeholder: 'CLAUDE.md: "Never use setTimeout to clear UI state."'
+    validations:
+      required: true
+  - type: input
+    id: applies
+    attributes:
+      label: Where does it apply?
+      description: Everywhere, or which folders or kinds of folder.
+      placeholder: features

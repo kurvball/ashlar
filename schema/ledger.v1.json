@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/ledger.v1.json",
+  "title": "ashlar ledger --json",
+  "description": "Each rule and each check, the correction it came from, its case and the message agents read.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "boolean"
+          },
+          "says": {
+            "type": "string"
+          },
+          "applies": {
+            "type": "string"
+          },
+          "corrected": {
+            "type": "string"
+          },
+          "by": {
+            "enum": ["developer", "lead", "gate"]
+          },
+          "replaces": {
+            "type": ["string", "null"]
+          },
+          "case": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "test": {
+                "type": "string"
+              }
+            },
+            "required": ["file", "test"],
+            "additionalProperties": false
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "rule", "says", "applies", "corrected", "by", "replaces", "case", "message"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "entries"],
+  "additionalProperties": false
+}

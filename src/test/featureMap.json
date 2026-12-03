@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "name": "Sidebar",
+      "folder": "desktop/electron-renderer/features/sidebar",
+      "reach": [
+        { "says": "Atlas", "run": ["click", "--name", "Atlas", "--role", "treeitem"] },
+        { "says": "More", "run": ["click", "--name", "More"] },
+        { "says": "Rename…", "run": ["click", "--name", "Rename…"] },
+        { "says": "Rename project", "run": ["snapshot", "--name", "Rename project", "--role", "dialog"] }
+      ],
+      "proofs": [
+        { "file": "desktop/electron-renderer/features/sidebar/Sidebar.test.tsx" },
+        { "file": "desktop/electron-renderer/features/sidebar/rows.test.ts" }
+      ]
+    },
+    {
+      "name": "Start",
+      "folder": "desktop/electron-renderer/features/start",
+      "reach": [
+        { "says": "Meta+n", "run": ["key", "Meta+n"] },
+        { "says": "“A fix for the board”", "run": ["type", "A fix for the board"] },
+        { "says": "Enter", "run": ["key", "Enter"] },
+        { "says": "Start", "run": ["snapshot", "--name", "Start"] }
+      ],
+      "proofs": [{ "file": "desktop/electron-renderer/features/start/Start.test.tsx" }]
+    },
+    {
+      "name": "The fix",
+      "folder": "desktop/electron-renderer/features/the-fix",
+      "reach": [],
+      "proofs": []
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/rehearse.v1.json",
+  "title": "ashlar rehearse --json",
+  "description": "The blocks of rehearse.yaml Ashlar fills, each flow as Rehearse reads it, and the features with no flow. Its v is Rehearse's contract version; manifest follows Rehearse's manifest schema and each flow its flow schema.",
+  "type": "object",
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "scenarios": {
+          "type": "object",
+          "properties": {
+            "flows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "covers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": ["path", "covers"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["flows"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["version"],
+      "additionalProperties": false
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "flow": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "covers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "required": ["name", "covers", "steps"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["file", "flow"],
+        "additionalProperties": false
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["v", "manifest", "flows", "missing"],
+  "additionalProperties": false
+}

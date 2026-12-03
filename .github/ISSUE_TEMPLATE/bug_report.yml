@@ -1,0 +1,77 @@
+name: Bug report
+description: Ashlar did something wrong, or something it shouldn't.
+title: 'Bug: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One bug per issue, please. For a security problem, don't open an issue: see the [security policy](https://github.com/kurvball/ashlar/security/policy).
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The command, and the folder you ran it in.
+      placeholder: pnpm exec ashlar check --json
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What Ashlar printed, and its exit code (`echo $?`).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: The check passes, since src/total.ts has no comment.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Your ashlar.config.ts
+      description: Leave out anything private.
+      render: typescript
+  - type: textarea
+    id: case
+    attributes:
+      label: The smallest case that shows it
+      description: The files and code, or a link to a repository, that make it happen.
+  - type: input
+    id: version
+    attributes:
+      label: Ashlar version
+      description: The `version` in `node_modules/@kurvball/ashlar/package.json`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: '`node --version`'
+      placeholder: v22.18.0
+    validations:
+      required: true
+  - type: dropdown
+    id: stack
+    attributes:
+      label: Stack
+      description: The stack of the app the bug is in.
+      options:
+        - electron
+        - tauri
+        - web
+        - No app in the config
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 26, Ubuntu 24.04, Windows 11

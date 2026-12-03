@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/snapshot.v1.json",
+  "title": "ashlar snapshot --json",
+  "description": "Where things stand on one date. Never kept.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "branch": {
+      "type": ["string", "null"]
+    },
+    "commit": {
+      "type": ["string", "null"]
+    },
+    "ratchet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "baseline": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["rule", "baseline"],
+        "additionalProperties": false
+      }
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "features": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withReach": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["features", "withReach"],
+      "additionalProperties": false
+    },
+    "decisions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rules": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "questions": {
+      "type": ["integer", "null"]
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lastChange": {
+            "type": ["string", "null"]
+          },
+          "commits30": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["path", "name", "lastChange", "commits30"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "date",
+    "branch",
+    "commit",
+    "ratchet",
+    "map",
+    "decisions",
+    "rules",
+    "questions",
+    "areas"
+  ],
+  "additionalProperties": false
+}

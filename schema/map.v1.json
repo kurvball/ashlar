@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/map.v1.json",
+  "title": "ashlar map --json",
+  "description": "Each feature folder: its name, its reach as drive steps, and its proofs.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "reach": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "says": {
+                  "type": "string"
+                },
+                "run": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["says", "run"],
+              "additionalProperties": false
+            }
+          },
+          "proofs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              },
+              "required": ["file"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["name", "folder", "reach", "proofs"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "features"],
+  "additionalProperties": false
+}

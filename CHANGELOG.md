@@ -1,0 +1,179 @@
+# Changelog
+
+Every change a user would notice is written down here, newest first, and Ashlar uses
+[semantic versioning](https://semver.org/spec/v2.0.0.html). From 1.0.2 on, each version's entries are the
+changesets merged since the release before it, under its version and release date, grouped as major, minor
+and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
+[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
+
+## 1.1.0
+
+_Released 2026-12-03._
+
+### Minor Changes
+
+- The package is now `@kurvball/ashlar`, made by Kurvball (https://www.kurvball.ca), and its repository is https://github.com/kurvball/ashlar. Import from `@kurvball/ashlar` and `@kurvball/ashlar/reach`, and install the tarball `kurvball-ashlar-<version>.tgz`. The command stays `ashlar`.
+
+### Patch Changes
+
+- The docs, examples and changelog no longer name the private app Ashlar was first built in, and lead with Kurvball (https://www.kurvball.ca). CI fails when a file names a private project.
+
+## 1.0.2
+
+_Released 2026-12-03._
+
+### Patch Changes
+
+- A release pipeline: Changesets, a release workflow that tags, writes the GitHub Release and attaches the packed tarball, and RELEASING.md for releases and hotfixes.
+
+## [1.0.1] - 2026-12-03
+
+### Fixed
+
+- `ashlar drive` through Rehearse sends `rehearse drive start` after its first `stop`, as Rehearse's drive
+  needs, and takes a first `stop` that finds nothing driven (`not_running`) as nothing to stop, not as a drive
+  Rehearse lacks. A failed `start` says what Rehearse said, gives it three minutes, and stops anything it
+  left; a first `stop` that Rehearse answers at all lets the walk go on.
+- Checked against Rehearse 0.3.0's own `drive`: a reach walked to its end, a step that failed stopped with
+  Rehearse's words, and a project with no service said why `start` couldn't start it.
+
+## [1.0.0] - 2026-12-03
+
+Ashlar fills Rehearse's blocks, and driving moves to Rehearse. Kurvball and a second, private app both run on
+this version from scratch clones.
+
+### Added
+
+- `ashlar dependents <files...> --json`: every file that reaches each file through imports, and the reach
+  script of each feature those files sit in, in Rehearse's `dependents` contract. Rehearse runs it for
+  `rehearse list --affected` whenever a project has `ashlar.config.*` and an `ashlar` binary.
+- `ashlar affected --json` lists the features a change reaches (`features`), each with the reach script
+  Rehearse runs as its flow.
+- `ashlar rehearse [--json]`: the blocks of `rehearse.yaml` Ashlar fills. Each feature's reach script is a
+  flow that covers its feature's folder; `--json` adds each flow as Rehearse's flow schema reads it.
+- Gotchas guarded by Rehearse: a scenario named `*.guard.flow.yaml` or `*.guard.rehearse.yaml` is a gotcha of
+  its folder in the guide and in briefs (`onboard.guards` names other patterns), and a folder rule can point
+  at its guard with `guard:` in its frontmatter.
+- `onboard.guards` in the config, and `guard` on each folder rule in the `onboard` and `brief` JSON (null when
+  there is none).
+- `schema/dependents.v1.json` and `schema/rehearse.v1.json`, for the two commands that answer to Rehearse.
+- Rehearse's v1 schemas, vendored in `test/fixtures/rehearse/`, and tests that validate both commands'
+  output against them.
+- A guide, "Use Ashlar with Rehearse".
+
+### Changed
+
+- Driving moves to Rehearse. With a `rehearse.yaml` and no `drive` in the config, `ashlar drive` walks a
+  reach through `rehearse drive`, and says plainly when Rehearse can't answer yet; the verify skill gives a
+  project that rehearses Rehearse's own drive steps. A `drive` in the config still wins, so a project keeps its
+  own until it chooses Rehearse's. Rehearse reads flows and answers `drive` from its 0.3.0; today it reads
+  Ashlar's graph for `list --affected`.
+- Both examples' `prove.sh` run the adapter and validate its output against Rehearse's schemas, and every
+  other answer against Ashlar's own.
+
+## [0.4.0] - 2026-12-03
+
+Kurvball and a second, private app, run on Ashlar and documented.
+
+### Added
+
+- The private app's example says what that app changes to take this version: its imports, its dependency,
+  its framework detection, its rule messages, its verify skill's attach section and its onboarding owner.
+- `examples/kurvball/README.md` says what the map, `onboard` and briefs show for an API and a worker with no
+  renderer, and how Ashlar sits beside Kurvball's own architecture gate.
+- The docs' example pages give every command's answer on each clone, onboarding included.
+- Both `prove.sh` validate every answer against Ashlar's own schemas (`examples/validate.mjs`), and the
+  private app's fails if any rule's count is above zero, as that app keeps no baseline.
+- Kurvball's config leaves generated code out (`generated` in `ignore`).
+
+## [0.3.0] - 2026-12-03
+
+The docs site, and the JSON contract every command prints.
+
+### Added
+
+- A docs site in `docs/`, built with Astro Starlight: an overview, a quickstart, concepts (rules, the
+  ratchet, the feature map, corrections, onboarding), guides, a reference (the CLI, the config, the JSON
+  outputs), the examples, the agent skills and this changelog. `pnpm docs:build` fails on
+  any warning or broken link, and CI runs it.
+- A JSON Schema for each command's `--json` output in `schema/`, shipped in the package as
+  `<package>/schema/<name>.v1.json`. A test runs each command and validates what it prints.
+- The CLI reference, the JSON reference and the changelog page are generated from the usage text, the
+  schemas and this file, so they can't drift. A test checks that the config reference names every key.
+
+### Changed
+
+- `check`, `affected`, `move` and `drive` now print a `version`, as `ledger` and `map` did. The field is new;
+  nothing else in their output changed.
+
+## [0.2.0] - 2026-12-03
+
+Onboarding: the knowledge people and agents need about a codebase, from one source.
+
+### Added
+
+- `DECISIONS.md`: one line per decision a person made, with its date, owner, areas and kind (`decision`,
+  `rule`, `trust`, `access`, `owner` or `setup`). A line that doesn't parse is an error naming its line.
+- Folder rules in `.claude/rules/*.md`, scoped by Claude Code's `paths:` frontmatter, with an optional
+  `gotcha`, `owner` and `date`.
+- `ashlar onboard` writes a guide from the map, the decisions and the rules: what the system is, a page per
+  area, and every unknown as a `TODO(@owner)` question routed to its owner. `--check` fails when the guide is
+  stale or was edited by hand; `--json` prints its model, questions included.
+- `ashlar brief <paths...>` prints only what an agent needs for those files: the data rules, the rules that
+  apply there, the folder rules and gotchas, the decisions (never `access` lines), the features and the open
+  questions.
+- `ashlar snapshot` prints where things stand today. It writes nothing.
+- `ashlar skill onboard`: read your brief before you change files, and keep what people decide.
+- `onboard` in the config: `out`, `decisions`, `rules`, `owner`, `owners`, `areas`, `documents` and
+  `dataRules`.
+- A knowledge file that holds something shaped like a secret is refused, naming its file and line.
+- Ashlar onboards itself: its `DECISIONS.md`, two folder rules and its guide in `onboarding/`, checked by
+  `pnpm lint`. Both examples onboard their clones.
+
+## [0.1.0] - 2026-12-03
+
+Ashlar installs and runs on its own, from a packed tarball.
+
+### Added
+
+- The config is checked as it loads: an unknown key or a value of the wrong type gets one line naming the key,
+  and every problem is listed at once.
+- Ashlar also reads `ashlar.config.mts`, `ashlar.config.js` and `ashlar.config.mjs`.
+- `rules` in the config turns a rule off for the whole project, as in `rules: { 'no-comment': 'off' }`. No
+  comment in code can.
+- `messages` in the config replaces the message a rule prints.
+- Each stack names the packages that reach the other side, and `client-only` and `shared-is-pure` use them:
+  `electron` for Electron, `@tauri-apps/api` and `@tauri-apps/plugin-*` for Tauri, none for web. An app's
+  `bridge.packages` replaces them.
+- An app may have no renderer (`renderer: []`), as an API has none.
+- `skills.verify.attach` in the config names a file whose text becomes the verify skill's attach section.
+  Without one, the skill asks the agent to name its screens and video in its report.
+- Ashlar checks its own source with its own rules (`pnpm lint`), and a test keeps the names of the projects
+  that use it out of its source.
+- A test pins the names each entry point exports.
+- `examples/`: two projects' `ashlar.config.ts`, each with a `prove.sh` that runs Ashlar on a scratch clone
+  of it. One also seeds one break per rule and checks each fires.
+- A smoke test (`pnpm smoke`) packs Ashlar, installs the tarball in a fresh project and runs its commands there.
+- Open-source files: this changelog, a README, CONTRIBUTING, a Code of Conduct, a security policy, issue
+  templates and a pull request template.
+- CI on GitHub Actions.
+
+### Changed
+
+- The package is renamed from its name inside the app it came from to `ashlarjs`. The command stays `ashlar`.
+  Imports read `from 'ashlarjs'` and `from 'ashlarjs/reach'`.
+- Ashlar builds to `dist/`, JavaScript with type declarations, and the `ashlar` bin and the exports point
+  there.
+- `ledger.json` moved to the package root, and the package exports it as `<package>/ledger.json`.
+- Rule messages no longer name the hooks of the app Ashlar came from.
+- The verify skill ends at screens and a video. That app's own attach section moved to its example.
+- Where a project has no lockfile Ashlar knows, the skill runs `npx --no-install ashlar`, never a bare
+  `npx ashlar`, which would fetch an unrelated package. With Bun it runs `bun run ashlar`.
+
+### Removed
+
+- The Electron stack's default builds (`test/ui/**` and `*.electron.test.ts`). A config states its builds.
+
+## [0.0.0] - 2026-12-03
+
+Extracted, with its history, from the app it was first built in.

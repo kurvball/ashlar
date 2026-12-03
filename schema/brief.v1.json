@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/brief.v1.json",
+  "title": "ashlar brief --json",
+  "description": "What an agent needs before it changes the files: never an access line.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["path", "name", "owner"],
+        "additionalProperties": false
+      }
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "owner": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["path", "owner"],
+        "additionalProperties": false
+      }
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "owner": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["path", "owner"],
+        "additionalProperties": false
+      }
+    },
+    "dataRules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "message"],
+        "additionalProperties": false
+      }
+    },
+    "folderRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "gotcha": {
+            "type": ["string", "null"]
+          },
+          "text": {
+            "type": "string"
+          },
+          "guard": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["file", "title", "gotcha", "text", "guard"],
+        "additionalProperties": false
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "enum": ["decision", "rule", "trust", "setup"]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": ["date", "owner", "areas", "kind", "text"],
+        "additionalProperties": false
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "reach": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["name", "folder", "reach"],
+        "additionalProperties": false
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["owner", "reach", "know", "setup", "trust"]
+          },
+          "area": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "asks": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "kind", "area", "owner", "asks", "answer"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "paths",
+    "areas",
+    "owners",
+    "dataRules",
+    "rules",
+    "folderRules",
+    "decisions",
+    "features",
+    "questions"
+  ],
+  "additionalProperties": false
+}

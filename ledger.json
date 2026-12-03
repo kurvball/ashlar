@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "no-cross-process-import",
+      "rule": true,
+      "says": "The two processes never import each other, not even types",
+      "applies": "everywhere",
+      "corrected": "64 renderer files imported the services, 56 of them at runtime",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/boundaries.test.ts",
+        "test": "the renderer's subjects.tsx imported taskWords from the services at runtime"
+      },
+      "message": "The two processes never import each other, not even types. Put the contract in `shared/`."
+    },
+    {
+      "id": "shared-is-pure",
+      "rule": true,
+      "says": "shared/ holds types and pure functions",
+      "applies": "shared/",
+      "corrected": "taskWords moved to shared/ while it still imported the store's types",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/boundaries.test.ts",
+        "test": "taskWords moved to shared/ while it still imported the store's types"
+      },
+      "message": "`shared/` holds types and pure functions: no `node:`, React, DOM or the packages that reach the other side, and nothing that runs on import."
+    },
+    {
+      "id": "public-api-only",
+      "rule": true,
+      "says": "Another feature or area is imported through its index.ts",
+      "applies": "features and service areas",
+      "corrected": "223 imports reached past another service folder's index.ts",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/boundaries.test.ts",
+        "test": "the phase gate reached past git's index for its host"
+      },
+      "message": "Import another feature or area through its `index.ts`. If you need something inside it, it belongs in its index or in `shared/`."
+    },
+    {
+      "id": "no-effect",
+      "rule": true,
+      "says": "No useEffect in features: a hook from primitives/, named for what it does, instead",
+      "applies": "features",
+      "corrected": "130 effects in 39 renderer files, four of them separate clocks redrawing the time",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/features.test.ts",
+        "test": "the turns' Copied flag cleared by an effect"
+      },
+      "message": "`useEffect` belongs to `client/` and `primitives/`. A feature that needs one needs a hook in `primitives/`, named for what it does, instead."
+    },
+    {
+      "id": "no-timer",
+      "rule": true,
+      "says": "No timers in features: a hook from primitives/, named for what it waits on, instead",
+      "applies": "features",
+      "corrected": "A setTimeout(…, 0) added for one flicker grew to 183 timers, and six places moved focus after a render, each in its own way",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/features.test.ts",
+        "test": "the column's sheet focused two frames later"
+      },
+      "message": "A timer patches over a render you don't control. Use a hook from `primitives/`, named for what it waits on."
+    },
+    {
+      "id": "no-dom-query",
+      "rule": true,
+      "says": "Features reach an element by its ref, not by a selector",
+      "applies": "features",
+      "corrected": "The column found its pressed switch by a selector",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/features.test.ts",
+        "test": "the column found its pressed switch by a selector"
+      },
+      "message": "Reach an element by its ref, not by `querySelector`."
+    },
+    {
+      "id": "client-only",
+      "rule": true,
+      "says": "Only client/ talks to the services",
+      "applies": "features and primitives",
+      "corrected": "64 renderer files talked to the services",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/boundaries.test.ts",
+        "test": "the shell's keys listened to the bridge's menu"
+      },
+      "message": "Only `client/` talks to the services."
+    },
+    {
+      "id": "no-comment",
+      "rule": true,
+      "says": "No comments: a name or a test says it, and the history leads to the item that wrote it",
+      "applies": "all code, tests included",
+      "corrected": "15,875 comment lines, 1,611 of them citing a decision, and agents writing down why a quick fix was justified",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/text.test.ts",
+        "test": "a test's comment citing its decision"
+      },
+      "message": "Comments go stale and nothing checks them. Rename it, or write a test. Git leads from any line to the item or task that wrote it."
+    },
+    {
+      "id": "no-disable",
+      "rule": true,
+      "says": "No comment turns a rule off",
+      "applies": "all code",
+      "corrected": "The prompts' control characters let through by an eslint-disable-next-line",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/text.test.ts",
+        "test": "the prompts' control characters let through by eslint-disable-next-line"
+      },
+      "message": "No comment turns a rule off. If a rule is wrong for a case, change the rule and record why in the ledger."
+    },
+    {
+      "id": "max-lines",
+      "rule": true,
+      "says": "No file over its line limit",
+      "applies": "all code",
+      "corrected": "19 files over 1,000 lines, sessions/adapter.ts at 2,382 and WaitCard.tsx at 2,265",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/text.test.ts",
+        "test": "WaitCard grew to 2,265 lines: one line over is already too long"
+      },
+      "message": "A file over 600 lines costs every agent that reads it. Split it along what it does."
+    },
+    {
+      "id": "named-only-in",
+      "rule": true,
+      "says": "A name the config confines appears only where it allows",
+      "applies": "the folders the config names",
+      "corrected": "An app's product code named the framework its own code is built on, outside the one folder that detects it",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/plugin/names.test.ts",
+        "test": "the project words named the framework outside detection"
+      },
+      "message": "A name the config confines appears only where it allows: read what you need from there instead."
+    },
+    {
+      "id": "feature-reach",
+      "rule": true,
+      "says": "Every feature folder holds a reach script that reads",
+      "applies": "feature folders",
+      "corrected": "A feature with no name the developer and the agents share, and no way to it that a gate walks",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/features.test.ts",
+        "test": "breaks once in each feature folder whose reach script is missing or doesn’t read"
+      },
+      "message": "Every feature folder holds a reach script, `reach.ts`: the developer's way to the feature as drive steps, ending on a snapshot of what it reaches. It is plain data that imports only types. Write one, then run it with `ashlar drive <feature>`."
+    },
+    {
+      "id": "affected",
+      "rule": false,
+      "says": "A builder and the item gate run the tests the import graph says a change reaches",
+      "applies": "every change",
+      "corrected": "Decisions 161 and 163: builders ran whole suites, eleven of them spending 394 of their 439 minutes of commands in test runs, and their prompts then told them in prose to pick the tests that cover their change",
+      "by": "developer",
+      "replaces": "Run only the test files you wrote or changed, each named by its path, never the whole test suite or a whole package's tests",
+      "case": {
+        "file": "src/affected.test.ts",
+        "test": "lists every test that reaches a changed file through the graph"
+      },
+      "message": "A builder and the item gate run the tests the import graph says a change reaches."
+    },
+    {
+      "id": "builds",
+      "rule": false,
+      "says": "A screen or Electron test reaches a change only through its build's inputs, so a test run builds the app only when its sources changed",
+      "applies": "every change",
+      "corrected": "Decision 167: each run of one screen test built the whole renderer first, and each Electron test the whole app",
+      "by": "developer",
+      "replaces": null,
+      "case": {
+        "file": "src/affected.test.ts",
+        "test": "leaves a build's tests out for a change the build doesn't take in"
+      },
+      "message": "A screen or Electron test reaches a change only through its build's inputs, so a test run builds the app only when its sources changed."
+    }
+  ]
+}

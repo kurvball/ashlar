@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/affected.v1.json",
+  "title": "ashlar affected --json",
+  "description": "The tests a change reaches, the features it reaches with their reach scripts, the changed and deleted files, and the files no test reaches.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deleted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "Each feature folder the change reaches, with its reach script if it has one: the flow Rehearse runs for it.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "reach": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["folder", "reach"],
+        "additionalProperties": false
+      }
+    },
+    "unreached": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "seconds": {
+      "type": "number"
+    }
+  },
+  "required": ["version", "changed", "deleted", "tests", "features", "unreached", "seconds"],
+  "additionalProperties": false
+}

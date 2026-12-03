@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    branches: [main, 'release/*']
+
+jobs:
+  release:
+    name: Version Packages PR, or release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Open the Version Packages PR, or tag and release what it merged
+        id: changesets
+        uses: changesets/action@v2.1.2
+        with:
+          version-script: pnpm release:version
+          publish-script: pnpm release:publish
+          create-github-releases: false
+          push-git-tags: false
+          commit-message: Version Packages (${{ github.ref_name }})
+          pr-title: Version Packages (${{ github.ref_name }})
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_MAIN_BRANCH: ${{ github.event.repository.default_branch }}
+      - name: Run CI on the Version Packages PR
+        if: steps.changesets.outputs.pr-number != ''
+        run: gh workflow run ci.yml --ref "changeset-release/${{ github.ref_name }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docs:
+    name: Deploy the docs to GitHub Pages
+    needs: release
+    if: needs.release.outputs.published == 'true' && github.ref_name == github.event.repository.default_branch && vars.DOCS_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: pnpm docs:build
+        env:
+          DOCS_SITE: ${{ steps.pages.outputs.origin }}
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

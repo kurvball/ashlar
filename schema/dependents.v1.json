@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/dependents.v1.json",
+  "title": "ashlar dependents --json",
+  "description": "For each file, every file that reaches it through imports and the reach script of each feature those files sit in; files the graph doesn't hold go in unknown. This is Rehearse's dependents contract (its schema/v1/dependents.schema.json); v is Rehearse's contract version.",
+  "type": "object",
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "dependents": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      }
+    },
+    "unknown": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["v", "dependents", "unknown"],
+  "additionalProperties": false
+}

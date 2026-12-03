@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/onboard.v1.json",
+  "title": "ashlar onboard --json",
+  "description": "The guide's model: the areas, decisions, folder rules and questions, and what was written.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string"
+    },
+    "out": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stale": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["feature", "area", "folder"]
+          },
+          "app": {
+            "type": ["string", "null"]
+          },
+          "owner": {
+            "type": ["string", "null"]
+          },
+          "page": {
+            "type": "string"
+          }
+        },
+        "required": ["path", "name", "kind", "app", "owner", "page"],
+        "additionalProperties": false
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "enum": ["decision", "rule", "trust", "owner", "setup"]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": ["line", "date", "owner", "areas", "kind", "text"],
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gotcha": {
+            "type": ["string", "null"]
+          },
+          "owner": {
+            "type": ["string", "null"]
+          },
+          "date": {
+            "type": ["string", "null"]
+          },
+          "text": {
+            "type": "string"
+          },
+          "guard": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["file", "title", "paths", "gotcha", "owner", "date", "text", "guard"],
+        "additionalProperties": false
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["owner", "reach", "know", "setup", "trust"]
+          },
+          "area": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "asks": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "kind", "area", "owner", "asks", "answer"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "project",
+    "out",
+    "ok",
+    "written",
+    "stale",
+    "removed",
+    "areas",
+    "decisions",
+    "rules",
+    "questions"
+  ],
+  "additionalProperties": false
+}

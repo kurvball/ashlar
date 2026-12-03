@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/drive.v1.json",
+  "title": "ashlar drive --json",
+  "description": "One feature's walk, or every feature's with --all.",
+  "$defs": {
+    "run": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "feature": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": ["reached", "stopped", "no_reach", "unreadable"]
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stoppedAt": {
+          "type": ["integer", "null"]
+        },
+        "step": {
+          "type": ["string", "null"]
+        },
+        "says": {
+          "type": ["string", "null"]
+        },
+        "ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["version", "feature", "folder", "outcome", "steps", "stoppedAt", "step", "says", "ms"],
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/run"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    }
+  ]
+}
