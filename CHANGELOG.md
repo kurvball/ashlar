@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.1.2
+
+_Released 2026-12-03._
+
+### Patch Changes
+
+- Ashlar is MIT-licensed, copyright Kurvball. Contributing says what is likely to be accepted and where each request goes (questions and ideas to Discussions), with an AI policy, reply times, a private address for security and conduct reports (oss@kurvball.ca), and a supported-versions rule.
+
 ## 1.1.1
 
 _Released 2026-12-03._
