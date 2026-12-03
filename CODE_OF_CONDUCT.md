@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement in the [issue tracker](https://github.com/kurvball/ashlar/issues). If the report shouldn't be public, open an issue that asks for a private channel, without the details, and a maintainer will reply there. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement by email, at [oss@kurvball.ca](mailto:oss@kurvball.ca). Reports are private: never open a public issue or discussion for one. A report gets a first reply within 3 business days. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

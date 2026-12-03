@@ -1,3 +1,7 @@
+## Linked issue
+
+<!-- Fixes #123 for a bug, or the accepted issue it implements. A docs fix or a typo needs none. -->
+
 ## What changed
 
 <!-- In plain words: what Ashlar does now that it didn't, or does differently. -->
@@ -12,7 +16,7 @@
 - [ ] `pnpm lint`
 - [ ] `pnpm test`
 - [ ] `pnpm smoke`
-- [ ] `pnpm docs:build` (once the docs site exists), if the docs site changed
+- [ ] `pnpm docs:build`, if the docs changed
 - [ ] A new rule has its case as a test and its entry in `ledger.json`
 - [ ] The baseline only shrank
 
@@ -23,6 +27,10 @@
 ```sh
 
 ```
+
+## AI use
+
+<!-- The tools you used and how much of the work they did, or "None". See AI_POLICY.md: you understand every line, and this description is yours. -->
 
 ## Changeset
 

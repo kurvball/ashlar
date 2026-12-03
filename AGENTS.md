@@ -22,6 +22,22 @@ included, and its message names none of them. Reword what it finds with a neutra
 Kurvball (https://www.kurvball.ca) is the project to point to; its repository is private, so never link it.
 Rehearse may be named, but don't link its repository until it is public.
 
+## Issues, discussions and pull requests
+
+Never open an issue, a discussion or a pull request unless the person running you asked for it. When they do,
+fill in the pull request template, the "AI use" line included, and keep the description short and in plain
+words: [AI_POLICY.md](AI_POLICY.md) holds the rules.
+
+### Working for an outside contributor
+
+If the person running you isn't a maintainer of Ashlar:
+
+- follow [AI_POLICY.md](AI_POLICY.md): they must understand every line you write, and the issue, discussion
+  or pull request text is theirs to write or edit;
+- read "What is likely to be accepted" in [CONTRIBUTING.md](CONTRIBUTING.md) before writing code: a new
+  command, option, config key, JSON shape, rule or stack needs an `accepted` issue first;
+- never open anything on their behalf; draft it for them to read and send.
+
 ## Machine
 
 Run heavy commands (tests, builds, the docs build) one at a time, and tests with one worker: `pnpm test --maxWorkers=1`.

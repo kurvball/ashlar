@@ -35,9 +35,9 @@ pnpm changeset --empty
    waiting: nothing to release yet. Read its diff: `package.json`'s new version and its
    `CHANGELOG.md` section. Fix wording on its branch if needed, never the version. If GitHub says it is
    behind `main`, wait for the Release workflow to rebuild it (or re-run that workflow) before merging.
-3. Check its CI run passed (the Release workflow starts it with `workflow_dispatch`). A `pull_request` run
-   waiting for approval (`action_required`) is GitHub holding the bot's own event: ignore it. If no
-   dispatched run shows, start it: `gh workflow run ci.yml --ref changeset-release/main`.
+3. Check its CI passed: the `pull_request` run, which the Release workflow approves (GitHub holds a run for a
+   pull request the bot opened). Only that run's checks satisfy the ruleset on `main`. If it still waits
+   (`action_required`), approve it: `gh api -X POST repos/kurvball/ashlar/actions/runs/<run id>/approve`.
 4. Merge it with a merge commit: `gh pr merge <number> --merge`.
 5. Watch the Release workflow on `main`. It tags `vX.Y.Z` and creates the GitHub Release with the tarball.
    Confirm: `gh release view vX.Y.Z`. If the run failed or was cancelled, re-run it: every step skips what is

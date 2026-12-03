@@ -5,7 +5,11 @@ reads its import graph, and it keeps a baseline of each file's breaks that may o
 it is, and no file gets worse. Every rule comes from a correction a person made, and each tells the agent what
 to do instead.
 
-The docs: https://kurvball.github.io/ashlar/
+[Docs](https://kurvball.github.io/ashlar/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
+[Changelog](CHANGELOG.md)
+
+Questions and ideas go to [Discussions](https://github.com/kurvball/ashlar/discussions); bugs go to
+[issues](https://github.com/kurvball/ashlar/issues/new/choose).
 
 ## An example
 
@@ -137,8 +141,11 @@ The project is Ashlar, and its command is `ashlar`. Its package is `@kurvball/as
   by GitHub Pages. Run `pnpm docs:dev` to read them locally, or `pnpm docs:build` to build them.
 - [CHANGELOG.md](CHANGELOG.md): what each version added, changed and removed.
 - [RELEASING.md](RELEASING.md): how a change gets its changeset, and how a release and a hotfix go.
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) and [AI_POLICY.md](AI_POLICY.md).
 
 ## Licence
 
-Licence: to be decided.
+MIT, copyright 2026 Kurvball: see [LICENSE](LICENSE).
+
+The licence covers the code, not the names. A project that uses "Ashlar" or "Kurvball" in its name says that
+it isn't made by Kurvball or affiliated with it.
