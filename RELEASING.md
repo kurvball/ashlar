@@ -224,6 +224,10 @@ input; empty means the latest release), with the Pages address (`DOCS_SITE`) and
 
   Run it from `main` (the default): the `github-pages` environment deploys only from the default branch.
 
+It builds in one job and deploys in another. If the deploy fails, re-run the failed jobs: the deploy runs
+again on the build's one artifact (re-running a job that uploads it again would leave two, which the deploy
+refuses).
+
 Pages serves the site under `/ashlar/`, while the Markdown links from the root (`/concepts/feature-map/`).
 `docs/scripts/build.ts` moves every root link under the path once the site is built, Starlight's pages, the
 Markdown and the components alike, then checks every internal link and asset of the built site: each must
