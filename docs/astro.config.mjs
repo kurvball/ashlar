@@ -60,7 +60,9 @@ export default defineConfig({
       plugins: [
         kurvballTheme({ project: 'ashlar', version: manifest.version }),
         llmsTxt,
-        ...(base ? [] : [starlightLinksValidator({ errorOnRelativeLinks: false, exclude: ['/llms*.txt'] })]),
+        ...(base
+          ? []
+          : [starlightLinksValidator({ errorOnRelativeLinks: false, exclude: ['/llms*.txt', '/SKILL.md'] })]),
       ],
       sidebar: [
         {
@@ -103,6 +105,7 @@ export default defineConfig({
                 { label: 'CLI', link: '/reference/cli/' },
                 { label: 'Config file', link: '/reference/config/' },
                 { label: 'JSON contract', link: '/reference/json/' },
+                { label: 'MCP server', link: '/reference/mcp/' },
                 { label: 'Versions and releases', link: '/reference/versioning/' },
               ],
             },

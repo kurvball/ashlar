@@ -13,7 +13,8 @@
     "rehearse": "1.0.0",
     "skill": "0.1.0",
     "--version": "1.2.0",
-    "check --since": "1.4.0"
+    "check --since": "1.4.0",
+    "mcp": "unreleased"
   },
   "config": {
     "include": "0.1.0",

@@ -27,7 +27,8 @@ Other tools, such as [Rehearse](https://github.com/kurvball/rehearse), read Ashl
 and how it exits, so these are Ashlar's public API:
 
 - **The commands and their options**: `ashlar check`, `affected`, `move`, `ledger`, `map`, `drive`,
-  `onboard`, `brief`, `snapshot`, `dependents`, `rehearse` and `skill`, and every flag each one takes.
+  `onboard`, `brief`, `snapshot`, `dependents`, `rehearse`, `skill` and `mcp`, and every flag each one takes.
+- **The MCP tools** `ashlar mcp` serves, and their arguments.
 - **The exit codes**: 0 when all is well, 1 when a check, a drive or the guide fails, 2 when a command or
   the config is wrong.
 - **The JSON outputs**, as `schema/*.v1.json` describes them.
@@ -37,7 +38,7 @@ and how it exits, so these are Ashlar's public API:
 | Change                                                                                                                                                                      | Bump      |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | A command, flag, config key, export or output field removed or renamed; an exit code that means something else; a field's type or meaning changed; a new rule on by default | **major** |
-| A new command, flag, config key, export or optional output field                                                                                                            | **minor** |
+| A new command, flag, MCP tool or argument, config key, export or optional output field                                                                                      | **minor** |
 | A fix that keeps every shape and meaning                                                                                                                                    | **patch** |
 
 A JSON shape that changes is a major release **and a new schema file**: `dependents.v1.json` stays as it is,

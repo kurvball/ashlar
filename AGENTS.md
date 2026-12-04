@@ -6,7 +6,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: setup, the checks, and the house 
 
 - Every change you make adds a changeset, without prompts: `pnpm changeset add --patch @kurvball/ashlar -m "What changed, for users."` (`--minor` or `--major` as RELEASING.md says), or `pnpm changeset --empty` when no user would notice. CI fails a pull request without one; a pull request that touches only `docs/` needs none.
 - Never edit the version in `package.json` or `CHANGELOG.md` by hand. The release writes both.
-- To release or hotfix, follow [RELEASING.md](RELEASING.md) step by step, or use the `/release` skill. It also says what counts as breaking: the CLI's options, its exit codes, its JSON schemas, its config keys and its exports.
+- To release or hotfix, follow [RELEASING.md](RELEASING.md) step by step, or use the `/release` skill. It also says what counts as breaking: the CLI's options, its exit codes, its JSON schemas, its MCP tools, its config keys and its exports.
 - A JSON shape that changes is a major release and a new schema file (`schema/<name>.v2.json`), never an edit to a v1 schema.
 
 ## Private names

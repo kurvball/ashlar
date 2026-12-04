@@ -34,6 +34,9 @@ export const USAGE = `Usage:
       Prints what an agent needs before it changes those files: the data rules, the rules that apply
       there, the folder rules and gotchas, the decisions, the features and the open questions. Never
       access lines, and never a secret-shaped value.
+  ashlar mcp
+      Serves brief, check, affected, map and onboard as MCP tools on stdio, for agents. Each tool
+      takes its command's options and answers with the object its command prints with --json.
   ashlar snapshot [--json]
       Prints where things stand today: the ratchet, the map, the decisions and questions, and each
       area's recent commits. It writes nothing.
