@@ -17,10 +17,14 @@ Give the check a script in `package.json`.
 
 <Code code={script} lang="json" title="package.json" />
 
-Run that script on every pull request. Ashlar compares with `origin/main` to tell which lines a change wrote,
-so the checkout fetches the whole history.
+Run that script on every pull request, and on every push to `main` and to a release line. The checkout
+fetches the whole history, because Ashlar reads it to tell which lines a change wrote.
 
 <Code code={workflow} lang="yaml" title=".github/workflows/check.yml" />
+
+On a pull request, `--since origin/<base branch>` measures those lines from the branch it goes into. A pull
+request into `release/1.x` is then measured against that line, and the fixes already on it don't read as
+new. A push measures from `main`.
 
 A pull request that adds a comment to `src/run/run.ts` now fails its check.
 

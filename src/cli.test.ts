@@ -76,6 +76,16 @@ describe('the ashlar command', () => {
     expect(ashlar(root, 'move', 'desktop/src').code).toBe(2);
   });
 
+  it('checks from the ref --since names, and refuses a ref git doesn’t know', () => {
+    const root = app();
+    expect(ashlar(root, 'check', '--shrink').code).toBe(0);
+    committed(root);
+    expect(ashlar(root, 'check', '--since', 'main').code).toBe(0);
+    const run = ashlar(root, 'check', '--since', 'release/9.x');
+    expect(run.code).toBe(2);
+    expect(run.err).toBe('git knows no release/9.x here.\n');
+  });
+
   it('refuses a move that takes in a new break, and names it', () => {
     const root = movedWithARise();
     const before = readFileSync(join(root, 'ashlar.baseline.json'), 'utf8');
@@ -270,7 +280,7 @@ describe('flags', () => {
   it('refuses a flag the command does not take, naming the ones it does', () => {
     const run = ashlar(app(), 'check', '--chekc');
     expect(run.code).toBe(2);
-    expect(run.err).toBe('`ashlar check` takes no --chekc: it takes --shrink, --accept-rise, --json.\n');
+    expect(run.err).toBe('`ashlar check` takes no --chekc: it takes --shrink, --accept-rise, --since, --json.\n');
   });
 });
 

@@ -20,14 +20,14 @@ function place(found: BreakAt, rule: string): string {
   return found.size > 1 ? `${at}, ${plural(found.size, 'line', 'lines')}` : at;
 }
 
-function rise(report: RiseReport): string[] {
+function rise(report: RiseReport, since: string): string[] {
   const fresh = report.breaks.filter((found) => found.fresh);
   const shown = fresh.length > 0 ? fresh : report.breaks;
   const where = `${report.rule} in ${report.file}`;
   const head =
     report.count > report.baseline
       ? `${where}: ${number.format(report.count)}, up from ${number.format(report.baseline)}`
-      : `${where}: ${plural(report.added, 'new one', 'new ones')} on lines changed since main. None may be added, even where others went.`;
+      : `${where}: ${plural(report.added, 'new one', 'new ones')} on lines changed since ${since}. None may be added, even where others went.`;
   const lines = [head, ...shown.slice(0, SHOWN).map((found) => `  ${place(found, report.rule)}`)];
   if (shown.length > SHOWN) lines.push(`  and ${number.format(shown.length - SHOWN)} more`);
   if (fresh.length > 0 && fresh.length < report.breaks.length) {
@@ -54,7 +54,7 @@ function held(report: CheckReport): number {
   return report.rules.reduce((total, rule) => total + rule.baseline, 0);
 }
 
-export function checkText(report: CheckReport, baselineFile: string): string {
+export function checkText(report: CheckReport, baselineFile: string, since = 'main'): string {
   const head = `Ashlar checked ${plural(report.files, 'file', 'files')} in ${seconds(report.seconds)}`;
   const lines: string[] = [];
   if (report.baseline === 'taken') {
@@ -85,7 +85,7 @@ export function checkText(report: CheckReport, baselineFile: string): string {
       `${moved.to} moved from ${moved.from}: \`ashlar move ${moved.from} ${moved.to}\` takes its counts with it.`,
     );
   }
-  for (const found of report.rises) lines.push('', ...rise(found));
+  for (const found of report.rises) lines.push('', ...rise(found, since));
   return `${lines.join('\n')}\n`;
 }
 

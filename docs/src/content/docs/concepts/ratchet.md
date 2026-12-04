@@ -79,6 +79,15 @@ no-comment in src/cart.ts: 1 new one on lines changed since main. None may be ad
 "Since main" means since the branch left `main`, `origin/main`, `master` or `origin/master`, whichever is
 closest. A file Git doesn't track yet counts as changed throughout.
 
+A pull request into a release line measures from that line instead:
+
+```sh title="Terminal"
+pnpm exec ashlar check --since origin/release/1.x
+```
+
+The lines a change wrote, and the files it renamed, then count from where it left `release/1.x`. A fix that
+was already on that line isn't new to the pull request.
+
 ## Lower it
 
 When a change fixes breaks, `check` notices the baseline holds more than the code has. Run `check --shrink`

@@ -1,10 +1,12 @@
 export const USAGE = `Usage:
-  ashlar check [--shrink] [--accept-rise] [--json]
+  ashlar check [--shrink] [--accept-rise] [--since <ref>] [--json]
       Runs the rules and the import graph, and fails when a file's count rises above what the
       baseline holds for that file. A file the baseline doesn't name holds none.
       --shrink writes the baseline: it takes it the first time, then only lowers each file's counts.
       A file that is gone drops out, and a file git saw renamed takes its counts to its new name.
       --accept-rise takes each count that rose into the baseline, and says what it took in.
+      --since <ref> measures the lines a change touched, and the files it renamed, from where it
+      left <ref> rather than main: on a pull request into a release line, give that line.
   ashlar affected [files...] [--since <ref>] [--json]
       Lists the tests that reach the files, or the files changed since <ref>, through imports,
       stylesheets, setup files and builds. A deleted file lists the tests that imported it,
