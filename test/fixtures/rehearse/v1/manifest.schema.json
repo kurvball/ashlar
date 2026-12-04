@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/daguenette/rehearse/main/schema/v1/manifest.schema.json",
+  "$id": "https://kurvball.github.io/rehearse/schema/v1/manifest.schema.json",
   "title": "rehearse.yaml",
   "description": "What a repository has: the branch production runs, its services, people, worlds, stand-ins and scenarios. Every block is optional. Commands run in the checkout, with placeholders such as {{port}}, {{url}}, {{checkout}}, {{manifest}}, {{world}}, {{person}} and {{scratch}} filled in.",
   "type": "object",
@@ -40,7 +40,7 @@
       "additionalProperties": { "$ref": "#/$defs/service" }
     },
     "signIn": {
-      "description": "A command that prints the people you can sign in as, with their tokens, in the shape a calls runner reads: {\"people\": {\"name\": \"token\" | {\"token\": ..., ...}}, \"variables\": {...}}.",
+      "description": "A command that prints the people you can sign in as, with their tokens, in the sign-in shape: {\"people\": {\"name\": \"token\" | {\"token\": ..., ...}}, \"variables\": {...}}.",
       "oneOf": [
         { "type": "string", "minLength": 1 },
         {
@@ -190,7 +190,7 @@
           "additionalProperties": false
         },
         "drive": {
-          "description": "The service's own driver for flows and rehearse drive, such as 'pnpm drive'. It takes Ashlar's drive steps and answers in Ashlar's drive JSON.",
+          "description": "The service's own driver for flows and rehearse drive, such as 'pnpm drive'. It takes the drive steps and answers in the drive result JSON (drive.schema.json).",
           "$ref": "#/$defs/command"
         }
       },
@@ -253,7 +253,7 @@
           "$ref": "#/$defs/command"
         },
         "before": {
-          "description": "Adds this world before services come up, such as files in {{scratch}}.",
+          "description": "Adds this world before services come up, such as files the services read when they start. No service is up yet, so {{port}}, {{url}} and {{scratch}} are not filled.",
           "$ref": "#/$defs/command"
         },
         "default": { "type": "boolean" }
