@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.8.1
+
+_Released 2026-12-04._
+
+### Patch Changes
+
+- Every command's JSON output is held to its contract on each pull request: a Rehearse scenario runs it on a fixed project, on the base and on the change, and a change to what it prints fails unless a changeset announces it. The changelog and the release notes leave out the `announce` blocks changesets carry for Rehearse.
+
 ## 1.8.0
 
 _Released 2026-12-04._
