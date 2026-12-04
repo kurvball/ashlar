@@ -280,7 +280,9 @@ describe('flags', () => {
   it('refuses a flag the command does not take, naming the ones it does', () => {
     const run = ashlar(app(), 'check', '--chekc');
     expect(run.code).toBe(2);
-    expect(run.err).toBe('`ashlar check` takes no --chekc: it takes --shrink, --accept-rise, --since, --json.\n');
+    expect(run.err).toBe(
+      '`ashlar check` takes no --chekc: it takes --shrink, --accept-rise, --since, --json.\n',
+    );
   });
 });
 
