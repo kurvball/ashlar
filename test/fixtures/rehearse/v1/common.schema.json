@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/daguenette/rehearse/main/schema/v1/common.schema.json",
+  "$id": "https://kurvball.github.io/rehearse/schema/v1/common.schema.json",
   "title": "Rehearse v1: shared definitions",
   "description": "Definitions the other v1 schemas share. Not an output on its own. Within v1 an output only gains optional fields, and a field typed as a plain string with examples may gain new values: readers ignore fields they don't know and treat an unknown value as 'something else', never as an error. A verdict stays one of its five values.",
   "$defs": {
@@ -137,7 +137,7 @@
       "required": ["path", "base", "head", "count"],
       "properties": {
         "path": {
-          "description": "Where it differs: status, a JSON path with indices folded ($.items[*].name), a column (column 5 \"drug_quantity\"), a step (step 3), or tree.",
+          "description": "Where it differs: status, a JSON path with indices folded ($.items[*].name), a column (column 5 \"item_quantity\"), a step (step 3), or tree.",
           "type": "string"
         },
         "base": {

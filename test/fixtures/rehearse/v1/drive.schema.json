@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/daguenette/rehearse/main/schema/v1/drive.schema.json",
+  "$id": "https://kurvball.github.io/rehearse/schema/v1/drive.schema.json",
   "title": "Rehearse v1: rehearse drive --json",
-  "description": "One step's result. It keeps the shape of Ashlar's drive result (its DriveResult: {ok, command, ms, file, tree} or {ok: false, command, ms, failure, says}) and adds v and driver, so a reader of Ashlar's drive reads it unchanged. Two commands are Rehearse's own: start (it starts the driver) and fill (it fills a field by its name, in Rehearse's browser only); Ashlar's drive has neither. Exit codes: 0 done, 1 failed, 2 usage.",
+  "description": "One step's result, in the drive result shape ({ok, command, ms, file, tree} or {ok: false, command, ms, failure, says}, as Ashlar's DriveResult reads it), with v and driver added, so a reader of that shape reads it unchanged. Two commands are Rehearse's own: start (it starts the driver) and fill (it fills a field by its name, in Rehearse's browser only); a service's own driver may have neither. Exit codes: 0 done, 1 failed, 2 usage.",
   "oneOf": [
     {
       "type": "object",
@@ -30,7 +30,15 @@
           "type": ["string", "null"]
         },
         "driver": {
-          "$ref": "#/$defs/driver"
+          "description": "Which driver did it; null for a stop when nothing was being driven.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/driver"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "errors": {
           "description": "Errors the page logged during the step.",
@@ -70,7 +78,7 @@
           "minimum": 0
         },
         "failure": {
-          "description": "Ashlar's drive failures; more may come.",
+          "description": "Why a step failed; more may come.",
           "type": "string",
           "examples": ["usage", "not_found", "ambiguous", "not_running", "timed_out", "crashed"]
         },

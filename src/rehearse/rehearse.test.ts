@@ -11,7 +11,7 @@ const CONTRACT = fileURLToPath(new URL('../../test/fixtures/rehearse/v1/', impor
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 for (const file of readdirSync(CONTRACT))
   ajv.addSchema(JSON.parse(readFileSync(`${CONTRACT}${file}`, 'utf8')));
-const BASE = 'https://raw.githubusercontent.com/daguenette/rehearse/main/schema/v1/';
+const BASE = 'https://kurvball.github.io/rehearse/schema/v1/';
 
 function valid(schema: string, value: unknown): void {
   const validate = ajv.getSchema(`${BASE}${schema}.schema.json`)!;
