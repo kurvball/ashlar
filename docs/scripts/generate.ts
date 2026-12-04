@@ -4,6 +4,16 @@ import { fileURLToPath } from 'node:url';
 import { USAGE } from '../../src/usage.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const SINCE = JSON.parse(readFileSync(new URL('../since.json', import.meta.url), 'utf8')) as Record<
+  'cli' | 'config' | 'json',
+  Record<string, string>
+>;
+
+const since = (part: 'cli' | 'json', entry: string): string => {
+  const version = SINCE[part][entry];
+  if (!version) throw new Error(`docs/since.json has no ${part} entry for ${entry}: add it, as "unreleased" if it is new.`);
+  return version;
+};
 const CONTENT = fileURLToPath(new URL('../src/content/docs/', import.meta.url));
 
 function write(path: string, text: string): void {
@@ -25,7 +35,7 @@ function mdxSafe(text: string): string {
         .map((part) =>
           part.startsWith('`')
             ? part
-            : part.replace(/[{}]/g, (brace) => `\\${brace}`).replace(/<(?!\/?[a-z])/g, '&lt;'),
+            : part.replace(/[{}]/g, (brace) => `\\${brace}`).replace(/<(?!\/?[A-Za-z])/g, '&lt;'),
         )
         .join('');
     })
@@ -54,6 +64,7 @@ function page(meta: Page, body: string[]): void {
       '---',
       '',
       `import DontEditWarning from '${components}components/DontEditWarning.astro';`,
+      `import Since from '${components}components/Since.astro';`,
       '',
       `<DontEditWarning source="${meta.source}" />`,
       '',
@@ -78,7 +89,7 @@ function cli(): string[] {
   let last = '';
   for (const block of blocks) {
     const name = block.command.split(' ')[1]!;
-    if (name !== last) sections.push(`## ashlar ${name}`, '');
+    if (name !== last) sections.push(`## ashlar ${name}`, '', `<Since v="${since('cli', name)}" />`, '');
     last = name;
     sections.push('```sh', block.command, '```', '');
     if (block.says.length > 0) sections.push(coded(block.says.join(' ')), '');
@@ -128,14 +139,15 @@ function typeOf(schema: Schema): string {
   return schema.type ?? 'value';
 }
 
-function fields(schema: Schema, prefix = ''): string[] {
+function fields(schema: Schema, output: string, prefix = ''): string[] {
   const rows: string[] = [];
   for (const [key, value] of Object.entries(schema.properties ?? {})) {
     const path = `${prefix}${key}`;
-    rows.push(`| \`${path}\` | ${typeOf(value)} |`);
-    if (value.type === 'object') rows.push(...fields(value, `${path}.`));
+    const added = SINCE.json[`${output}.${path}`] ?? since('json', output);
+    rows.push(`| \`${path}\` | ${typeOf(value)} | <Since v="${added}" /> |`);
+    if (value.type === 'object') rows.push(...fields(value, output, `${path}.`));
     if (value.type === 'array' && value.items?.type === 'object')
-      rows.push(...fields(value.items, `${path}[].`));
+      rows.push(...fields(value.items, output, `${path}[].`));
   }
   return rows;
 }
@@ -146,9 +158,17 @@ function json(): string[] {
   for (const file of readdirSync(folder).sort()) {
     const schema = JSON.parse(readFileSync(join(folder, file), 'utf8')) as Schema;
     const body = schema.$defs?.run && schema.anyOf ? schema.$defs.run : schema;
-    sections.push(`## ${schema.title}`, '', `${schema.description} Schema: \`schema/${file}\`.`, '');
+    const output = file.replace(/\.v\d+\.json$/, '');
+    sections.push(
+      `## ${schema.title}`,
+      '',
+      `<Since v="${since('json', output)}" />`,
+      '',
+      `${schema.description} Schema: \`schema/${file}\`.`,
+      '',
+    );
     if (body !== schema) sections.push('It prints one of these objects, or a list of them with `--all`.', '');
-    sections.push('| Field | Type |', '| --- | --- |', ...fields(body), '');
+    sections.push('| Field | Type | Added in |', '| --- | --- | --- |', ...fields(body, output), '');
   }
   return [
     'Every command that takes `--json` prints one JSON value on stdout and nothing else. Each carries a',

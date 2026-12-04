@@ -48,6 +48,8 @@ checked by `docs/src/content.config.ts`), and the sidebar keeps its five groups 
   sentence before every code block. Never "we", "let's", "you should" or "like so".
 - Paste real output from a real run, never invented output.
 - Never edit a generated page (the CLI, the JSON contract, the changelog): fix its source.
+- A new command, config key, JSON output or JSON field gets its "Added in" entry in `docs/since.json`, as
+  `unreleased`. The release replaces it with the version it ships in.
 - The shared components live in `docs/src/components/`, with a README on copying them.
 
 ## Machine
