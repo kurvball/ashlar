@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { changelogSection, stampUnreleased, tidyChangelog } from '../scripts/changelog.ts';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { distTagOf, publishArgs, publishesTrusted, recordRelease } from '../scripts/release.ts';
+import { scratch } from './test/scratch.ts';
 
 const KEPT = [
   '# Changelog',
@@ -123,7 +123,7 @@ describe('the changelog after changeset version', () => {
 
 describe('what the release tells the Changesets action', () => {
   it('writes a git-tag event for a release, and an empty file when there was none', () => {
-    const folder = mkdtempSync(join(tmpdir(), 'ashlar-release-test-'));
+    const folder = scratch();
     recordRelease(join(folder, 'none.jsonl'), '@kurvball/ashlar', null);
     expect(readFileSync(join(folder, 'none.jsonl'), 'utf8')).toBe('');
     recordRelease(join(folder, 'one.jsonl'), '@kurvball/ashlar', 'v1.0.2');
@@ -166,7 +166,7 @@ describe('publishing to npm', () => {
 
 describe('Added in at release', () => {
   it('replaces unreleased with the version it releases, in since.json and in the pages', () => {
-    const docs = mkdtempSync(join(tmpdir(), 'ashlar-since-'));
+    const docs = scratch();
     mkdirSync(join(docs, 'src/content/docs/reference'), { recursive: true });
     writeFileSync(join(docs, 'since.json'), '{"cli":{"check":"0.1.0","lint":"unreleased"}}\n');
     writeFileSync(join(docs, 'src/content/docs/reference/api.mdx'), '## lint\n\n<Since v="unreleased" />\n');
