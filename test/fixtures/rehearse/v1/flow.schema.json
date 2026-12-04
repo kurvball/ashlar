@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kurvball.github.io/rehearse/schema/v1/flow.schema.json",
+  "$id": "https://rehearse.kurvball.ca/schema/v1/flow.schema.json",
   "title": "*.flow.yaml",
   "description": "A flow: steps by accessible name, from a service's page or a piece's canvas. Rehearse observes the accessibility tree after each step. A module whose default export is {name, steps} (a reach script, as Ashlar writes them) is read the same way.",
   "type": "object",

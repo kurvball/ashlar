@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kurvball.github.io/rehearse/schema/v1/manifest.schema.json",
+  "$id": "https://rehearse.kurvball.ca/schema/v1/manifest.schema.json",
   "title": "rehearse.yaml",
   "description": "What a repository has: the branch production runs, its services, people, worlds, stand-ins and scenarios. Every block is optional. Commands run in the checkout, with placeholders such as {{port}}, {{url}}, {{checkout}}, {{manifest}}, {{world}}, {{person}} and {{scratch}} filled in.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kurvball.github.io/rehearse/schema/v1/drive.schema.json",
+  "$id": "https://rehearse.kurvball.ca/schema/v1/drive.schema.json",
   "title": "Rehearse v1: rehearse drive --json",
   "description": "One step's result, in the drive result shape ({ok, command, ms, file, tree} or {ok: false, command, ms, failure, says}, as Ashlar's DriveResult reads it), with v and driver added, so a reader of that shape reads it unchanged. Two commands are Rehearse's own: start (it starts the driver) and fill (it fills a field by its name, in Rehearse's browser only); a service's own driver may have neither. Exit codes: 0 done, 1 failed, 2 usage.",
   "oneOf": [
