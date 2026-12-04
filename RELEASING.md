@@ -15,7 +15,7 @@ lines.
 - **A tag** `vX.Y.Z` on the commit that holds that version.
 - **A GitHub Release** for the tag, its notes the version's section of `CHANGELOG.md`, with the package's
   tarball (`kurvball-ashlar-X.Y.Z.tgz`, what `pnpm pack` makes) attached.
-- **The docs** on GitHub Pages, at https://kurvball.github.io/ashlar/, built from the release's tag.
+- **The docs** at https://ashlar.kurvball.ca, on GitHub Pages, built from the release's tag.
 - **npm**: written, switched off; see [Switches](#switches).
 
 The private docs package, `ashlar-docs`, is never versioned or tagged (`ignore` in `.changeset/config.json`).
@@ -204,16 +204,17 @@ writes an `.npmrc` that reads the token, and there is none. Nothing uses it then
 
 ### The docs on GitHub Pages
 
-They are on: https://kurvball.github.io/ashlar/. Pages needs a public repository, or GitHub Pro for a private
-one. To switch them on elsewhere:
+They are on: https://ashlar.kurvball.ca, GitHub Pages under a custom domain (a DNS `CNAME` record `ashlar` →
+`kurvball.github.io`, the domain set in **Settings › Pages**, and **Enforce HTTPS** on). Pages needs a public
+repository, or GitHub Pro for a private one. To switch them on elsewhere:
 
 1. Turn Pages on with GitHub Actions as its source: `gh api -X POST repos/<owner>/<repo>/pages -f
 build_type=workflow` (or **Settings › Pages › Source: GitHub Actions**).
 2. Add the repository variable `DOCS_PAGES` = `true`.
 
 `.github/workflows/docs.yml` deploys them. It builds the docs from a tag, a branch or a commit (its `ref`
-input; empty means the latest release), with the Pages address (`DOCS_SITE`) and path (`DOCS_BASE`, such as
-`/ashlar`), and deploys `docs/dist`. Two things run it:
+input; empty means the latest release), with the Pages address (`DOCS_SITE`) and path (`DOCS_BASE`, empty at a
+domain's root), and deploys `docs/dist`. Two things run it:
 
 - **A release from `main`**: the Release workflow's `docs` job calls it with the new tag, so the site always
   shows what was last released.
@@ -230,11 +231,13 @@ It builds in one job and deploys in another. If the deploy fails, re-run the fai
 again on the build's one artifact (re-running a job that uploads it again would leave two, which the deploy
 refuses).
 
-Pages serves the site under `/ashlar/`, while the Markdown links from the root (`/concepts/feature-map/`).
-`docs/scripts/build.ts` moves every root link under the path once the site is built, Starlight's pages, the
-Markdown and the components alike, then checks every internal link and asset of the built site: each must
-lead to a file, and each `#anchor` to an id on its page, or the build fails. CI builds the docs both ways, at
-`/` and under `/ashlar`.
+With its own domain, Pages serves the site at the root: `configure-pages` gives no path, and the deploy builds
+the site just as CI does, with Starlight's link validator on. Without a domain, Pages serves a repository's
+site under a path (`<owner>.github.io/<repo>/`), which a copy of this setup gets until it has one. Then
+`DOCS_BASE` is that path, and `docs/scripts/build.ts` moves every root link under it once the site is built,
+Starlight's pages, the Markdown and the components alike. Every docs build, with a path or without, then
+checks every internal link and asset of the built site: each must lead to a file, and each `#anchor` to an id
+on its page, or the build fails. CI builds the docs at the root, as Pages serves them.
 
 ## Repository settings the workflow needs
 

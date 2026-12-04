@@ -54,5 +54,5 @@ script that asks for it is.
 | `ashlar drive` running the drive command the config names             | Running that command is what `drive` is for.                         |
 | A vulnerability in a dependency that no path through Ashlar reaches   | Report it to the dependency; Ashlar takes the fix when it ships.     |
 | Ashlar being slow or running out of memory on a very large repository | A bug, not a vulnerability: open an issue.                           |
-| The docs site's hosting, `kurvball.github.io`                         | It is GitHub Pages: report it to GitHub.                             |
+| The docs site's hosting, `ashlar.kurvball.ca`                         | It is GitHub Pages: report it to GitHub.                             |
 | A report from an AI tool or a scanner that nobody reproduced          | Closed without review, as the AI policy says.                        |

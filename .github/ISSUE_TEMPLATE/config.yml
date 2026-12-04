@@ -7,7 +7,7 @@ contact_links:
     url: https://github.com/kurvball/ashlar/discussions/categories/ideas
     about: Ideas start in Discussions. An idea the maintainer agrees to becomes an accepted issue.
   - name: Read the docs
-    url: https://kurvball.github.io/ashlar/
+    url: https://ashlar.kurvball.ca
     about: How to set Ashlar up, every command, and the config.
   - name: Report a security vulnerability
     url: https://github.com/kurvball/ashlar/security/advisories/new
