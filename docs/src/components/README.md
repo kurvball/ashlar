@@ -18,6 +18,6 @@ repository and package. They need only Astro and Starlight.
 `Since` reads `unreleased` until a release replaces it: the release's version script rewrites `v="unreleased"`
 in the docs to the version it releases.
 
-`SiteTitle.astro` is the sixth file to copy: it overrides Starlight's site title to show the version from
-`package.json` in the header. Register it in `astro.config.mjs` under `starlight({ components: { SiteTitle } })`,
-and fix its import path to your `package.json`.
+The header comes from Kurvball's theme, `@kurvball/starlight-theme`, not from these components: it shows the
+project's mark, its name and the version from `package.json`. Put `kurvballTheme({ project, version })` first in
+`plugins`, and override no `SiteTitle` of your own, which would hide it.

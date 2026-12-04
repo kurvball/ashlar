@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
+    "@kurvball/starlight-theme": "https://github.com/kurvball/brand/releases/download/starlight-theme-v0.1.1/kurvball-starlight-theme-0.1.1.tgz",
     "astro": "7.4.13",
     "starlight-links-validator": "0.27.1",
     "starlight-llms-txt": "0.12.0"

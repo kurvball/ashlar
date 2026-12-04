@@ -1,7 +1,9 @@
 import starlight from '@astrojs/starlight';
+import kurvballTheme from '@kurvball/starlight-theme';
 import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightLlmsTxt from 'starlight-llms-txt';
+import manifest from '../package.json' with { type: 'json' };
 
 const site = process.env.DOCS_SITE || 'https://ashlar.kurvball.ca';
 const base = (process.env.DOCS_BASE || '').replace(/\/+$/, '');
@@ -52,11 +54,11 @@ export default defineConfig({
       description: 'The rules for building software with agents.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kurvball/ashlar' }],
       editLink: { baseUrl: 'https://github.com/kurvball/ashlar/edit/main/docs/' },
-      components: { SiteTitle: './src/components/SiteTitle.astro' },
       lastUpdated: false,
       favicon: '/favicon.svg',
       disable404Route: true,
       plugins: [
+        kurvballTheme({ project: 'ashlar', version: manifest.version }),
         llmsTxt,
         ...(base ? [] : [starlightLinksValidator({ errorOnRelativeLinks: false, exclude: ['/llms*.txt'] })]),
       ],
