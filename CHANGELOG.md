@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.1.3
+
+_Released 2026-12-04._
+
+### Patch Changes
+
+- The docs moved to https://ashlar.kurvball.ca, and package.json's homepage points there.
+
 ## 1.1.2
 
 _Released 2026-12-03._
