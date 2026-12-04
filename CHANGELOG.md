@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.8.2
+
+_Released 2026-12-04._
+
+### Patch Changes
+
+- Each contract scenario in `contracts/` is marked `contract: true`, with Rehearse 1.12.0: editing a scenario, setting more aside, or deleting one now fails CI unless a changeset announces it, as a change to a command's JSON output already did.
+
 ## 1.8.1
 
 _Released 2026-12-04._
