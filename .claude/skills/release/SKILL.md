@@ -39,8 +39,9 @@ pnpm changeset --empty
    pull request the bot opened). Only that run's checks satisfy the ruleset on `main`. If it still waits
    (`action_required`), approve it: `gh api -X POST repos/kurvball/ashlar/actions/runs/<run id>/approve`.
 4. Merge it with a merge commit: `gh pr merge <number> --merge`.
-5. Watch the Release workflow on `main`. It tags `vX.Y.Z` and creates the GitHub Release with the tarball.
-   Confirm: `gh release view vX.Y.Z`. If the run failed or was cancelled, re-run it: every step skips what is
+5. Watch the Release workflow on `main`. It tags `vX.Y.Z`, creates the GitHub Release with the tarball, and,
+   while `NPM_PUBLISH` is on, publishes `@kurvball/ashlar` to npm through trusted publishing.
+   Confirm: `gh release view vX.Y.Z`, and `npm view @kurvball/ashlar@X.Y.Z` when npm is on. If the run failed or was cancelled, re-run it: every step skips what is
    already done.
 
 ## Hotfix an older line

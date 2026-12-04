@@ -14,9 +14,6 @@ import sample2 from '../../../../samples/tutorial/ashlar.config.ts?raw';
 import sample3 from '../../../../samples/tutorial/break/src/total.ts?raw';
 import sample4 from '../../../../samples/tutorial/fix/src/total.ts?raw';
 import PackageManagerTabs from '../../../components/PackageManagerTabs.astro';
-import manifest from '../../../../../package.json';
-
-export const release = `https://github.com/kurvball/ashlar/releases/download/v${manifest.version}/kurvball-ashlar-${manifest.version}.tgz`;
 
 In this unit, you install Ashlar in a small TypeScript project, run `ashlar check`, watch a rule fail with the
 message an agent reads, and fix what it found. At the end, the check passes again:
@@ -34,13 +31,8 @@ There is no baseline, so every count must stay at zero.
 - Git.
 - pnpm, npm or Yarn. Each command on this page shows all three.
 
-<Aside type="caution" title="Ashlar is not on npm">
-  Each [release](https://github.com/kurvball/ashlar/releases) attaches its packed tarball, and you install
-  that by its address. The package is `@kurvball/ashlar`, made by [Kurvball](https://www.kurvball.ca), and its
-  command is `ashlar`.
-</Aside>
-
 <Aside type="danger" title="Never run a bare npx ashlar">
+  The package is `@kurvball/ashlar`, made by [Kurvball](https://www.kurvball.ca), and its command is `ashlar`.
   A package named `ashlar` on npm is someone else's, and `npx ashlar` would download and run it. Run Ashlar
   through your package manager: `pnpm exec ashlar`, `yarn ashlar` or `npx --no-install ashlar`.
 </Aside>
@@ -67,9 +59,9 @@ There is no baseline, so every count must stay at zero.
 
     <Code code={sample1} lang="ts" title="src/total.ts" />
 
-2.  Install Ashlar as a dev dependency, from its release.
+2.  Install Ashlar from npm, as a dev dependency.
 
-    <PackageManagerTabs dev add={release} />
+    <PackageManagerTabs dev add="@kurvball/ashlar" />
 
 3.  Write `ashlar.config.ts` at the root of the project.
 

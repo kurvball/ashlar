@@ -1,19 +1,16 @@
 ---
 title: Get started
-description: Install Ashlar in your repository from its latest release, then take the tutorial, a guide or the reference.
+description: Install Ashlar in your repository from npm, then take the tutorial, a guide or the reference.
 type: get-started
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import PackageManagerTabs from '../../components/PackageManagerTabs.astro';
-import manifest from '../../../../package.json';
-
-export const release = `https://github.com/kurvball/ashlar/releases/download/v${manifest.version}/kurvball-ashlar-${manifest.version}.tgz`;
 
 Ashlar checks a TypeScript repository against rules that came from corrections, and holds every file to a
-baseline that only shrinks. Install it as a dev dependency, from its latest release.
+baseline that only shrinks. Install it from npm, as a dev dependency.
 
-<PackageManagerTabs dev add={release} />
+<PackageManagerTabs dev add="@kurvball/ashlar" />
 
 <CardGrid>
   <LinkCard
