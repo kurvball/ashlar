@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.7.1
+
+_Released 2026-12-04._
+
+### Patch Changes
+
+- What Ashlar says when it refuses carries no home folder, on stderr and in the error object's `says` and `file` alike: a path in the folder it runs in shows from there (the folder itself as "this folder"), a path in the home folder shows from `~`, and any other path stays whole.
+
 ## 1.7.0
 
 _Released 2026-12-04._

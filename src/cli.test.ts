@@ -124,7 +124,7 @@ describe('the ashlar command', () => {
       join(root, 'ashlar.baseline.json'),
       `${JSON.stringify({ 'no-comment': { 'desktop/src/services/store': 1 } })}\n`,
     );
-    const words = `${join(root, 'ashlar.baseline.json')} holds its counts per folder, and Ashlar now holds them per file. Take it again: delete it and run \`ashlar check --shrink\`.\n`;
+    const words = `ashlar.baseline.json holds its counts per folder, and Ashlar now holds them per file. Take it again: delete it and run \`ashlar check --shrink\`.\n`;
     for (const args of [['check'], ['check', '--shrink'], ['move', ...PAIR]]) {
       const run = ashlar(root, ...args);
       expect(run.code).toBe(2);
