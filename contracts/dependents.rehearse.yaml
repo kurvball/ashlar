@@ -1,6 +1,7 @@
 name: What reaches a file, as ashlar dependents --json prints it
 describe: "Rehearse's dependents contract, which rehearse list --affected reads, for the desk fixture's store and a file the graph doesn't hold."
 covers: ['src/rehearse/dependents.ts', 'schema/dependents.v1.json']
+contract: true
 run: node contracts/answer.mjs desk {{output}}/dependents.json dependents desktop/electron-main/store/db.ts README.md --json
 output:
   file: dependents.json

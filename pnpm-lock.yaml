@@ -193,8 +193,8 @@ importers:
         specifier: 3.0.3
         version: 3.0.3
       '@kurvball/rehearse':
-        specifier: 1.6.0
-        version: 1.6.0(supports-color@10.2.2)
+        specifier: 1.12.0
+        version: 1.12.0(supports-color@10.2.2)
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(supports-color@10.2.2)(zod@4.6.7)
@@ -918,8 +918,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@kurvball/rehearse@1.6.0':
-    resolution: {integrity: sha512-9NHhN8iKD2Plgc9IsSWeKANVy9FcDyjaOprDpwksGmSBq2GDyaKZcV2jXLx28cRjQK6MSyWtDZzksKHbaNK3gw==}
+  '@kurvball/rehearse@1.12.0':
+    resolution: {integrity: sha512-5wByh/yEIA+8HY9SBNtgnNm/jwgi4W1aDJNyWrWPW0na+D8Zm41ijMo/Z8RfXH/6droyo65XDcv/3VcmcT71+Q==}
     engines: {node: '>=22.18'}
     hasBin: true
 
@@ -3850,7 +3850,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@kurvball/rehearse@1.6.0(supports-color@10.2.2)':
+  '@kurvball/rehearse@1.12.0(supports-color@10.2.2)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@10.2.2)(zod@4.6.7)
       ajv: 8.20.0

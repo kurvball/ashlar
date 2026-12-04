@@ -34,8 +34,9 @@ and how it exits, so these are Ashlar's public API:
 - **The JSON outputs**, as `schema/*.v1.json` describes them. Each is a contract scenario in `contracts/`,
   which CI compares with the base on every pull request: a change to what a command prints fails unless the
   changeset announces it, with an `announce` block below its summary naming the scenario
-  (`rehearse: contracts/check.rehearse.yaml`). The release drops that block from `CHANGELOG.md` and the release
-  notes: it is for Rehearse, not for readers.
+  (`rehearse: contracts/check.rehearse.yaml`). Each scenario is marked `contract: true`, so an edit to it, a
+  new `setAside` rule, or a scenario renamed or deleted needs the same announcement. The release drops that block
+  from `CHANGELOG.md` and the release notes: it is for Rehearse, not for readers.
 - **The config**: the keys `ashlar.config.ts` takes and what each one means.
 - **The exports** of `@kurvball/ashlar`, `@kurvball/ashlar/reach`, `@kurvball/ashlar/drive` and `@kurvball/ashlar/map`.
 

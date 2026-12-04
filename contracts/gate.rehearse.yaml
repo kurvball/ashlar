@@ -1,6 +1,7 @@
 name: The gate answer, as ashlar check --gate prints it
 describe: "What a pull request report reads from Ashlar, on the desk fixture's change, in Marquee's gate answer. Ashlar's own version is set aside, since a release changes it."
 covers: ['src/gate.ts', 'src/check.ts']
+contract: true
 run: node contracts/answer.mjs desk {{output}}/gate.json check --gate --since main
 output:
   file: gate.json
