@@ -10,7 +10,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: setup, the checks, and the house 
 - A JSON shape that changes is a major release and a new schema file (`schema/<name>.v2.json`), never an edit to a v1 schema.
 - Every `--json` output is a contract scenario in `contracts/`, which CI compares with the base on each pull
   request. A change to what one prints fails unless its changeset announces the scenario, below the summary:
-  a fenced `announce` block with the line `rehearse: contracts/<name>.rehearse.yaml`.
+  a fenced `announce` block with the line `rehearse: contracts/<name>.rehearse.yaml`. Each scenario says
+  `contract: true`, so editing it, adding a `setAside` rule, or renaming or deleting it needs that line too.
 
 ## Private names
 

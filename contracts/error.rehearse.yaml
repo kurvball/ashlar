@@ -1,6 +1,7 @@
 name: A refusal, as any command prints it with --json
 describe: 'The error object, the shape every Kurvball tool refuses in, for a folder with no config.'
 covers: ['src/errors.ts', 'schema/error.v1.json']
+contract: true
 run: node contracts/answer.mjs bare {{output}}/error.json map --json
 output:
   file: error.json

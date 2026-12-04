@@ -1,6 +1,7 @@
 name: The blocks of rehearse.yaml Ashlar fills, as ashlar rehearse --json prints them
 describe: "Each reach script of the desk fixture as a flow, in Rehearse's manifest and flow schemas."
 covers: ['src/rehearse/fill.ts', 'schema/rehearse.v1.json']
+contract: true
 run: node contracts/answer.mjs desk {{output}}/rehearse.json rehearse --json
 output:
   file: rehearse.json

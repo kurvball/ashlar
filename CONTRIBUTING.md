@@ -83,6 +83,9 @@ rehearse: contracts/check.rehearse.yaml
 ```
 ````
 
+Each scenario says `contract: true`, so editing one, adding a `setAside` rule, or renaming or deleting a scenario
+needs the same announcement, even when what the command prints stays the same.
+
 `pnpm exec rehearse down --all` stops what a comparison left running; `.rehearse/` holds its checkouts.
 
 To run Ashlar from source, without a build: `node src/cli.ts check`.

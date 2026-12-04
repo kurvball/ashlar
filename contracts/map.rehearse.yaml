@@ -1,6 +1,7 @@
 name: The feature map, as ashlar map --json prints it
 describe: 'Each feature folder of the desk fixture, with its reach and its proofs.'
 covers: ['src/features.ts', 'src/map.ts', 'src/answers.ts', 'schema/map.v1.json']
+contract: true
 run: node contracts/answer.mjs desk {{output}}/map.json map --json
 output:
   file: map.json

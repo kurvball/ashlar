@@ -1,6 +1,7 @@
 name: The tests a change reaches, as ashlar affected --json prints them
 describe: "What CI reads to run only the tests a change reaches, on the desk fixture's change since main. How long it took is set aside."
 covers: ['src/affected.ts', 'src/answers.ts', 'schema/affected.v1.json']
+contract: true
 run: node contracts/answer.mjs desk {{output}}/affected.json affected --since main --json
 output:
   file: affected.json
