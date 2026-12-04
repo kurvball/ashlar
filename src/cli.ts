@@ -4,7 +4,7 @@ import { relative } from 'node:path';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
 import { init, initText } from './init.ts';
-import { errorJson } from './errors.ts';
+import { errorJson, scrubbed } from './errors.ts';
 import { serve } from './mcp.ts';
 import { featuresOf, unreadText } from './features.ts';
 import { ledgerOf, ledgerText } from './ledger.ts';
@@ -237,7 +237,7 @@ try {
     process.exitCode = 1;
   } else {
     if (json) process.stdout.write(`${JSON.stringify(errorJson(error), null, 2)}\n`);
-    else process.stderr.write(`${error.message}\n`);
+    else process.stderr.write(`${scrubbed(error.message)}\n`);
     process.exitCode = 2;
   }
 }
