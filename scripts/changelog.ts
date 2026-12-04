@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VERSION_HEADING = /^## (\d+\.\d+\.\d+(?:-[\w.]+)?)$/;
@@ -55,6 +56,37 @@ export function tidyChangelog(text: string, today: string): Tidied {
   return { text: moved.length > 0 || tidied !== `${text.replace(/\n+$/, '')}\n` ? tidied : text, moved };
 }
 
+function pagesIn(folder: string): string[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) return pagesIn(path);
+    return entry.name.endsWith('.mdx') ? [path] : [];
+  });
+}
+
+export function stampUnreleased(docs: string, version: string): string[] {
+  const stamped: string[] = [];
+  const sinceFile = join(docs, 'since.json');
+  if (existsSync(sinceFile)) {
+    const text = readFileSync(sinceFile, 'utf8');
+    const next = text.replaceAll('"unreleased"', `"${version}"`);
+    if (next !== text) {
+      writeFileSync(sinceFile, next);
+      stamped.push(sinceFile);
+    }
+  }
+  for (const page of pagesIn(join(docs, 'src', 'content', 'docs'))) {
+    const text = readFileSync(page, 'utf8');
+    const next = text.replaceAll('<Since v="unreleased"', `<Since v="${version}"`);
+    if (next !== text) {
+      writeFileSync(page, next);
+      stamped.push(page);
+    }
+  }
+  return stamped;
+}
+
 export function changelogSection(text: string, version: string): string | null {
   const lines = text.split('\n');
   const start = lines.findIndex(
@@ -78,5 +110,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     tidied.moved.length > 0
       ? `CHANGELOG.md: ${tidied.moved.join(', ')} dated ${today}, below the introduction.\n`
       : 'CHANGELOG.md: nothing new to place.\n',
+  );
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const stamped = stampUnreleased(fileURLToPath(new URL('../docs/', import.meta.url)), version);
+  process.stdout.write(
+    stamped.length > 0
+      ? `Added in: unreleased is now ${version} in ${stamped.length} docs file(s).\n`
+      : 'No docs entry was unreleased.\n',
   );
 }

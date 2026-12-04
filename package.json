@@ -58,7 +58,7 @@
     "docs:dev": "pnpm --filter ashlar-docs dev",
     "docs:preview": "pnpm --filter ashlar-docs preview",
     "changeset": "changeset",
-    "release:version": "changeset version && node scripts/changelog.ts && prettier --write CHANGELOG.md package.json",
+    "release:version": "changeset version && node scripts/changelog.ts && prettier --write CHANGELOG.md package.json docs/since.json",
     "release:publish": "node scripts/release.ts"
   },
   "dependencies": {

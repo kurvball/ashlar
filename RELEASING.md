@@ -93,7 +93,8 @@ You can also write the file by hand:
    one pull request, **Version Packages (main)**, from the branch `changeset-release/main`. That pull request
    runs `pnpm release:version`: `changeset version` raises `package.json`, writes the new section into
    `CHANGELOG.md` and deletes the changesets, then `scripts/changelog.ts` puts the section under the
-   changelog's introduction and adds its release date beneath its `## X.Y.Z` heading.
+   changelog's introduction, adds its release date beneath its `## X.Y.Z` heading, and replaces every
+   `unreleased` "Added in" in `docs/since.json` and the docs with the new version.
 2. **Read the Version Packages pull request.** Its diff is the release: the new version and its changelog
    section. Edit the changelog wording on that branch if it needs it. Check that GitHub doesn't call it
    behind `main`: the workflow rebuilds it on every push to `main`, so a pull request that is behind means

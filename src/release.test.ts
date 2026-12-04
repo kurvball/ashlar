@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { changelogSection, tidyChangelog } from '../scripts/changelog.ts';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { changelogSection, stampUnreleased, tidyChangelog } from '../scripts/changelog.ts';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { distTagOf, recordRelease } from '../scripts/release.ts';
@@ -139,5 +139,25 @@ describe("a release's npm dist-tag", () => {
   it('is latest from main, and a name npm can’t read as a version range from a release branch', () => {
     expect(distTagOf('main', '1.2.0')).toBe('latest');
     expect(distTagOf('release/1.x', '1.0.3')).toBe('release-1.x');
+  });
+});
+
+describe('Added in at release', () => {
+  it('replaces unreleased with the version it releases, in since.json and in the pages', () => {
+    const docs = mkdtempSync(join(tmpdir(), 'ashlar-since-'));
+    mkdirSync(join(docs, 'src/content/docs/reference'), { recursive: true });
+    writeFileSync(join(docs, 'since.json'), '{"cli":{"check":"0.1.0","lint":"unreleased"}}\n');
+    writeFileSync(join(docs, 'src/content/docs/reference/api.mdx'), '## lint\n\n<Since v="unreleased" />\n');
+    writeFileSync(join(docs, 'src/content/docs/reference/old.mdx'), '## check\n\n<Since v="0.1.0" />\n');
+    const stamped = stampUnreleased(docs, '1.3.0');
+    expect(stamped.map((file) => file.slice(docs.length + 1)).sort()).toEqual([
+      'since.json',
+      'src/content/docs/reference/api.mdx',
+    ]);
+    expect(readFileSync(join(docs, 'since.json'), 'utf8')).toBe('{"cli":{"check":"0.1.0","lint":"1.3.0"}}\n');
+    expect(readFileSync(join(docs, 'src/content/docs/reference/api.mdx'), 'utf8')).toBe(
+      '## lint\n\n<Since v="1.3.0" />\n',
+    );
+    expect(stampUnreleased(docs, '1.3.1')).toEqual([]);
   });
 });
