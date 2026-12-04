@@ -6,4 +6,4 @@ output:
   file: gate.json
   layout: json
 setAside:
-  values: ['^\d+\.\d+\.\d+$']
+  keys: ['^version$']

@@ -9,4 +9,4 @@ allowBuilds:
   sharp: false
 
 minimumReleaseAgeExclude:
-  - '@kurvball/rehearse@1.5.0'
+  - '@kurvball/rehearse@1.5.0 || 1.6.0'

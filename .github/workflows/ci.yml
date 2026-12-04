@@ -47,7 +47,7 @@ jobs:
       - name: The docs, as GitHub Pages serves them
         run: pnpm docs:build
       - name: The JSON contracts, compared with the base
-        if: github.event_name == 'pull_request' && matrix.node == 24
-        run: pnpm exec rehearse compare --base origin/${{ github.base_ref }} --announce-from changesets 'contracts/**'
-      - if: always() && github.event_name == 'pull_request' && matrix.node == 24
+        if: github.event_name != 'push' && matrix.node == 24
+        run: pnpm exec rehearse compare --base origin/${{ github.base_ref || 'main' }} --announce-from changesets 'contracts/**'
+      - if: always() && github.event_name != 'push' && matrix.node == 24
         run: pnpm exec rehearse down --all
