@@ -34,6 +34,12 @@ Each output has a schema, `schema/<name>.v1.json`, and prints its `version` (or 
 change gets a new file, `schema/<name>.v2.json`, a raised `version`, and a major release. The v1 schema is never
 edited to describe another shape, so a tool that validates against v1 never sees v1 change under it.
 
+Every output is held to that on each pull request. A [Rehearse](https://rehearse.kurvball.ca/) scenario in
+[`contracts/`](https://github.com/kurvball/ashlar/tree/main/contracts) runs each command on a fixed project, on
+the base and on the change, and compares the JSON by path. A field that appears, goes or changes type fails the
+pull request, unless its changeset announces it, as
+[Protect a command's JSON output](https://rehearse.kurvball.ca/recipes/json-contract/) shows.
+
 ## Pin a release
 
 Each release is a tag, `vX.Y.Z`, a GitHub Release with the package's tarball attached

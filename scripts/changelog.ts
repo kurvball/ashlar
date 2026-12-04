@@ -39,8 +39,25 @@ function cleaned(lines: string[]): string[] {
   });
 }
 
+const ANNOUNCE_OPENS = /^\s*```announce\s*$/;
+const FENCE_CLOSES = /^\s*```\s*$/;
+
+export function unannounced(lines: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!ANNOUNCE_OPENS.test(lines[i]!)) {
+      out.push(lines[i]!);
+      continue;
+    }
+    while (i < lines.length && !FENCE_CLOSES.test(lines[i + 1] ?? '```')) i += 1;
+    i += 1;
+    if (out.at(-1)?.trim() === '' && (lines[i + 1] ?? '').trim() === '') out.pop();
+  }
+  return out;
+}
+
 export function tidyChangelog(text: string, today: string): Tidied {
-  const lines = cleaned(placed(text.replace(/\n+$/, '').split('\n')));
+  const lines = cleaned(placed(unannounced(text.replace(/\n+$/, '').split('\n'))));
   const moved: string[] = [];
   const out: string[] = [];
   lines.forEach((line, i) => {

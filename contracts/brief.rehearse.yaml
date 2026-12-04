@@ -1,0 +1,7 @@
+name: A brief, as ashlar brief --json prints it
+describe: "What an agent reads before it changes the desk fixture's store: its rules, folder rules, decisions, features and questions."
+covers: ['src/onboard/brief.ts', 'src/answers.ts', 'schema/brief.v1.json']
+run: node contracts/answer.mjs desk {{output}}/brief.json brief desktop/electron-main/store --json
+output:
+  file: brief.json
+  layout: json

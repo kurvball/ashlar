@@ -66,8 +66,24 @@ pnpm install
 | `pnpm typecheck`  | Runs `tsc --noEmit`.                                                                                                                                   |
 | `pnpm smoke`      | Packs Ashlar, installs the tarball in a fresh project and runs its commands there.                                                                     |
 | `pnpm docs:build` | Builds the docs site, and fails on any warning or on any internal link or anchor of the built site that leads nowhere.                                 |
+| `pnpm contracts`  | Runs each `--json` command on a fixed project, on `main` and on your work, and fails on a change to what one prints that no changeset announces.       |
 
-All six pass before a pull request is merged, and CI runs them on Node 22 and 24.
+All seven pass before a pull request is merged. CI runs them on Node 22 and 24, and compares the contracts once,
+on Node 24. A change that means to change a JSON output says so in its changeset, below the summary:
+
+````md title=".changeset/check-counts-files.md"
+---
+'@kurvball/ashlar': minor
+---
+
+`ashlar check --json` says how many files it checked.
+
+```announce
+rehearse: contracts/check.rehearse.yaml
+```
+````
+
+`pnpm exec rehearse down --all` stops what a comparison left running; `.rehearse/` holds its checkouts.
 
 To run Ashlar from source, without a build: `node src/cli.ts check`.
 

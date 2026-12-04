@@ -1,0 +1,7 @@
+name: The onboarding guide's report, as ashlar onboard --json prints it
+describe: "What writing the desk fixture's guide reports, its rules, gotchas and questions."
+covers: ['src/onboard/onboard.ts', 'src/answers.ts', 'schema/onboard.v1.json']
+run: node contracts/answer.mjs desk {{output}}/onboard.json onboard --json
+output:
+  file: onboard.json
+  layout: json

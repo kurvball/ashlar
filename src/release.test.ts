@@ -135,6 +135,33 @@ describe('what the release tells the Changesets action', () => {
   });
 });
 
+describe('the changelog, without what changesets announce to tools', () => {
+  it('drops each announce block and keeps the summary around it', () => {
+    const text = [
+      '# Changelog',
+      '',
+      '## 1.9.0',
+      '',
+      '### Minor Changes',
+      '',
+      '- `ashlar check --json` says how many files it checked.',
+      '',
+      '  ```announce',
+      '  rehearse: contracts/check.rehearse.yaml',
+      '  ```',
+      '',
+      '- `ashlar map --json` names each proof.',
+      '',
+    ].join('\n');
+    const { text: tidied } = tidyChangelog(text, '2026-12-04');
+    expect(tidied).not.toContain('announce');
+    expect(tidied).not.toContain('rehearse:');
+    expect(tidied).toContain(
+      '- `ashlar check --json` says how many files it checked.\n\n- `ashlar map --json` names each proof.\n',
+    );
+  });
+});
+
 describe("a release's npm dist-tag", () => {
   it('is latest from main, and a name npm can’t read as a version range from a release branch', () => {
     expect(distTagOf('main', '1.2.0')).toBe('latest');

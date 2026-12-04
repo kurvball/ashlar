@@ -1,0 +1,9 @@
+name: The check, as ashlar check --json prints it
+describe: "What CI and agents read to tell whether a file got worse, on the desk fixture's change. A field that changes here changes for every reader of check.v1.json. How long it took is set aside."
+covers: ['src/check.ts', 'src/answers.ts', 'src/baseline.ts', 'schema/check.v1.json']
+run: node contracts/answer.mjs desk {{output}}/check.json check --json
+output:
+  file: check.json
+  layout: json
+setAside:
+  keys: ['^seconds$']

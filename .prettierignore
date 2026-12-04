@@ -6,3 +6,4 @@ docs/.astro/
 *.tgz
 onboarding/
 test/fixtures/marquee/v1/
+.rehearse/
