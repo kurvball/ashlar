@@ -11,6 +11,7 @@ import {
   type Counts,
   type Rise,
 } from './baseline.ts';
+import { areaWarnings } from './areas.ts';
 import type { Loaded } from './config.ts';
 import { withReachBreaks } from './features.ts';
 import { changedLines, renamedSince, type ChangedLines, type Renamed } from './git.ts';
@@ -52,6 +53,7 @@ export interface CheckReport {
   taken: Rise[];
   slack: number;
   moves: Renamed[];
+  warnings: string[];
 }
 
 export interface CheckOptions {
@@ -159,5 +161,6 @@ export function check(config: Loaded, options: CheckOptions = {}): CheckReport {
     taken,
     slack: slackOf(counts, baseline),
     moves: risen.length > 0 ? movesInto(risen, renames(), baseline) : [],
+    warnings: areaWarnings(config.apps, Object.keys(linted.files)),
   };
 }

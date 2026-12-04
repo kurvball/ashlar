@@ -199,3 +199,34 @@ testRule('client-only', clientOnly, app, {
     },
   ],
 });
+
+const FETCH_IN_A_FEATURE = {
+  file: 'web/client/features/cart/Cart.tsx',
+  code: "export const load = () => fetch('/api/cart');\n",
+};
+
+testRule(
+  'client-only',
+  clientOnly,
+  project({}, { include: ['web'], apps: [{ root: 'web', stack: 'web' }] }),
+  {
+    valid: [{ name: 'a web app names no bridge, so its fetch is not watched', ...FETCH_IN_A_FEATURE }],
+    invalid: [],
+  },
+);
+
+testRule(
+  'client-only',
+  clientOnly,
+  project({}, { include: ['web'], apps: [{ root: 'web', stack: 'web', bridge: { global: 'fetch' } }] }),
+  {
+    valid: [
+      {
+        name: 'the client calls its server with fetch',
+        file: 'web/client/client/api.ts',
+        code: "export const cart = () => fetch('/api/cart');\n",
+      },
+    ],
+    invalid: [{ name: 'a feature called its server with fetch', ...FETCH_IN_A_FEATURE }],
+  },
+);
