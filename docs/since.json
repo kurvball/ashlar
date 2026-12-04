@@ -15,7 +15,7 @@
     "--version": "1.2.0",
     "check --since": "1.4.0",
     "mcp": "1.5.0",
-    "init": "unreleased"
+    "init": "1.6.0"
   },
   "config": {
     "include": "0.1.0",
@@ -82,7 +82,7 @@
     "onboard": "0.3.0",
     "rehearse": "1.0.0",
     "snapshot": "0.3.0",
-    "init": "unreleased",
+    "init": "1.6.0",
     "affected.features": "1.0.0",
     "affected.features[].folder": "1.0.0",
     "affected.features[].reach": "1.0.0",
