@@ -7,7 +7,12 @@ sidebar:
   order: 1
 ---
 
-import { Aside, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+import { Aside, CardGrid, Code, LinkCard, Steps } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/tutorial/package.json?raw';
+import sample1 from '../../../../samples/tutorial/start/src/total.ts?raw';
+import sample2 from '../../../../samples/tutorial/ashlar.config.ts?raw';
+import sample3 from '../../../../samples/tutorial/break/src/total.ts?raw';
+import sample4 from '../../../../samples/tutorial/fix/src/total.ts?raw';
 import PackageManagerTabs from '../../../components/PackageManagerTabs.astro';
 import manifest from '../../../../../package.json';
 
@@ -54,23 +59,13 @@ There is no baseline, so every count must stay at zero.
 
     Give it a `package.json`, with `"type": "module"` so Node reads `ashlar.config.ts` as a module.
 
-    ```json title="package.json"
-    {
-      "name": "shop",
-      "private": true,
-      "type": "module"
-    }
-    ```
+    <Code code={sample0} lang="json" title="package.json" />
 
     If a project can't have `"type": "module"`, name the config `ashlar.config.mts` instead.
 
     Add one file of code.
 
-    ```ts title="src/total.ts"
-    export function total(prices: number[]): number {
-      return prices.reduce((sum, price) => sum + price, 0);
-    }
-    ```
+    <Code code={sample1} lang="ts" title="src/total.ts" />
 
 2.  Install Ashlar as a dev dependency, from its release.
 
@@ -78,13 +73,7 @@ There is no baseline, so every count must stay at zero.
 
 3.  Write `ashlar.config.ts` at the root of the project.
 
-    ```ts title="ashlar.config.ts"
-    import { defineConfig } from '@kurvball/ashlar';
-
-    export default defineConfig({
-      include: ['src'],
-    });
-    ```
+    <Code code={sample2} lang="ts" title="ashlar.config.ts" />
 
     `include` names the folders Ashlar checks. It is the only key a config needs. The
     [config reference](/reference/config/) lists the others.
@@ -105,12 +94,7 @@ There is no baseline, so every count must stay at zero.
 
 5.  Break a rule. Add a comment to `src/total.ts`, as an agent might.
 
-    ```ts title="src/total.ts" ins={1}
-    // Adds up the prices in the cart.
-    export function total(prices: number[]): number {
-      return prices.reduce((sum, price) => sum + price, 0);
-    }
-    ```
+    <Code code={sample3} lang="ts" title="src/total.ts" meta="ins={1}" />
 
     Run the check again. This time it fails, and exits with 1.
 
@@ -128,11 +112,7 @@ There is no baseline, so every count must stay at zero.
 
 6.  Do what the message says. The comment said what the function adds up, so let the name say it.
 
-    ```ts title="src/total.ts"
-    export function cartTotal(prices: number[]): number {
-      return prices.reduce((sum, price) => sum + price, 0);
-    }
-    ```
+    <Code code={sample4} lang="ts" title="src/total.ts" />
 
     Run the check once more. It passes.
 

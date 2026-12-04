@@ -14,11 +14,11 @@ the baseline doesn't name holds none, so every break the file carried counts as 
 
 1. Move the file, and run the check:
 
-   ```sh
+   ```sh title="Terminal"
    git mv packages/money/src/total.ts packages/money/src/sum.ts
    ```
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 9 files in 0.2 s: 1 count rose.
    packages/money/src/sum.ts moved from packages/money/src/total.ts: `ashlar move packages/money/src/total.ts packages/money/src/sum.ts` takes its counts with it.
@@ -33,12 +33,12 @@ the baseline doesn't name holds none, so every break the file carried counts as 
 
 2. Take the counts to the new name with `ashlar move`:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar move packages/money/src/total.ts packages/money/src/sum.ts
    packages/money/src/total.ts → packages/money/src/sum.ts: 1 break moved.
    ```
 
-   ```diff
+   ```diff title="ashlar.baseline.json"
       "no-comment": {
         "apps/api/src/orders/index.ts": 1,
    -    "packages/money/src/total.ts": 1
@@ -46,7 +46,7 @@ the baseline doesn't name holds none, so every break the file carried counts as 
       },
    ```
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 9 files in 0.2 s: no count rose.
    ```
@@ -56,7 +56,7 @@ the baseline doesn't name holds none, so every break the file carried counts as 
 
 3. Or let `check --shrink` take the renames git sees. On the same move, instead of `ashlar move`:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check --shrink
    Ashlar checked 9 files in 0.2 s: no count rose.
    The baseline now holds 6 breaks.
@@ -70,11 +70,11 @@ the baseline doesn't name holds none, so every break the file carried counts as 
 
 4. Move a folder the same way. Every file in it keeps its counts:
 
-   ```sh
+   ```sh title="Terminal"
    git mv apps/api/src/orders apps/api/src/sales
    ```
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar move apps/api/src/orders apps/api/src/sales
    apps/api/src/orders → apps/api/src/sales: 1 break moved.
    ```
@@ -83,7 +83,7 @@ the baseline doesn't name holds none, so every break the file carried counts as 
    it, so a moved file can't carry more breaks than before. If someone added one on the way, the move is
    refused, and the baseline stays as it was:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar move packages/money/src/total.ts packages/money/src/sum.ts
    Ashlar moved no counts: the move would take in new breaks.
      packages/money/src/total.ts → packages/money/src/sum.ts: no-comment rose to 2, up from 1
@@ -93,7 +93,7 @@ the baseline doesn't name holds none, so every break the file carried counts as 
    It exits with 2. Take the new break out and move again. If a person accepts the rise, `--accept-rise`
    takes it in and says so:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar move packages/money/src/total.ts packages/money/src/sum.ts --accept-rise
    packages/money/src/total.ts → packages/money/src/sum.ts: 2 breaks moved.
      no-comment rose to 2, up from 1: taken in with --accept-rise.

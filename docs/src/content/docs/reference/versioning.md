@@ -37,13 +37,13 @@ edited to describe another shape, so a tool that validates against v1 never sees
 Each release is a tag, `vX.Y.Z`, and a GitHub Release with the package's tarball attached,
 `kurvball-ashlar-X.Y.Z.tgz`. Ashlar is not on npm yet, so pin a release by its tarball:
 
-```sh
+```sh title="Terminal"
 pnpm add -D ./vendor/kurvball-ashlar-1.1.0.tgz
 ```
 
 Download the tarball from the release's page into your repository (here `vendor/`), or build it from the tag:
 
-```sh
+```sh title="Terminal"
 git clone --branch v1.1.0 https://github.com/kurvball/ashlar.git
 cd ashlar
 pnpm install

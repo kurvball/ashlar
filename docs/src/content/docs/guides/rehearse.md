@@ -27,7 +27,7 @@ Rehearse reads flows and answers `rehearse drive` from its 0.3.0. With 0.2.0 it 
 
 1. Print the blocks Ashlar fills:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar rehearse
    # Ashlar fills these blocks of rehearse.yaml: each feature’s reach script is a flow, and it
    # covers its feature’s folder. rehearse list --affected asks `ashlar dependents` for the rest.
@@ -46,11 +46,11 @@ Rehearse reads flows and answers `rehearse drive` from its 0.3.0. With 0.2.0 it 
 3. Ask what a change reaches. Rehearse runs this itself when it finds `ashlar.config.ts` and an `ashlar`
    binary:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar dependents desktop/electron-renderer/client/ideas.ts --json
    ```
 
-   ```json
+   ```json title="Terminal"
    {
      "v": 1,
      "dependents": {
@@ -72,7 +72,7 @@ Rehearse reads flows and answers `rehearse drive` from its 0.3.0. With 0.2.0 it 
 4. See which features a change reaches. `ashlar affected --json` lists them beside the tests, each with
    the reach script Rehearse runs as its flow:
 
-   ```json
+   ```json title="Terminal"
    "features": [
      {
        "folder": "desktop/electron-renderer/features/board",

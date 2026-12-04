@@ -25,7 +25,7 @@ correction behind it isn't taken. The example below is `max-lines`, as it went i
 
 2. Get the developer's yes. Ashlar's `DECISIONS.md` holds the rule for rules:
 
-   ```markdown
+   ```markdown title="DECISIONS.md"
    - 2026-11-16 @daguenette [src/plugin, ledger.json] Every rule comes from a correction, names its replacement, ships with its case as a test, and needs the developer's yes.
    ```
 
@@ -35,7 +35,7 @@ correction behind it isn't taken. The example below is `max-lines`, as it went i
 3. Write the case as a test, before the rule. Name the test after what went wrong, and put it in the rule's
    test file in `src/plugin/`:
 
-   ```ts
+   ```ts title="src/plugin/text.test.ts"
    testRule('max-lines', maxLines, app, {
      valid: [{ name: 'a file of 600 lines', file: 'desktop/src/services/cards/short.ts', code: lines(600) }],
      invalid: [
@@ -61,7 +61,7 @@ correction behind it isn't taken. The example below is `max-lines`, as it went i
 
 5. Write the message. It tells the agent what to do instead, in one or two sentences:
 
-   ```text
+   ```text title="ledger.json"
    A file over 600 lines costs every agent that reads it. Split it along what it does.
    ```
 
@@ -70,7 +70,7 @@ correction behind it isn't taken. The example below is `max-lines`, as it went i
 
 6. Add its entry to `ledger.json`, in the same order as `LINT_RULES`:
 
-   ```json
+   ```json title="ledger.json"
    {
      "id": "max-lines",
      "rule": true,
@@ -105,7 +105,7 @@ correction behind it isn't taken. The example below is `max-lines`, as it went i
 
 7. Read the entry as an agent would:
 
-   ```console
+   ```console title="Terminal"
    $ node src/cli.ts ledger
    max-lines: No file over its line limit, in all code.
      It corrected: 19 files over 1,000 lines, sessions/adapter.ts at 2,382 and WaitCard.tsx at 2,265.
@@ -115,7 +115,7 @@ correction behind it isn't taken. The example below is `max-lines`, as it went i
 
    An entry that replaced prose says so on a line of its own:
 
-   ```console
+   ```console title="Terminal"
    $ node src/cli.ts ledger
    affected: A builder and the item gate run the tests the import graph says a change reaches, in every change.
      It corrected: Decisions 161 and 163: builders ran whole suites, eleven of them spending 394 of their 439 minutes of commands in test runs, and their prompts then told them in prose to pick the tests that cover their change.

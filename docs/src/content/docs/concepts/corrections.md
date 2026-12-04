@@ -28,7 +28,7 @@ and the correction it came from:
 
 `ashlar ledger` prints it for a person to read:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar ledger
 …
 no-timer: No timers in features: a hook from primitives/, named for what it waits on, instead, in features.
@@ -75,7 +75,7 @@ Two entries aren't rules. `affected` lists the tests a change reaches through th
 leaves a screen or Electron test out when the change doesn't touch its build's inputs. `affected` replaced a
 line agents were given in prose, and `ashlar ledger` says so:
 
-```console
+```console title="Terminal"
 affected: A builder and the item gate run the tests the import graph says a change reaches, in every change.
   It corrected: Decisions 161 and 163: builders ran whole suites, eleven of them spending 394 of their 439 minutes of commands in test runs, and their prompts then told them in prose to pick the tests that cover their change.
   Its case: src/affected.test.ts, “lists every test that reaches a changed file through the graph”.

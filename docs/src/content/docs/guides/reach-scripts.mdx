@@ -6,6 +6,10 @@ sidebar:
   order: 2
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/reach-scripts/apps/desktop/src/features/search/reach.ts?raw';
+import sample1 from '../../../../samples/reach-scripts/ashlar.config.ts?raw';
+
 At the end of this guide, a feature folder holds a `reach.ts` that `ashlar map` shows and `ashlar drive`
 walks.
 
@@ -13,7 +17,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
 1. Find the feature folders that have no reach script yet:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar map
    Cart  apps/desktop/src/features/cart
      Open cart › Cart
@@ -26,7 +30,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
    Every folder in an app's `features` is a feature folder, and the `feature-reach` rule counts one break in
    each that has no reach script that reads. `ashlar check` names the file to write:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 11 files in 0.2 s: 1 count rose.
 
@@ -40,19 +44,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
 2. Write `reach.ts` in the feature's folder:
 
-   ```ts
-   import type { ReachScript } from '@kurvball/ashlar/reach';
-
-   export default {
-     name: 'Search',
-     steps: [
-       { key: 'ControlOrMeta+k' },
-       { type: 'red shoes' },
-       { key: 'Enter' },
-       { snapshot: 'Results', role: 'list' },
-     ],
-   } satisfies ReachScript;
-   ```
+   <Code code={sample0} lang="ts" title="apps/desktop/src/features/search/reach.ts" />
 
    The default export is the feature's `name` and its `steps`, the way a person reaches it from the app's
    home. It is plain data. Node loads it as it is, so it imports only types: no component, no other module
@@ -87,7 +79,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
 3. Read it on the map:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar map
    Cart  apps/desktop/src/features/cart
      Open cart › Cart
@@ -99,7 +91,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
    A proof is a test in the feature's folder. `ashlar map --json` gives each step the drive command it runs:
 
-   ```json
+   ```json title="Terminal"
    {
      "says": "Results",
      "run": ["snapshot", "--name", "Results", "--role", "list"]
@@ -110,7 +102,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
 4. Fix a script that doesn't read. Ashlar says which step is wrong and why:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar map
    Cart  apps/desktop/src/features/cart
      Open cart › Cart
@@ -143,19 +135,11 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
 5. Name your drive command in the config. It is the command that drives your running app:
 
-   ```ts
-   import { defineConfig } from '@kurvball/ashlar';
-
-   export default defineConfig({
-     include: ['apps', 'packages'],
-     drive: 'pnpm drive',
-     apps: [{ root: 'apps/desktop', stack: 'tauri' }],
-   });
-   ```
+   <Code code={sample1} lang="ts" title="ashlar.config.ts" />
 
    Ashlar runs it from the root, once for each step, with the step's arguments and `--json`:
 
-   ```sh
+   ```sh title="Terminal"
    pnpm drive click --name 'Open cart' --role button --json
    pnpm drive type 'red shoes' --json
    pnpm drive key ControlOrMeta+k --json
@@ -173,7 +157,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 
 6. Walk the reach:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar drive search
    Search: reached in 4 steps.
    ```
@@ -181,7 +165,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
    Name the feature by its name or its folder. `--scheme dark` asks for the dark colour scheme: Ashlar runs
    each step with `DRIVE_SCHEME=dark`. `--all` walks every feature:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar drive --all
    Cart: reached in 2 steps.
    Search: its reach stopped at “Results”, step 4 of 4. Nothing on screen is named “Results”.
@@ -191,7 +175,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
    It exits with 1 when a reach stops. If the work broke the way in, fix the work. Change the reach script
    only when the way in itself changed. `--json` prints each walk as an object:
 
-   ```json
+   ```json title="Terminal"
    {
      "version": 1,
      "feature": "Cart",

@@ -11,7 +11,7 @@ No apps are laid out in `ashlar.config.ts`: the areas below are its folders.
 - `build`: `rm -rf dist && tsc -p tsconfig.build.json`
 - `test`: `vitest run`
 - `typecheck`: `tsc --noEmit`
-- `lint`: `node scripts/private-names.ts && prettier --check . && oxlint src scripts docs/scripts && node src/cli.ts check && node src/cli.ts onboard --check`
+- `lint`: `node scripts/private-names.ts && node scripts/docs-check.ts && prettier --check . && oxlint src scripts docs/scripts && node src/cli.ts check && node src/cli.ts onboard --check`
 - `format`: `prettier --write .`
 
 - `ashlar check`: the rules and the import graph, against the baseline that only shrinks.

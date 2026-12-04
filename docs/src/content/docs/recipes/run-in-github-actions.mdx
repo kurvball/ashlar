@@ -1,0 +1,38 @@
+---
+title: Run the check in GitHub Actions
+description: Fail a pull request on GitHub when it makes a file worse than the baseline holds.
+type: recipes
+sidebar:
+  order: 1
+---
+
+import { Code } from '@astrojs/starlight/components';
+import ReadMore from '../../../components/ReadMore.astro';
+import script from '../../../../samples/recipes/ci/package.json?raw';
+import workflow from '../../../../samples/recipes/ci/.github/workflows/check.yml?raw';
+
+Fail a pull request when it makes a file worse than the baseline holds.
+
+Give the check a script in `package.json`.
+
+<Code code={script} lang="json" title="package.json" />
+
+Run that script on every pull request. Ashlar compares with `origin/main` to tell which lines a change wrote,
+so the checkout fetches the whole history.
+
+<Code code={workflow} lang="yaml" title=".github/workflows/check.yml" />
+
+A pull request that adds a comment to `src/run/run.ts` now fails its check.
+
+```console title="Terminal"
+$ pnpm check
+Ashlar checked 3 files in 0.1 s: 1 count rose.
+
+no-comment in src/run/run.ts: 1, up from 0
+  src/run/run.ts:3:1
+  Comments go stale and nothing checks them. Rename it, or write a test. Git leads from any line to the item or task that wrote it.
+```
+
+<ReadMore>
+  Take the baseline first, as [Adopt Ashlar in an existing repository](/guides/adopt/) shows.
+</ReadMore>

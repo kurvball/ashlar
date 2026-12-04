@@ -4,6 +4,10 @@ description: The two skills Ashlar writes for coding agents. The verify skill ch
 type: guides
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../samples/agent-skill/attach/ashlar.config.ts?raw';
+import sample1 from '../../../samples/agent-skill/attach/docs/attach.md?raw';
+
 Ashlar serves agents the same facts it serves people. Besides the skills below, the whole site is text for an
 agent at [`llms.txt`](/llms.txt): a summary and the pages, grouped as in the sidebar, with the complete text in
 [`llms-full.txt`](/llms-full.txt) and a shorter one in [`llms-small.txt`](/llms-small.txt). The
@@ -14,7 +18,7 @@ agent at [`llms.txt`](/llms.txt): a summary and the pages, grouped as in the sid
 Ashlar prints two skills for coding agents, written for the project it runs in. `--write` puts each where
 Claude Code finds it:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar skill verify --write
 Wrote .claude/skills/verify/SKILL.md.
 $ pnpm exec ashlar skill onboard --write
@@ -60,7 +64,7 @@ after an upgrade keeps it in step with the Ashlar the project runs.
 When the config names a drive command, or the project has a `rehearse.yaml` (then the command is
 `rehearse drive`, and the skill adds how Rehearse runs each reach as a flow), step 2 spells out its commands:
 
-```markdown
+```markdown title=".claude/skills/verify/SKILL.md"
 The project drives its running app with `pnpm drive`. The first command starts the app on a scratch home
 with a seeded scenario, and the app stays up between commands until `pnpm drive stop`:
 
@@ -71,7 +75,7 @@ with a seeded scenario, and the app stays up between commands until `pnpm drive 
 
 Without one, it says so, and asks the agent to use the project's own tooling:
 
-```markdown
+```markdown title=".claude/skills/verify/SKILL.md"
 This project has no drive command yet, so `pnpm exec ashlar drive` can’t walk its features. Run the work with the
 project’s own tooling, and take the screens and the video with it.
 ```
@@ -84,27 +88,14 @@ counts a feature with none. See [The feature map](/concepts/feature-map/).
 Step 4 is where a project's tools differ: one attaches proof to a pull request, another to a task in its own
 app. `skills.verify.attach` names a Markdown file whose text replaces step 4:
 
-```ts title="ashlar.config.ts" ins={7}
-import { defineConfig } from '@kurvball/ashlar';
+<Code code={sample0} lang="ts" title="ashlar.config.ts" meta="ins={7}" />
 
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-  drive: 'pnpm drive',
-  skills: { verify: { attach: 'docs/attach.md' } },
-});
-```
-
-```markdown title="docs/attach.md"
-## 4. Attach them to the pull request
-
-Attach each screen and the video to the pull request, with one line saying what it shows.
-```
+<Code code={sample1} lang="markdown" title="docs/attach.md" />
 
 The skill then ends with that section, after "Save them in your worktree, and don’t commit them." A path
 with no file behind it stops the command:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar skill verify
 skills.verify.attach names docs/attach.md, and there is no such file.
 ```
@@ -157,7 +148,7 @@ command that takes no `--json`.
 when the file already holds Ashlar's skill, and refuses to replace a file that differs unless you give
 `--force`:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar skill verify --write
 .claude/skills/verify/SKILL.md is already Ashlar's skill.
 $ pnpm exec ashlar skill verify --write

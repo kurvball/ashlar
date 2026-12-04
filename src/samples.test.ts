@@ -1,0 +1,80 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { checkConfig } from './configCheck.ts';
+import { parseDecisions } from './knowledge/decisions.ts';
+import { parseRule } from './knowledge/rules.ts';
+import { reachScriptOf } from './reach.ts';
+
+const SAMPLES = fileURLToPath(new URL('../docs/samples/', import.meta.url));
+const PAGES = fileURLToPath(new URL('../docs/src/content/docs/', import.meta.url));
+
+function filesIn(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    return entry.isDirectory() ? filesIn(path) : [path];
+  });
+}
+
+const samples = filesIn(SAMPLES).map((file) => relative(SAMPLES, file));
+const named = (end: string) => samples.filter((file) => file.endsWith(end));
+const text = (sample: string) => readFileSync(join(SAMPLES, sample), 'utf8');
+const load = async (sample: string) =>
+  ((await import(join(SAMPLES, sample))) as { default: unknown }).default;
+
+describe('the docs samples', () => {
+  it('are each shown on a page, so what a reader copies is what this test ran', () => {
+    const pages = filesIn(PAGES)
+      .filter((file) => file.endsWith('.mdx'))
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n');
+    expect(samples.filter((sample) => !pages.includes(`samples/${sample}?raw`))).toEqual([]);
+  });
+
+  it.each(named('ashlar.config.ts'))('%s is a config Ashlar reads', async (sample) => {
+    expect(checkConfig(await load(sample))).toEqual([]);
+  });
+
+  it.each(named('reach.ts'))('%s is a reach script that reads', async (sample) => {
+    expect(reachScriptOf(await load(sample))).toMatchObject({ ok: true });
+  });
+
+  it.each(named('DECISIONS.md'))('%s holds decision lines', (sample) => {
+    expect(parseDecisions(text(sample), sample).length).toBeGreaterThan(0);
+  });
+
+  it.each(samples.filter((sample) => sample.includes('.claude/rules/')))('%s is a folder rule', (sample) => {
+    expect(parseRule(text(sample), sample).paths ?? []).not.toEqual([]);
+  });
+
+  it.each(named('package.json'))('%s parses, and any script it holds runs Ashlar', (sample) => {
+    const manifest = JSON.parse(text(sample)) as { type?: string; scripts?: Record<string, string> };
+    const scripts = Object.values(manifest.scripts ?? {});
+    expect(scripts.every((script) => script.includes('ashlar'))).toBe(true);
+    expect(scripts.length > 0 || manifest.type === 'module').toBe(true);
+  });
+
+  it.each(named('.yml'))('%s checks out the history and runs the check', (sample) => {
+    expect(text(sample)).toMatch(/fetch-depth: 0/);
+    expect(text(sample)).toMatch(/run: pnpm check/);
+  });
+
+  it.each(named('attach.md'))('%s is an attach section with a heading', (sample) => {
+    expect(text(sample)).toMatch(/^## /);
+  });
+
+  it('runs the tutorial code, before and after its fix', async () => {
+    const start = (await import(join(SAMPLES, 'tutorial/start/src/total.ts'))) as {
+      total: (prices: number[]) => number;
+    };
+    const broken = (await import(join(SAMPLES, 'tutorial/break/src/total.ts'))) as {
+      total: (prices: number[]) => number;
+    };
+    const fixed = (await import(join(SAMPLES, 'tutorial/fix/src/total.ts'))) as {
+      cartTotal: (prices: number[]) => number;
+    };
+    expect([start.total([2, 3]), broken.total([2, 3]), fixed.cartTotal([2, 3])]).toEqual([5, 5, 5]);
+    expect(text('tutorial/break/src/total.ts')).toMatch(/^\/\/ /);
+  });
+});

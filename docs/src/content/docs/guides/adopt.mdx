@@ -6,6 +6,15 @@ sidebar:
   order: 1
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/adopt/apps/ashlar.config.ts?raw';
+import sample1 from '../../../../samples/adopt/cli/ashlar.config.ts?raw';
+import sample2 from '../../../../samples/adopt/ci/package.json?raw';
+import sample3 from '../../../../samples/adopt/ci/.github/workflows/check.yml?raw';
+import sample4 from '../../../../samples/adopt/rule-off/ashlar.config.ts?raw';
+import sample5 from '../../../../samples/adopt/messages/ashlar.config.ts?raw';
+import sample6 from '../../../../samples/adopt/onboard/package.json?raw';
+
 At the end of this guide, `ashlar check` runs in CI and fails only when a file gets worse than it is today.
 
 The examples come from a small repository: a Tauri desktop app in `apps/desktop`, an API in `apps/api`, and a
@@ -15,7 +24,7 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    [release](https://github.com/kurvball/ashlar/releases) attaches its packed tarball,
    `kurvball-ashlar-<version>.tgz`, and you install it by its address:
 
-   ```sh
+   ```sh title="Terminal"
    pnpm add -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
    ```
 
@@ -33,7 +42,7 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    `npx --no-install ashlar`. Never run a bare `npx ashlar`: a package named `ashlar` on npm is someone else's,
    and `npx` would download and run it. Check which version you have:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar --version
    1.2.0
    ```
@@ -42,17 +51,7 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    `include`; every other rule needs to know where an app's parts are, so it applies only inside an app named in
    `apps`. Name one app for each app in the repository:
 
-   ```ts
-   import { defineConfig } from '@kurvball/ashlar';
-
-   export default defineConfig({
-     include: ['apps', 'packages'],
-     apps: [
-       { root: 'apps/desktop', stack: 'tauri' },
-       { root: 'apps/api', stack: 'web', main: ['src'], renderer: [], shared: [], areas: ['src/*'] },
-     ],
-   });
-   ```
+   <Code code={sample0} lang="ts" title="ashlar.config.ts" />
 
    `include` names the folders Ashlar checks. Each app names its stack, `electron`, `tauri` or `web`, and the
    stack says where its sides live: for Tauri, the screens in `src/`, the host in `src-tauri/`, features in
@@ -62,18 +61,13 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    **A library or a CLI** has no screens either: give it one `web` app whose main side is its source folder,
    with no renderer, and make each folder of it an area:
 
-   ```ts
-   export default defineConfig({
-     include: ['src'],
-     apps: [{ root: 'src', stack: 'web', main: ['.'], renderer: [], areas: ['*'] }],
-   });
-   ```
+   <Code code={sample1} lang="ts" title="ashlar.config.ts" />
 
    `areas` matters here. A stack's default areas sit in its usual main folder (`server/*` for `web`), which a
    repository whose main side is its root doesn't have, and an app with no area has nothing for
    `public-api-only` to count. Ashlar says so rather than count zero:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 3 files in 0.1 s: no count rose.
    There is no baseline, so every count must stay at zero.
@@ -82,7 +76,7 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 
    With `areas: ['*']`, the same files show what the warning hid:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 3 files in 0.1 s: 2 counts rose.
 
@@ -99,13 +93,13 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    counts every `fetch` outside `client/`, as it counts Electron's or Tauri's packages. Without it, Ashlar
    doesn't know `fetch` reaches the other side:
 
-   ```ts
+   ```ts title="ashlar.config.ts"
    { root: 'apps/web', stack: 'web', bridge: { global: 'fetch' } }
    ```
 
 3. Run the check once, to see what is there:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 9 files in 0.2 s: 6 counts rose.
 
@@ -144,14 +138,14 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 
 4. Take the baseline:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check --shrink
    Ashlar checked 9 files in 0.2 s and took the baseline: 6 breaks in ashlar.baseline.json.
    ```
 
    The baseline holds each file's count for each rule:
 
-   ```json
+   ```json title="ashlar.baseline.json"
    {
      "feature-reach": {
        "apps/desktop/src/features/cart/reach.ts": 1,
@@ -172,36 +166,19 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 
    Commit `ashlar.baseline.json`. From now on, `check` passes while no file's count rises above it:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar check
    Ashlar checked 9 files in 0.1 s: no count rose.
    ```
 
 5. Run the check in CI. Give it a script in `package.json`:
 
-   ```json
-   {
-     "scripts": {
-       "check": "ashlar check"
-     }
-   }
-   ```
+   <Code code={sample2} lang="json" title="package.json" />
 
-   Then run `pnpm check` in your CI job. On GitHub Actions:
+   Then run `pnpm check` in your CI job. On GitHub Actions, this workflow runs it on every pull request and on
+   `main`.
 
-   ```yaml
-   steps:
-     - uses: actions/checkout@v4
-       with:
-         fetch-depth: 0
-     - uses: pnpm/action-setup@v4
-     - uses: actions/setup-node@v4
-       with:
-         node-version: 22
-         cache: pnpm
-     - run: pnpm install --frozen-lockfile
-     - run: pnpm check
-   ```
+   <Code code={sample3} lang="yaml" title=".github/workflows/check.yml" />
 
    Ashlar compares with your main branch to tell which lines a change wrote: of `main`, `origin/main`, `master`
    and `origin/master`, it takes the one whose merge base with `HEAD` is closest. A pull request's checkout has
@@ -210,7 +187,7 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    writes it too: fixing a path inside an old comment counts as a new comment. A comment can't be kept current,
    only replaced by a name or a test.
 
-   ```console
+   ```console title="Terminal"
    $ pnpm check
    Ashlar checked 12 files in 0.2 s: 1 count rose.
 
@@ -221,7 +198,7 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 
    A change that adds a break fails the same way, with the message the agent reads:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm check
    Ashlar checked 9 files in 0.2 s: 1 count rose.
 
@@ -233,13 +210,13 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 6. Lower the baseline as breaks go. When a fix takes a count down, as a reach script for the cart feature
    does here, `check` says so:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm check
    Ashlar checked 10 files in 0.2 s: no count rose.
    1 break in the baseline is gone: `ashlar check --shrink` lowers it.
    ```
 
-   ```console
+   ```console title="Terminal"
    $ pnpm check --shrink
    Ashlar checked 10 files in 0.2 s: no count rose.
    The baseline now holds 5 breaks.
@@ -254,20 +231,9 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 7. Turn a rule off, if it is wrong for the whole project. No comment in code can turn a rule off, so it goes
    in the config:
 
-   ```ts
-   import { defineConfig } from '@kurvball/ashlar';
+   <Code code={sample4} lang="ts" title="ashlar.config.ts" />
 
-   export default defineConfig({
-     include: ['apps', 'packages'],
-     apps: [
-       { root: 'apps/desktop', stack: 'tauri' },
-       { root: 'apps/api', stack: 'web', main: ['src'], renderer: [], shared: [], areas: ['src/*'] },
-     ],
-     rules: { 'no-timer': 'off' },
-   });
-   ```
-
-   ```console
+   ```console title="Terminal"
    $ pnpm check
    Ashlar checked 9 files in 0.2 s: no count rose.
    1 break in the baseline is gone: `ashlar check --shrink` lowers it.
@@ -277,23 +243,9 @@ package in `packages/money`. The outputs are what Ashlar printed there.
 
 8. Replace a rule's message with your own words, such as the name of your own hook:
 
-   ```ts
-   import { defineConfig } from '@kurvball/ashlar';
+   <Code code={sample5} lang="ts" title="ashlar.config.ts" />
 
-   export default defineConfig({
-     include: ['apps', 'packages'],
-     apps: [
-       { root: 'apps/desktop', stack: 'tauri' },
-       { root: 'apps/api', stack: 'web', main: ['src'], renderer: [], shared: [], areas: ['src/*'] },
-     ],
-     messages: {
-       'no-timer':
-         'A timer patches over a render you don’t control. Wait with `useDebounced` from `primitives/`.',
-     },
-   });
-   ```
-
-   ```console
+   ```console title="Terminal"
    $ pnpm check
    Ashlar checked 9 files in 0.2 s: 1 count rose.
 
@@ -308,20 +260,14 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    `onboard.out` says): what the system is, each area, its decisions and rules, and the questions only a person
    can answer. `ashlar onboard --check` fails when it is out of date, so run it with the check:
 
-   ```json
-   {
-     "scripts": {
-       "check": "ashlar check && ashlar onboard --check"
-     }
-   }
-   ```
+   <Code code={sample6} lang="json" title="package.json" />
 
    The guide is generated, so leave it as Ashlar writes it:
 
    - Keep formatters off it. Prettier would rewrite its Markdown, and `--check` would call it stale. Add the
      folder to `.prettierignore`:
 
-     ```text
+     ```text title=".prettierignore"
      docs/onboarding/
      ```
 

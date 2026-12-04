@@ -36,6 +36,9 @@ jobs:
       - name: A changeset for every change
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/') && github.event.pull_request.user.login != 'dependabot[bot]'
         run: pnpm exec changeset status --since=origin/${{ github.base_ref }}
+      - name: A major change has its upgrade guide
+        if: github.event_name == 'pull_request'
+        run: node scripts/upgrade-guide.ts origin/${{ github.base_ref }}
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

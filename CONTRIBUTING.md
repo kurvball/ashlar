@@ -58,14 +58,14 @@ cd ashlar
 pnpm install
 ```
 
-| Command           | What it does                                                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`      | Builds `dist/`: JavaScript and type declarations.                                                                      |
-| `pnpm test`       | Runs the tests with Vitest.                                                                                            |
-| `pnpm lint`       | Checks no file uses a reserved private name, then runs Prettier, oxlint and `ashlar check` on Ashlar's own source.     |
-| `pnpm typecheck`  | Runs `tsc --noEmit`.                                                                                                   |
-| `pnpm smoke`      | Packs Ashlar, installs the tarball in a fresh project and runs its commands there.                                     |
-| `pnpm docs:build` | Builds the docs site, and fails on any warning or on any internal link or anchor of the built site that leads nowhere. |
+| Command           | What it does                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm build`      | Builds `dist/`: JavaScript and type declarations.                                                                                                      |
+| `pnpm test`       | Runs the tests with Vitest.                                                                                                                            |
+| `pnpm lint`       | Checks no file uses a reserved private name and the docs keep their voice rules, then runs Prettier, oxlint and `ashlar check` on Ashlar's own source. |
+| `pnpm typecheck`  | Runs `tsc --noEmit`.                                                                                                                                   |
+| `pnpm smoke`      | Packs Ashlar, installs the tarball in a fresh project and runs its commands there.                                                                     |
+| `pnpm docs:build` | Builds the docs site, and fails on any warning or on any internal link or anchor of the built site that leads nowhere.                                 |
 
 All six pass before a pull request is merged, and CI runs them on Node 22 and 24.
 

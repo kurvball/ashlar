@@ -88,6 +88,7 @@ export default defineConfig({
           label: 'Do',
           items: [
             { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
+            { label: 'Recipes', items: [{ autogenerate: { directory: 'recipes' } }] },
             { label: 'Examples', items: [{ autogenerate: { directory: 'examples' } }] },
           ],
         },

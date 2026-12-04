@@ -1,0 +1,36 @@
+---
+title: Keep fetch calls in the client
+description: Make client-only count every fetch call outside a web app's client folder.
+type: recipes
+sidebar:
+  order: 3
+---
+
+import { Code } from '@astrojs/starlight/components';
+import ReadMore from '../../../components/ReadMore.astro';
+import config from '../../../../samples/recipes/fetch/ashlar.config.ts?raw';
+
+Keep every call a web app makes to its server in `client/`, where one module owns each endpoint.
+
+Name `fetch` as the app's bridge.
+
+<Code code={config} lang="ts" title="ashlar.config.ts" />
+
+A feature that calls `fetch` itself now breaks `client-only`.
+
+```ts title="apps/web/client/features/cart/load.ts"
+export const loadCart = () => fetch('/api/cart');
+```
+
+```console title="Terminal"
+$ pnpm exec ashlar check
+Ashlar checked 3 files in 0.2 s: 1 count rose.
+
+client-only in apps/web/client/features/cart/load.ts: 1, up from 0
+  apps/web/client/features/cart/load.ts:1:31
+  Only `client/` talks to the services.
+```
+
+The same call in `apps/web/client/client/cart.ts` passes.
+
+<ReadMore>See [Rules](/concepts/rules/) for where `client-only` applies.</ReadMore>
