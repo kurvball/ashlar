@@ -5,7 +5,7 @@ reads its import graph, and it keeps a baseline of each file's breaks that may o
 it is, and no file gets worse. Every rule comes from a correction a person made, and each tells the agent what
 to do instead.
 
-[Docs](https://kurvball.github.io/ashlar/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
+[Docs](https://ashlar.kurvball.ca) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
 [Changelog](CHANGELOG.md)
 
 Questions and ideas go to [Discussions](https://github.com/kurvball/ashlar/discussions); bugs go to
@@ -137,7 +137,7 @@ The project is Ashlar, and its command is `ashlar`. Its package is `@kurvball/as
 ## More
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to set up, the house rules, and how changes merge.
-- [The docs](https://kurvball.github.io/ashlar/), built from [docs/](docs/) with Astro Starlight and served
+- [The docs](https://ashlar.kurvball.ca), built from [docs/](docs/) with Astro Starlight and served
   by GitHub Pages. Run `pnpm docs:dev` to read them locally, or `pnpm docs:build` to build them.
 - [CHANGELOG.md](CHANGELOG.md): what each version added, changed and removed.
 - [RELEASING.md](RELEASING.md): how a change gets its changeset, and how a release and a hotfix go.
