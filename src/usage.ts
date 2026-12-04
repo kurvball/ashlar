@@ -1,4 +1,8 @@
 export const USAGE = `Usage:
+  ashlar init [--dry-run] [--json]
+      Finds the repository's apps, their features and areas, writes the config and takes the
+      baseline, where there is no config yet. --dry-run prints the config it would write, and writes
+      nothing.
   ashlar check [--shrink] [--accept-rise] [--since <ref>] [--json]
       Runs the rules and the import graph, and fails when a file's count rises above what the
       baseline holds for that file. A file the baseline doesn't name holds none.
@@ -35,7 +39,7 @@ export const USAGE = `Usage:
       there, the folder rules and gotchas, the decisions, the features and the open questions. Never
       access lines, and never a secret-shaped value.
   ashlar mcp
-      Serves brief, check, affected, map and onboard as MCP tools on stdio, for agents. Each tool
+      Serves init, brief, check, affected, map and onboard as MCP tools on stdio, for agents. Each tool
       takes its command's options and answers with the object its command prints with --json.
   ashlar snapshot [--json]
       Prints where things stand today: the ratchet, the map, the decisions and questions, and each

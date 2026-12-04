@@ -16,6 +16,10 @@ Every step below works two ways, and both answer with the same JSON object:
 - **The command,** when it doesn't: run it with `--json` through the package manager, `pnpm exec ashlar`,
   `yarn ashlar` or `npx --no-install ashlar`. Never a bare `npx ashlar`: that package is someone else's.
 
+In a repository with no `ashlar.config.ts` yet, `init` writes one and takes the baseline: the tool `init`, or
+`ashlar init --json`. With `{ "dryRun": true }` (`--dry-run`) it answers with the config it would write, and
+writes nothing. Show a person the config before you commit it.
+
 ## The loop
 
 1. **Brief before you write.** Name the files or folders you will change.

@@ -58,8 +58,12 @@ Install Ashlar from npm, as a dev dependency:
 
 ```sh
 pnpm add -D @kurvball/ashlar
+pnpm exec ashlar init
 pnpm exec ashlar check
 ```
+
+`ashlar init` finds the repository's apps, their features and their areas, writes `ashlar.config.ts`, and takes
+the baseline.
 
 With npm, `npm install -D @kurvball/ashlar`, then `npx --no-install ashlar check`. Each version is published by
 Ashlar's release workflow with [provenance](https://docs.npmjs.com/generating-provenance-statements): its npm
@@ -95,6 +99,7 @@ wrong type, gets one line saying which key and what is wrong.
 
 | Command                      | What it does                                                                            |
 | ---------------------------- | --------------------------------------------------------------------------------------- |
+| `ashlar init`                | Finds the apps, writes `ashlar.config.ts` and takes the baseline.                       |
 | `ashlar check`               | Fails when a file's count rises above the baseline. `--shrink` lowers it.               |
 | `ashlar affected <files...>` | Lists the tests that reach the files. `--since <ref>` takes a branch's changes.         |
 | `ashlar move <from> <to>`    | Moves a file's or a folder's counts in the baseline to its new name.                    |
@@ -108,7 +113,7 @@ wrong type, gets one line saying which key and what is wrong.
 | `ashlar skill onboard`       | Prints the skill an agent follows to read its brief and keep decisions.                 |
 | `ashlar dependents <files>`  | Lists what reaches each file, for Rehearse's `rehearse list --affected`.                |
 | `ashlar rehearse`            | Prints the blocks of `rehearse.yaml` Ashlar fills: each reach script a flow.            |
-| `ashlar mcp`                 | Serves `brief`, `check`, `affected`, `map` and `onboard` as MCP tools, for agents.      |
+| `ashlar mcp`                 | Serves `init`, `brief`, `check`, `affected`, `map` and `onboard` as MCP tools.          |
 
 A feature's reach script, `reach.ts` in its folder, lists the steps a person takes to get to it in the running
 app. `affected` follows imports, stylesheets, setup files and builds. `skill verify --write` writes the skill

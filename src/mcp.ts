@@ -3,11 +3,12 @@ import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
+import { init } from './init.ts';
 
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'] as const;
 
 export const INSTRUCTIONS =
-  'Ashlar checks a TypeScript repository against rules that came from corrections, and holds each file to a baseline that only shrinks. Brief before you write, and check before you push: the skill at skill/ashlar/SKILL.md in the package teaches the loop.';
+  'Ashlar checks a TypeScript repository against rules that came from corrections, and holds each file to a baseline that only shrinks. In a repository with no ashlar.config.ts, init writes one. Brief before you write, and check before you push: the skill at skill/ashlar/SKILL.md in the package teaches the loop.';
 
 type Kind = 'boolean' | 'string' | 'paths';
 
@@ -27,7 +28,8 @@ interface Tool {
   args: Record<string, Argument>;
   required?: string[];
   readOnly: boolean;
-  run: (config: Loaded, args: Record<string, unknown>) => Answer;
+  run?: (config: Loaded, args: Record<string, unknown>) => Answer;
+  start?: (args: Record<string, unknown>, cwd: string) => Answer;
 }
 
 const paths = (args: Record<string, unknown>, name: string): string[] =>
@@ -37,6 +39,19 @@ const text = (args: Record<string, unknown>, name: string): string | undefined =
   args[name] as string | undefined;
 
 export const TOOLS: readonly Tool[] = [
+  {
+    name: 'init',
+    description:
+      'Finds the repository’s apps, their features and areas, writes ashlar.config.ts and takes the baseline, where there is no config yet. With dryRun, answers with the config it would write, and writes nothing. Answers with init.v1.json.',
+    args: {
+      dryRun: { kind: 'boolean', description: 'Answer with the config it would write, and write nothing.' },
+    },
+    readOnly: false,
+    start: (args, cwd) => {
+      const { report, warnings } = init(cwd, { dryRun: flag(args, 'dryRun') });
+      return { json: report, warnings };
+    },
+  },
   {
     name: 'brief',
     description:
@@ -180,8 +195,9 @@ export async function callTool(name: string, given: unknown, cwd = process.cwd()
   if (!tool) return null;
   try {
     const args = argumentsOf(tool, given);
-    const config = await loadConfig(cwd);
-    const { json, warnings = [] } = tool.run(config, args);
+    const { json, warnings = [] } = tool.start
+      ? tool.start(args, cwd)
+      : tool.run!(await loadConfig(cwd), args);
     for (const warning of warnings) log.write(`Warning: ${warning}\n`);
     return {
       content: [{ type: 'text', text: JSON.stringify(json) }],

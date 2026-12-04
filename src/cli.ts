@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
+import { init, initText } from './init.ts';
 import { serve } from './mcp.ts';
 import { featuresOf, unreadText } from './features.ts';
 import { ledgerOf, ledgerText } from './ledger.ts';
@@ -32,6 +33,7 @@ const FLAGS: Readonly<Record<string, readonly string[]>> = {
   dependents: ['json'],
   rehearse: ['json'],
   mcp: [],
+  init: ['dry-run', 'json'],
 };
 
 const VALUED: ReadonlyMap<string, string> = new Map([
@@ -103,6 +105,14 @@ async function main(args: string[]): Promise<number> {
         `\`ashlar ${command}\` takes no ${unknown.map((f) => `--${f}`).join(', ')}: it takes ${named}.`,
       );
     }
+  }
+  if (command === 'init') {
+    if (positional.length > 0)
+      throw new AshlarError('`ashlar init` takes no paths: run it at the root of the repository.');
+    const { report, warnings } = init(process.cwd(), { dryRun: flags.has('dry-run') });
+    print(json, report, initText(report));
+    for (const warning of warnings) process.stderr.write(`Warning: ${warning}\n`);
+    return 0;
   }
   if (command === 'mcp') {
     if (positional.length > 0) throw new AshlarError('`ashlar mcp` takes no files.');

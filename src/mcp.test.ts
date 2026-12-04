@@ -67,7 +67,7 @@ describe('ashlar mcp, through an MCP client', () => {
     expect(client.getServerVersion()).toEqual({ name: 'ashlar', version: VERSION });
     expect(client.getInstructions()).toContain('skill/ashlar/SKILL.md');
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['brief', 'check', 'affected', 'map', 'onboard']);
+    expect(tools.map((tool) => tool.name)).toEqual(['init', 'brief', 'check', 'affected', 'map', 'onboard']);
     for (const tool of tools) {
       expect(tool.outputSchema).toEqual(schemaOf(tool.name));
       expect(tool.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
@@ -104,6 +104,33 @@ describe('ashlar mcp, through an MCP client', () => {
     expect(extra).toMatchObject({ content: [{ text: '`map` takes no all: it takes none.' }], isError: true });
     const wrong = await client.callTool({ name: 'brief', arguments: { paths: 'desktop' } });
     expect(wrong).toMatchObject({ content: [{ text: 'Give `paths` a list of paths.' }], isError: true });
+  });
+});
+
+describe('ashlar mcp in a repository with no config', () => {
+  it('answers init with what init --json prints, and writes the config only without dryRun', async () => {
+    const fresh = scratch({
+      'package.json': '{ "type": "module" }\n',
+      'src/cli.ts': 'export const cli = 1;\n',
+      'src/run/run.ts': 'export const run = 1;\n',
+    });
+    const bare = new Client({ name: 'ashlar-test', version: '0.0.0' });
+    await bare.connect(
+      new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], cwd: fresh, stderr: 'pipe' }),
+    );
+    try {
+      const planned = await bare.callTool({ name: 'init', arguments: { dryRun: true } });
+      expect(planned.isError).toBe(false);
+      const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schemaOf('init'));
+      expect(validate(planned.structuredContent) ? [] : validate.errors).toEqual([]);
+      expect(timeless(planned.structuredContent)).toEqual(timeless(command(fresh, 'init', '--dry-run')));
+      const done = await bare.callTool({ name: 'init', arguments: {} });
+      expect(done.structuredContent).toMatchObject({ wrote: true, config: 'ashlar.config.ts' });
+      const again = await bare.callTool({ name: 'init', arguments: {} });
+      expect(again).toMatchObject({ isError: true });
+    } finally {
+      await bare.close();
+    }
   });
 });
 

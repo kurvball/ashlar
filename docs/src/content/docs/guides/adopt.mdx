@@ -45,6 +45,24 @@ package in `packages/money`. The outputs are what Ashlar printed there.
    1.2.0
    ```
 
+   `ashlar init` does steps 2 to 4 at once. It finds the apps, their features and their areas, writes
+   `ashlar.config.ts`, and takes the baseline. In the example repository, it prints:
+
+   ```console title="Terminal"
+   $ pnpm exec ashlar init
+   Ashlar found 2 apps in 0.1 s:
+     apps/api/src: no screens: each folder of apps/api/src is an area.
+     apps/desktop: a Tauri app: its host in src-tauri/, its screens in src/, 2 features.
+   It checks apps and packages.
+   Wrote ashlar.config.ts, and took the baseline: 4 breaks in ashlar.baseline.json.
+   Commit both. From now on `ashlar check` fails when a file gets worse: run it on every pull request,
+   as https://ashlar.kurvball.ca/recipes/run-in-github-actions/ shows.
+   Before `ashlar onboard`, name who answers its questions: `onboard: { owner: '@handle' }`.
+   ```
+
+   `--dry-run` prints the config it would write, and writes nothing. Read the config it wrote against step 2,
+   then go on from step 5. The steps below do the same by hand, and say why each part of the config is there.
+
 2. Write `ashlar.config.ts` at the root. `no-comment`, `no-disable` and `max-lines` hold in every file under
    `include`; every other rule needs to know where an app's parts are, so it applies only inside an app named in
    `apps`. Name one app for each app in the repository:
