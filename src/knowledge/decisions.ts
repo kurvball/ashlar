@@ -58,7 +58,7 @@ export function parseDecisions(text: string, file: string): Decision[] {
       text: match[5]!.trim(),
     });
   });
-  if (problems.length > 0) throw new AshlarError(problems.join('\n'));
+  if (problems.length > 0) throw new AshlarError(problems.join('\n'), 'decisions');
   return decisions;
 }
 

@@ -65,5 +65,6 @@ writes nothing. Show a person the config before you commit it.
   `ashlar.config.ts`, by a person.
 - When `onboard` with `{ "check": true }` answers `ok: false`, the guide is stale: run `onboard` and commit
   what it wrote.
-- A refusal comes back with `isError: true` and a sentence saying what was wrong, such as a ref git doesn't
-  know. Fix the call; don't retry it unchanged.
+- A refusal comes back with `isError: true` and the error object, `{ "v": 1, "ok": false, "error": { "code",
+"says" } }`, also what a command prints with `--json` when it can't run. `says` tells you what was wrong, such
+  as a ref git doesn't know. Fix the call; don't retry it unchanged.

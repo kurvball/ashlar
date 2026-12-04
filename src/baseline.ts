@@ -46,9 +46,9 @@ export function readBaseline(file: string): Counts | null {
   try {
     counts = JSON.parse(readFileSync(file, 'utf8')) as Counts;
   } catch (error) {
-    throw new AshlarError(BASELINE_WORDS.unreadable(file, (error as Error).message));
+    throw new AshlarError(BASELINE_WORDS.unreadable(file, (error as Error).message), 'baseline', { file });
   }
-  if (isPerFolder(counts)) throw new AshlarError(BASELINE_WORDS.perFolder(file));
+  if (isPerFolder(counts)) throw new AshlarError(BASELINE_WORDS.perFolder(file), 'baseline', { file });
   return counts;
 }
 

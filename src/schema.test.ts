@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
@@ -74,6 +75,7 @@ describe("each command's JSON, against its schema", () => {
       'check',
       'dependents',
       'drive',
+      'error',
       'init',
       'ledger',
       'map',
@@ -102,6 +104,26 @@ describe("each command's JSON, against its schema", () => {
     const root = project();
     valid('dependents', answer(root, 'dependents', `${FEATURES}/start/Start.tsx`, 'README.md'));
     valid('rehearse', answer(root, 'rehearse'));
+  });
+
+  it('matches error, for a refusal of each kind it can tell apart', () => {
+    const root = project();
+    expect(answer(root, 'check', '--since', 'release/9.x')).toEqual({
+      v: 1,
+      ok: false,
+      error: { code: 'git', says: 'git knows no release/9.x here.' },
+    });
+    valid('error', answer(root, 'brief'));
+    valid('error', answer(root, 'map', '--all'));
+    const bare = scratch({ 'src/a.ts': 'export const a = 1;\n' });
+    const missing = answer(bare, 'map');
+    valid('error', missing);
+    expect(missing).toMatchObject({ error: { code: 'config' } });
+    const broken = project();
+    writeFileSync(join(broken, '.claude/rules/store.md'), '---\nowner: @lead\nsize: big\n---\n# Store\n');
+    const rules = answer(broken, 'brief', 'desktop/electron-main/store/db.ts');
+    valid('error', rules);
+    expect(rules).toMatchObject({ error: { code: 'rules', file: '.claude/rules/store.md', line: 3 } });
   });
 
   it('matches init, with dryRun and without', () => {

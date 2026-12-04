@@ -45,6 +45,7 @@ export function defaultOwner(config: Loaded): string {
   if (config.onboard.owner) return config.onboard.owner;
   throw new AshlarError(
     'Name the project’s default owner, who gets every question nobody else owns: `onboard: { owner: "@handle" }` in ashlar.config.ts.',
+    'config',
   );
 }
 

@@ -83,6 +83,7 @@
     "rehearse": "1.0.0",
     "snapshot": "0.3.0",
     "init": "1.6.0",
+    "error": "unreleased",
     "affected.features": "1.0.0",
     "affected.features[].folder": "1.0.0",
     "affected.features[].reach": "1.0.0",

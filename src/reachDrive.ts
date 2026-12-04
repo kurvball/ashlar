@@ -43,6 +43,7 @@ export function driveOf(config: Loaded): string {
   if (drive) return drive;
   throw new AshlarError(
     `Nothing drives this project's app: add Rehearse (a rehearse.yaml), and Ashlar walks each reach through \`rehearse drive\`, or name a drive command in ${CONFIG_FILE}, such as \`drive: 'pnpm drive'\`.`,
+    'drive',
   );
 }
 
@@ -184,12 +185,14 @@ function startThroughRehearse(config: Loaded, options: DriveOptions): void {
   driveCommand(config, { command: 'stop' }, options);
   throw new AshlarError(
     `\`rehearse drive start\` couldn't start this project's app: ${saidBy(start, 'start')}`,
+    'drive',
   );
 }
 
 const rehearseCantDrive = (said: string): AshlarError =>
   new AshlarError(
     `This project has a rehearse.yaml, so Ashlar walks each reach through \`rehearse drive\`, and it didn't answer: ${said} Rehearse drives from its 0.3.0; until then, name a drive command in ${CONFIG_FILE}, such as \`drive: 'pnpm drive'\`.`,
+    'drive',
   );
 
 export function driveFeature(config: Loaded, feature: Feature, options: DriveOptions): ReachRun {

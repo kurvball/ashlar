@@ -94,6 +94,7 @@ function planOf(config: Loaded, counts: Counts, from: string, to: string): Plann
   if (!side) {
     throw new AshlarError(
       `Ashlar can't tell where ${from}'s counts go: exactly one of ${from} and ${to} must exist.`,
+      'refused',
     );
   }
   return { kind: 'file', from, to, side };
@@ -118,6 +119,7 @@ export function move(
   if (!baseline) {
     throw new AshlarError(
       'There is no baseline to move counts in yet: take it first with `ashlar check --shrink`.',
+      'refused',
     );
   }
   const accept = options.acceptRise === true;
@@ -135,6 +137,7 @@ export function move(
         ...riseLines(moves).map((line) => `  ${line}`),
         'Fix the moved code, or give `--accept-rise` to take the rise into the baseline.',
       ].join('\n'),
+      'refused',
     );
   }
   writeBaseline(config.baseline, counts);

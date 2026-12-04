@@ -112,7 +112,7 @@ export function hasHead(root: string): boolean {
 
 export function knownRef(root: string, ref: string): void {
   if (git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) === null) {
-    throw new AshlarError(`git knows no ${ref} here.`);
+    throw new AshlarError(`git knows no ${ref} here.`, 'git');
   }
 }
 
@@ -134,7 +134,7 @@ export function atRef<T>(config: Loaded, ref: string, read: (tree: Tree) => T): 
     maxBuffer: 64 * 1024 * 1024,
   });
   if (listing.status !== 0) {
-    throw new AshlarError(`git couldn't list the files at ${ref}: ${said(listing.stderr)}`);
+    throw new AshlarError(`git couldn't list the files at ${ref}: ${said(listing.stderr)}`, 'git');
   }
   const listed = lines(listing.stdout);
   if (listed.length === 0) return null;
@@ -143,13 +143,13 @@ export function atRef<T>(config: Loaded, ref: string, read: (tree: Tree) => T): 
     maxBuffer: 1024 * 1024 * 1024,
   });
   if (archive.status !== 0) {
-    throw new AshlarError(`git couldn't read the files at ${ref}: ${said(archive.stderr)}`);
+    throw new AshlarError(`git couldn't read the files at ${ref}: ${said(archive.stderr)}`, 'git');
   }
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'ashlar-at-')));
   try {
     const unpacked = spawnSync('tar', ['-x', '-f', '-', '-C', root], { input: archive.stdout });
     if (unpacked.status !== 0) {
-      throw new AshlarError(`Ashlar couldn't unpack the files at ${ref}: ${said(unpacked.stderr)}`);
+      throw new AshlarError(`Ashlar couldn't unpack the files at ${ref}: ${said(unpacked.stderr)}`, 'git');
     }
     const holds = (path: string) => existsSync(join(root, path));
     return read({ config: { ...config, root }, holds });
