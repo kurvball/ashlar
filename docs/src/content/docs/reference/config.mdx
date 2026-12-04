@@ -4,16 +4,14 @@ description: Every key Ashlar reads from ashlar.config.ts, with its type, its de
 type: reference
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/config/minimal/ashlar.config.ts?raw';
+import sample1 from '../../../../samples/config/every-key/ashlar.config.ts?raw';
+
 import Since from '../../../components/Since.astro';
 import since from '../../../../since.json';
 
-```ts
-import { defineConfig } from '@kurvball/ashlar';
-
-export default defineConfig({
-  include: ['src'],
-});
-```
+<Code code={sample0} lang="ts" title="ashlar.config.ts" />
 
 That is a whole config. `include` is the only key Ashlar needs. Every other key has a default, given below.
 
@@ -25,7 +23,7 @@ the config is a path from there, except the paths inside an app, which are paths
 Ashlar checks the config as it loads it. A key it doesn't read, or a value of the wrong type, gets one line
 each, and the command exits with 2:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 ashlar.config.ts doesn't read:
   `maxLine` isn't a key Ashlar reads: include, ignore, apps, setups, tests, maxLines, baseline, drive, confined, rules, messages, skills, onboard.
@@ -59,7 +57,7 @@ too.
 
 ## Apps
 
-```ts
+```ts title="ashlar.config.ts"
 apps: [
   { root: 'apps/desktop', stack: 'tauri' },
   { root: 'apps/api', stack: 'web', main: ['src'], renderer: [], shared: [], areas: ['src/*'] },
@@ -98,7 +96,7 @@ inside it.
 
 ### Builds
 
-```ts
+```ts title="ashlar.config.ts"
 builds: [{ tests: ['e2e/**/*.e2e.test.ts'], reach: ['src', 'index.html', 'vite.config.ts'] }],
 ```
 
@@ -113,7 +111,7 @@ test in `tests`.
 
 ### Setups
 
-```ts
+```ts title="ashlar.config.ts"
 setups: [{ files: ['packages/ui/src/test/setup.ts'], tests: ['packages/ui/src/**/*.test.{ts,tsx}'] }],
 ```
 
@@ -132,7 +130,7 @@ project's root; `apps[].setups` takes paths from the app's `root`.
 
 ## Confined names
 
-```ts
+```ts title="ashlar.config.ts"
 confined: [
   {
     words: ['stripe'],
@@ -157,7 +155,7 @@ a folder named `test`.
 
 ## Rules
 
-```ts
+```ts title="ashlar.config.ts"
 rules: { 'no-dom-query': 'off' },
 ```
 
@@ -174,7 +172,7 @@ The rules are `no-cross-process-import`, `shared-is-pure`, `public-api-only`, `n
 
 ## Messages
 
-```ts
+```ts title="ashlar.config.ts"
 messages: {
   'no-timer': 'A timer patches over a render you don’t control. Wait with `useDebounced` from `primitives/`.',
 },
@@ -191,7 +189,7 @@ Any rule but `named-only-in` takes a message here. A confined name's message is 
 
 ## Skills
 
-```ts
+```ts title="ashlar.config.ts"
 skills: { verify: { attach: 'docs/attach.md' } },
 ```
 
@@ -205,7 +203,7 @@ skills: { verify: { attach: 'docs/attach.md' } },
 
 ## Onboard
 
-```ts
+```ts title="ashlar.config.ts"
 onboard: {
   owner: '@sam',
   owners: { 'apps/api': '@lee' },
@@ -238,75 +236,7 @@ The default data rules:
 
 Every key, in one config. Most projects need far less.
 
-```ts
-import { defineConfig } from '@kurvball/ashlar';
-
-export default defineConfig({
-  include: ['apps', 'packages'],
-  ignore: ['node_modules', 'dist', 'out', 'coverage'],
-  tests: ['.test.ts', '.test.tsx'],
-  maxLines: 500,
-  baseline: 'ashlar.baseline.json',
-  drive: 'pnpm drive',
-  apps: [
-    {
-      root: 'apps/desktop',
-      stack: 'tauri',
-      main: ['src-tauri'],
-      renderer: ['src'],
-      shared: ['src/shared'],
-      features: ['src/features/*'],
-      client: ['src/client'],
-      primitives: ['src/primitives'],
-      areas: ['src-tauri/*'],
-      bridge: {
-        global: 'shop',
-        modules: ['src/client/ipc.ts'],
-        packages: ['@tauri-apps/api', '@tauri-apps/plugin-*'],
-      },
-      builds: [{ tests: ['e2e/**/*.e2e.test.ts'], reach: ['src', 'index.html', 'vite.config.ts'] }],
-      setups: [
-        {
-          files: ['src/test/setup.ts'],
-          tests: ['src/**/*.test.{ts,tsx}'],
-          exclude: ['src/theme/*.test.ts'],
-        },
-      ],
-    },
-    { root: 'apps/api', stack: 'web', main: ['src'], renderer: [], shared: [], areas: ['src/*'] },
-  ],
-  setups: [{ files: ['packages/money/test/setup.ts'], tests: ['packages/money/src/**/*.test.ts'] }],
-  confined: [
-    {
-      words: ['stripe'],
-      only: ['apps/api/src/payments'],
-      within: ['apps'],
-      message:
-        'Only `apps/api/src/payments/` names the payment provider. Call `charge` from its index instead.',
-    },
-  ],
-  rules: { 'no-dom-query': 'off' },
-  messages: {
-    'no-timer':
-      'A timer patches over a render you don’t control. Wait with `useDebounced` from `primitives/`.',
-  },
-  skills: { verify: { attach: 'docs/attach.md' } },
-  onboard: {
-    out: 'docs/onboarding',
-    decisions: 'DECISIONS.md',
-    rules: '.claude/rules',
-    owner: '@sam',
-    owners: { 'apps/api': '@lee' },
-    areas: ['packages/*'],
-    documents: ['README.md', 'apps/api/README.md'],
-    dataRules: [
-      'Real data never enters the repository: not in code, tests, fixtures or documents.',
-      'Secrets are never printed, logged or written into the repository.',
-      'A fixture’s email address ends in @example.com.',
-    ],
-  },
-});
-```
+<Code code={sample1} lang="ts" title="ashlar.config.ts" />
 
 ## Related
 

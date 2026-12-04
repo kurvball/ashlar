@@ -4,26 +4,23 @@ description: The knowledge people and agents need about a codebase, each kind in
 type: concepts
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/onboarding/ashlar.config.ts?raw';
+import sample1 from '../../../../samples/onboarding/DECISIONS.md?raw';
+import sample2 from '../../../../samples/onboarding/.claude/rules/desktop-src-features-settings.md?raw';
+
 ## In a repository
 
 A Tauri app has two features, Notes and Settings. Its config names the person who gets every question nobody
 else owns:
 
-```ts title="ashlar.config.ts" ins={6}
-import { defineConfig } from '@kurvball/ashlar';
-
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-  onboard: { owner: '@ana' },
-});
-```
+<Code code={sample0} lang="ts" title="ashlar.config.ts" meta="ins={6}" />
 
 Nobody has written anything down yet, and its `package.json` has `dev` and `test` scripts. `ashlar onboard`
 writes the guide, and finds four things it can't
 answer:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar onboard
 Wrote the guide in docs/onboarding: 4 written, 0 removed.
 2 areas, 0 decisions, 0 rules, 4 open questions: @ana 4.
@@ -40,34 +37,13 @@ Wrote the guide in docs/onboarding: 4 written, 0 removed.
 
 Ana answers them with lines in `DECISIONS.md`, one per decision:
 
-```markdown title="DECISIONS.md"
-# Decisions
-
-- 2026-12-01 @ana [*] owner: @ana
-- 2026-12-01 @ana [desktop/src/features/notes] owner: @ben
-- 2026-12-02 @ben [desktop/src/features/notes] Notes are plain text: no Markdown, no rich text.
-- 2026-12-02 @ana [README.md] trust: It says what the app is and how to run it.
-- 2026-12-03 @ana [desktop/src/features/settings] access: @ana grants access to the signing keys.
-```
+<Code code={sample1} lang="markdown" title="DECISIONS.md" />
 
 and with a rule for each feature's folder, such as:
 
-```markdown title=".claude/rules/desktop-src-features-settings.md"
----
-paths:
-  - 'desktop/src/features/settings/**'
-owner: '@ana'
-date: 2026-12-03
-gotcha: scheme-reset
----
+<Code code={sample2} lang="markdown" title=".claude/rules/desktop-src-features-settings.md" />
 
-# The scheme is saved before the window reloads
-
-Save the colour scheme through `client/`, and wait for it, before the window reloads. A reload that came
-first once reset every user's scheme to light.
-```
-
-```console
+```console title="Terminal"
 $ pnpm exec ashlar onboard
 Wrote the guide in docs/onboarding: 4 written, 0 removed.
 2 areas, 4 decisions, 2 rules, 0 open questions.
@@ -102,7 +78,7 @@ Git. So `ashlar onboard --check` can tell when it is stale.
 
 A decision is one list line in `DECISIONS.md`:
 
-```markdown
+```markdown title="DECISIONS.md"
 - 2026-12-03 @robin [src/plugin] rule: Every rule ships with the case it came from as a test.
 ```
 
@@ -118,7 +94,7 @@ Add a line only on a person's word. To change a decision, edit or delete its lin
 Headings and paragraphs in the file are left alone, but a list line that doesn't parse stops the command and
 names its line:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar onboard
 DECISIONS.md:8 isn't a decision line: - 2026-12-03 @owner [area, another/area] kind: what was decided
 ```
@@ -154,7 +130,7 @@ Each area's owner comes from the first of these that names one:
 
 `ashlar onboard` needs a default owner, and says so:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar onboard
 Name the project’s default owner, who gets every question nobody else owns: `onboard: { owner: "@handle" }` in ashlar.config.ts.
 ```
@@ -190,7 +166,7 @@ Each file opens with a line saying it is generated. Don't edit it: change the co
 rules, then run `ashlar onboard` again. `--check` writes nothing, and fails when a file is stale or was edited
 by hand:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar onboard --check
 The guide in docs/onboarding is out of date:
   docs/onboarding/README.md is stale or was edited by hand.
@@ -205,7 +181,7 @@ Before it changes files, an agent runs `ashlar brief` on them. It prints only wh
 rules, the rules that apply there, the folder rules and gotchas, the decisions, the features and the open
 questions.
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar brief desktop/src/features/settings/index.ts
 # Brief for `desktop/src/features/settings/index.ts`
 
@@ -243,7 +219,7 @@ A brief never holds an `access` line or an `owner` line, and nothing about other
 
 `ashlar snapshot` prints where things stand today, and writes nothing:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar snapshot
 Where things stand on 2026-12-03, at 8761e34 on main.
 
@@ -263,7 +239,7 @@ This is printed for today and never kept: run it again when you need it.
 Secrets never enter knowledge files. Every command that reads `DECISIONS.md` and the folder rules refuses a
 line shaped like a key, a token, a password or a private key, and names its file and line:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar onboard
 Secrets never enter knowledge files, and these lines look like one:
   DECISIONS.md:8:45 holds what looks like a password or token.

@@ -4,18 +4,17 @@ description: What each of Ashlar's twelve rules checks, where it applies, the me
 type: concepts
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/rules/tauri/ashlar.config.ts?raw';
+import sample1 from '../../../../samples/rules/rule-off/ashlar.config.ts?raw';
+import sample2 from '../../../../samples/rules/messages/ashlar.config.ts?raw';
+import sample3 from '../../../../samples/rules/confined/ashlar.config.ts?raw';
+
 ## In a repository
 
 A Tauri app keeps its features in `desktop/src/features/`. Its config names the app and its stack:
 
-```ts title="ashlar.config.ts"
-import { defineConfig } from '@kurvball/ashlar';
-
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-});
-```
+<Code code={sample0} lang="ts" title="ashlar.config.ts" />
 
 An agent working on the Settings feature calls Rust straight from it:
 
@@ -27,7 +26,7 @@ export async function saveScheme(scheme: string): Promise<void> {
 }
 ```
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 6 files in 0.2 s: 1 count rose.
 
@@ -129,20 +128,12 @@ An app's config can name other folders for any of these. An app with no renderer
 
 A project can turn a rule off for all its code in its config:
 
-```ts title="ashlar.config.ts" ins={6}
-import { defineConfig } from '@kurvball/ashlar';
-
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-  rules: { 'no-dom-query': 'off' },
-});
-```
+<Code code={sample1} lang="ts" title="ashlar.config.ts" meta="ins={6}" />
 
 No comment in code can turn a rule off, for one line or one file: that is what `no-disable` counts. If a rule
 is wrong for a case, change the rule. A rule name Ashlar doesn't know stops every command, with exit code 2:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 ashlar.config.ts doesn't read:
   `rules.no-comments` names no rule: no-cross-process-import, shared-is-pure, public-api-only, no-effect, no-timer, no-dom-query, client-only, no-comment, no-disable, max-lines, named-only-in, feature-reach.
@@ -153,19 +144,9 @@ ashlar.config.ts doesn't read:
 `messages` replaces the words an agent reads for a rule. Name the project's own folders and functions, so the
 agent knows exactly what to use:
 
-```ts title="ashlar.config.ts" ins={6-8}
-import { defineConfig } from '@kurvball/ashlar';
+<Code code={sample2} lang="ts" title="ashlar.config.ts" meta="ins={6-8}" />
 
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-  messages: {
-    'client-only': 'Only `client/` calls Rust. Add a function to `client/commands.ts` and call that.',
-  },
-});
-```
-
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 6 files in 0.2 s: 1 count rose.
 
@@ -179,23 +160,9 @@ client-only in desktop/src/features/settings/index.ts: 1, up from 0
 `confined` keeps a word to the places allowed to say it. Each entry gives its words, the files or folders
 that may name them (`only`), where to look (`within`, everywhere when left out), and the message:
 
-```ts title="ashlar.config.ts" ins={6-12}
-import { defineConfig } from '@kurvball/ashlar';
+<Code code={sample3} lang="ts" title="ashlar.config.ts" meta="ins={6-12}" />
 
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-  confined: [
-    {
-      words: ['stripe'],
-      only: ['desktop/src/client/payments.ts'],
-      message: 'Only `client/payments.ts` names the payment provider. Call `pay()` from it instead.',
-    },
-  ],
-});
-```
-
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 7 files in 0.2 s: 1 count rose.
 

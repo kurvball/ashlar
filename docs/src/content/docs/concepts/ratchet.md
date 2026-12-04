@@ -20,7 +20,7 @@ A repository keeps its baseline at its root, beside `ashlar.config.ts`:
 It holds three old comments: two in `src/cart.ts` and one in `src/total.ts`. On a branch, an agent adds
 `src/discount.ts`, with a comment of its own:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 3 files in 0.1 s: 1 count rose.
 
@@ -47,7 +47,7 @@ the repository, so a review sees it shrink.
 
 The first `check --shrink` takes the baseline from the breaks there are:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check --shrink
 Ashlar checked 2 files in 0.1 s and took the baseline: 3 breaks in ashlar.baseline.json.
 $ pnpm exec ashlar check
@@ -66,7 +66,7 @@ Comments are held tighter. `no-comment` and `no-disable` let no new one in on th
 where the file's count stays within its baseline. Here the agent took out one old comment in `src/cart.ts`
 and wrote a new one:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 2 files in 0.1 s: 1 count rose.
 
@@ -84,7 +84,7 @@ closest. A file Git doesn't track yet counts as changed throughout.
 When a change fixes breaks, `check` notices the baseline holds more than the code has. Run `check --shrink`
 and commit the baseline with the fix:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check --shrink
 Ashlar checked 2 files in 0.1 s: no count rose.
 The baseline now holds 2 breaks.
@@ -98,7 +98,7 @@ takes its counts to its new name. When nothing is left, the baseline file is rem
 A file that moves arrives under its new name, while the baseline still holds its counts under the old one.
 `check` fails on it, and says which move takes the counts along:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 2 files in 0.1 s: 1 count rose.
 src/money/total.ts moved from src/total.ts: `ashlar move src/total.ts src/money/total.ts` takes its counts with it.
@@ -119,7 +119,7 @@ for it, and a move that takes in new breaks is refused. See [Move files](/guides
 no new comment through on changed lines, so on the branch with `src/discount.ts` it takes the count in and
 fails all the same:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check --accept-rise
 Ashlar checked 3 files in 0.1 s: 1 count rose.
   no-comment rose to 1, up from 0, in src/discount.ts: taken in with --accept-rise.

@@ -50,7 +50,7 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "node scripts/private-names.ts && prettier --check . && oxlint src scripts docs/scripts && node src/cli.ts check && node src/cli.ts onboard --check",
+    "lint": "node scripts/private-names.ts && node scripts/docs-check.ts && prettier --check . && oxlint src scripts docs/scripts && node src/cli.ts check && node src/cli.ts onboard --check",
     "format": "prettier --write .",
     "smoke": "node scripts/smoke.ts",
     "prepack": "pnpm build",

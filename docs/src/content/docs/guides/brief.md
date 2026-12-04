@@ -14,7 +14,7 @@ its `DECISIONS.md` and its folder rule.
 
 1. Print the brief for the files the agent will change:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar brief apps/api/src/db/index.ts
    # Brief for `apps/api/src/db/index.ts`
 
@@ -45,7 +45,7 @@ its `DECISIONS.md` and its folder rule.
 
 2. Read what it holds. The same command on a feature's file carries more, because more applies there:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar brief apps/desktop/src/features/cart/Cart.tsx
    # Brief for `apps/desktop/src/features/cart/Cart.tsx`
 
@@ -99,7 +99,7 @@ its `DECISIONS.md` and its folder rule.
    cart. And it never holds a secret. When a knowledge file holds something shaped like one, the brief
    refuses to run:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar brief apps/api/src/db
    Secrets never enter knowledge files, and these lines look like one:
      DECISIONS.md:9:57 holds what looks like a password or token.
@@ -108,14 +108,14 @@ its `DECISIONS.md` and its folder rule.
 
    It exits with 2. A brief covers files in the project only, and refuses paths none of which exist:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar brief apps/nothing.ts
    None of these is in the project: apps/nothing.ts.
    ```
 
 4. Give a tool the JSON. `--json` prints the same brief as one object, for a tool that reads it:
 
-   ```json
+   ```json title="Terminal"
    {
      "version": 1,
      "paths": ["apps/api/src/db/index.ts"],
@@ -151,7 +151,7 @@ its `DECISIONS.md` and its folder rule.
 
 5. Give the agent the onboard skill, so it reads its brief without being told:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar skill onboard --write
    Wrote .claude/skills/onboard/SKILL.md.
    ```
@@ -160,7 +160,7 @@ its `DECISIONS.md` and its folder rule.
    only on a person's word, and never to put a secret or an account detail in the repository. It runs Ashlar
    the way your lockfile says, here with pnpm:
 
-   ```markdown
+   ```markdown title=".claude/skills/onboard/SKILL.md"
    # Know the area before you change it
 
    Before you change files, run `pnpm exec ashlar brief <the files or folders>`. It prints only what that area needs:
@@ -171,7 +171,7 @@ its `DECISIONS.md` and its folder rule.
 
    Without `--write`, the command prints the skill. A skill file you changed is kept:
 
-   ```console
+   ```console title="Terminal"
    $ pnpm exec ashlar skill onboard --write
    .claude/skills/onboard/SKILL.md differs from Ashlar's onboard skill: give `--force` to replace it with Ashlar's.
    ```

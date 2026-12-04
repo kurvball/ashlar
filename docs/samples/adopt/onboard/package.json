@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "check": "ashlar check && ashlar onboard --check"
+  }
+}

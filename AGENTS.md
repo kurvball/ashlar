@@ -50,6 +50,10 @@ checked by `docs/src/content.config.ts`), and the sidebar keeps its five groups 
 - Never edit a generated page (the CLI, the JSON contract, the changelog): fix its source.
 - A new command, config key, JSON output or JSON field gets its "Added in" entry in `docs/since.json`, as
   `unreleased`. The release replaces it with the version it ships in.
+- Give every code block a title: its file name, or `Terminal` for commands and their output.
+- Put a multi-line sample a reader copies (a config, a reach script, `DECISIONS.md`, a workflow) in
+  `docs/samples/`, show it with Starlight's `Code` component, and let `src/samples.test.ts` run it.
+- `scripts/docs-check.ts` checks the voice rules, code-block titles and link text in `pnpm lint`.
 - The shared components live in `docs/src/components/`, with a README on copying them.
 
 ## Machine

@@ -6,6 +6,9 @@ sidebar:
   order: 1
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../../examples/kurvball/ashlar.config.ts?raw';
+
 [Kurvball](https://www.kurvball.ca) is where a team agrees on what to build. Its repository holds a Tauri
 desktop app (`apps/desktop`), a Fastify API (`apps/api`), a worker (`apps/worker`) and shared packages. It
 has its own architecture gate, so here Ashlar runs beside it, as a proof that it fits a repository it wasn't
@@ -18,39 +21,13 @@ printed.
 
 ## Run it
 
-```sh
+```sh title="Terminal"
 examples/kurvball/prove.sh
 ```
 
 ## Its config
 
-```ts
-import { defineConfig } from '@kurvball/ashlar';
-
-export default defineConfig({
-  include: ['apps', 'packages'],
-  ignore: ['node_modules', 'dist', 'out', 'target', 'coverage', 'storybook-static', '.turbo', 'generated'],
-  onboard: {
-    owner: '@daguenette',
-    areas: ['packages/*', 'packages/modules/*'],
-  },
-  apps: [
-    {
-      root: 'apps/desktop',
-      stack: 'tauri',
-      main: ['src-tauri'],
-      renderer: ['src'],
-      shared: [],
-      features: ['src/features/*'],
-      client: ['src/platform'],
-      primitives: ['src/ui'],
-      areas: [],
-    },
-    { root: 'apps/api', stack: 'web', main: ['src'], renderer: [], shared: [], areas: ['src/*'] },
-    { root: 'apps/worker', stack: 'web', main: ['src'], renderer: [], shared: [], areas: [] },
-  ],
-});
-```
+<Code code={sample0} lang="ts" title="ashlar.config.ts" />
 
 - The desktop is a `tauri` app. Its main process is Rust, which Ashlar doesn't read, so its rules watch the
   TypeScript renderer: features in `src/features/*`, the client in `src/platform`, primitives in `src/ui`.

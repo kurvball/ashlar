@@ -4,29 +4,20 @@ description: Each feature folder with its name, its reach script (the steps a pe
 type: concepts
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import sample0 from '../../../../samples/feature-map/desktop/src/features/notes/reach.ts?raw';
+import sample1 from '../../../../samples/feature-map/ashlar.config.ts?raw';
+
 ## In a repository
 
 A Tauri app keeps each feature in its own folder under `desktop/src/features/`. The Notes feature holds a
 reach script, `reach.ts`: the steps a person takes to get to it in the running app.
 
-```ts title="desktop/src/features/notes/reach.ts"
-import type { ReachScript } from '@kurvball/ashlar/reach';
-
-export default {
-  name: 'Notes',
-  steps: [
-    { click: 'Notes', role: 'link' },
-    { click: 'New note', role: 'button' },
-    { type: 'Buy bread' },
-    { key: 'Enter' },
-    { snapshot: 'Buy bread', role: 'listitem' },
-  ],
-} satisfies ReachScript;
-```
+<Code code={sample0} lang="ts" title="desktop/src/features/notes/reach.ts" />
 
 `ashlar map` lists every feature, its reach and its proofs, the tests in its folder:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar map
 Notes  desktop/src/features/notes
   Notes › New note › “Buy bread” › Enter › Buy bread
@@ -38,7 +29,7 @@ Settings  desktop/src/features/settings
 
 Settings has no reach script yet, and `ashlar check` counts that as a break:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar check
 Ashlar checked 5 files in 0.2 s: 1 count rose.
 
@@ -103,17 +94,9 @@ time.
 
 A project without Rehearse names its own drive command in the config instead:
 
-```ts title="ashlar.config.ts" ins={6}
-import { defineConfig } from '@kurvball/ashlar';
+<Code code={sample1} lang="ts" title="ashlar.config.ts" meta="ins={6}" />
 
-export default defineConfig({
-  include: ['desktop'],
-  apps: [{ root: 'desktop', stack: 'tauri' }],
-  drive: 'pnpm drive',
-});
-```
-
-```console
+```console title="Terminal"
 $ pnpm exec ashlar drive notes
 Notes: reached in 5 steps.
 ```
@@ -121,14 +104,14 @@ Notes: reached in 5 steps.
 Ashlar stops any app left running, runs each step through the drive command, and stops the app again after.
 It stops at the first step that fails and says which and why:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar drive notes
 Notes: its reach stopped at “New note”, step 2 of 5. Nothing on screen is named “New note”.
 ```
 
 `--all` walks every feature, and `--scheme dark` walks in the dark colour scheme:
 
-```console
+```console title="Terminal"
 $ pnpm exec ashlar drive --all
 Notes: reached in 5 steps.
 Settings has no reach script yet: write desktop/src/features/settings/reach.ts.

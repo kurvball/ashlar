@@ -1,0 +1,4 @@
+// Adds up the prices in the cart.
+export function total(prices: number[]): number {
+  return prices.reduce((sum, price) => sum + price, 0);
+}

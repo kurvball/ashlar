@@ -94,7 +94,7 @@ function cli(): string[] {
     const name = block.command.split(' ')[1]!;
     if (name !== last) sections.push(`## ashlar ${name}`, '', `<Since v="${since('cli', name)}" />`, '');
     last = name;
-    sections.push('```sh', block.command, '```', '');
+    sections.push('```sh title="Terminal"', block.command, '```', '');
     if (block.says.length > 0) sections.push(coded(block.says.join(' ')), '');
   }
   return [

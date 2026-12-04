@@ -46,6 +46,14 @@ to change a shape; adding an optional field is the only edit a v1 schema takes.
 A new rule on by default is major because it can fail a project's `ashlar check` on code that passed the day
 before: a rule's existing breaks are a rise until the project takes them into its baseline.
 
+## Upgrade guides
+
+Each major version gets an upgrade guide, `docs/src/content/docs/upgrade/vN.mdx`, written in the pull request
+that makes the breaking change. It opens with the one command that upgrades. Each breaking change gets an entry:
+a short heading naming it, its pull request (`<SourcePR number={…} />`), what it did before and does now, and
+what to do, worded "If your project uses…". CI fails a pull request with a `major` changeset that changes
+nothing in `docs/src/content/docs/upgrade/` (`scripts/upgrade-guide.ts`).
+
 ## Every pull request
 
 1. Make the change on its own branch.
