@@ -11,7 +11,10 @@ const SINCE = JSON.parse(readFileSync(new URL('../since.json', import.meta.url),
 
 const since = (part: 'cli' | 'json', entry: string): string => {
   const version = SINCE[part][entry];
-  if (!version) throw new Error(`docs/since.json has no ${part} entry for ${entry}: add it, as "unreleased" if it is new.`);
+  if (!version)
+    throw new Error(
+      `docs/since.json has no ${part} entry for ${entry}: add it, as "unreleased" if it is new.`,
+    );
   return version;
 };
 const CONTENT = fileURLToPath(new URL('../src/content/docs/', import.meta.url));
