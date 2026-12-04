@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.5.0
+
+_Released 2026-12-04._
+
+### Minor Changes
+
+- `ashlar mcp` serves `brief`, `check`, `affected`, `map` and `onboard` as MCP tools on stdio. Each takes its command's options and answers with the object its command prints with `--json`, with the command's v1 schema as its output schema. The Ashlar skill, `skill/ashlar/SKILL.md` in the package and `/SKILL.md` on the docs site, teaches agents to brief before writing and check before pushing, through the server or the commands.
+
 ## 1.4.0
 
 _Released 2026-12-04._

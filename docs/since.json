@@ -14,7 +14,7 @@
     "skill": "0.1.0",
     "--version": "1.2.0",
     "check --since": "1.4.0",
-    "mcp": "unreleased"
+    "mcp": "1.5.0"
   },
   "config": {
     "include": "0.1.0",
