@@ -35,27 +35,27 @@ edited to describe another shape, so a tool that validates against v1 never sees
 
 ## Pin a release
 
-Each release is a tag, `vX.Y.Z`, and a GitHub Release with the package's tarball attached,
-`kurvball-ashlar-X.Y.Z.tgz`. Ashlar is not on npm yet, so pin a release by its tarball:
+Each release is a tag, `vX.Y.Z`, a GitHub Release with the package's tarball attached
+(`kurvball-ashlar-X.Y.Z.tgz`), and the same version of `@kurvball/ashlar` on npm. Pin one version as you would
+any package:
 
 ```sh title="Terminal"
-pnpm add -D ./vendor/kurvball-ashlar-1.1.0.tgz
+pnpm add -D @kurvball/ashlar@1.3.0
 ```
 
-Download the tarball from the release's page into your repository (here `vendor/`), or build it from the tag:
+`@kurvball/ashlar@^1` follows the 1.x line instead. A fix to an older line is published under that line's
+dist-tag, such as `@kurvball/ashlar@release-1.x`, never `latest`. Each version is published by the release
+workflow with [provenance](https://docs.npmjs.com/generating-provenance-statements): its npm page names the
+commit and the workflow run that built it.
+
+A project that installs from a file takes the release's tarball, or builds it from the tag:
 
 ```sh title="Terminal"
-git clone --branch v1.1.0 https://github.com/kurvball/ashlar.git
+git clone --branch v1.3.0 https://github.com/kurvball/ashlar.git
 cd ashlar
 pnpm install
 pnpm pack
 ```
-
-Your `package.json` then names that exact file, so every install gets that exact version until you change it.
-
-Once Ashlar is on npm, pin it as any package: `pnpm add -D @kurvball/ashlar@1.1.0` for one version, `@kurvball/ashlar@^1` for
-the 1.x line. A fix to an older line is published under that line's dist-tag, such as `@kurvball/ashlar@release-1.x`, never
-`latest`.
 
 ## Where to read what changed
 

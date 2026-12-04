@@ -1,7 +1,6 @@
 {
   "name": "@kurvball/ashlar",
   "version": "1.2.2",
-  "private": true,
   "description": "The rules for building software with agents: lint rules, an import graph with a shrink-only ratchet, a feature map and onboarding for TypeScript projects.",
   "keywords": [
     "agents",
@@ -39,6 +38,9 @@
     "./ledger.json": "./ledger.json",
     "./package.json": "./package.json",
     "./schema/*": "./schema/*"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist",

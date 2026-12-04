@@ -20,17 +20,15 @@ At the end of this guide, `ashlar check` runs in CI and fails only when a file g
 The examples come from a small repository: a Tauri desktop app in `apps/desktop`, an API in `apps/api`, and a
 package in `packages/money`. The outputs are what Ashlar printed there.
 
-1. Install Ashlar as a dev dependency. Ashlar is not on npm: each
-   [release](https://github.com/kurvball/ashlar/releases) attaches its packed tarball,
-   `kurvball-ashlar-<version>.tgz`, and you install it by its address:
+1. Install Ashlar from npm, as a dev dependency:
 
    ```sh title="Terminal"
-   pnpm add -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
+   pnpm add -D @kurvball/ashlar
    ```
 
-   With npm, `npm install -D` and the same address. Your lockfile records the address and the tarball's
-   checksum, so CI installs the same file with no token and nothing kept in your repository. To upgrade, install
-   the newer release's address.
+   With npm, `npm install -D @kurvball/ashlar`. Each version is published by Ashlar's release workflow with
+   [provenance](https://docs.npmjs.com/generating-provenance-statements): its npm page names the commit and the
+   workflow run that built it. To upgrade, run `pnpm add -D @kurvball/ashlar@latest`.
 
    To run a change that isn't released yet, build the tarball from Ashlar's repository instead
    (`git clone https://github.com/kurvball/ashlar.git`, then `pnpm install` and `pnpm pack` there), copy it into

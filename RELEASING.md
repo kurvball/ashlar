@@ -16,7 +16,8 @@ lines.
 - **A GitHub Release** for the tag, its notes the version's section of `CHANGELOG.md`, with the package's
   tarball (`kurvball-ashlar-X.Y.Z.tgz`, what `pnpm pack` makes) attached.
 - **The docs** at https://ashlar.kurvball.ca, on GitHub Pages, built from the release's tag.
-- **npm**: written, switched off; see [Switches](#switches).
+- **npm**: the same version of `@kurvball/ashlar`, published through npm's trusted publishing with
+  provenance, while the `NPM_PUBLISH` switch is on; see [Switches](#switches).
 
 The private docs package, `ashlar-docs`, is never versioned or tagged (`ignore` in `.changeset/config.json`).
 
@@ -124,7 +125,8 @@ You can also write the file by hand:
    - tags the commit `vX.Y.Z` and pushes the tag, unless it is there;
    - creates the GitHub Release with the version's changelog section as its notes and the tarball attached,
      marked as the latest release, unless it exists;
-   - publishes to npm only when that switch is on, under the dist-tag `latest`, unless that version is there;
+   - publishes to npm only when that switch is on, under the dist-tag `latest`, with provenance, unless that
+     version is there;
    - writes the tag to the file `CHANGESETS_OUTPUT` names, as a `git-tag` event, which is how the Changesets
      action learns that something was released (its `published` output);
    - then, from `main` and while `DOCS_PAGES` is `true`, the Release workflow's `docs` job calls
@@ -188,28 +190,41 @@ released line on its own branch:
 
 ## Switches
 
-Both are written into the Release workflow and off until their repository variable says otherwise. Going
-public means flipping them, nothing more.
+Each is written into the Release workflow and off until its repository variable says otherwise.
 
 ### npm
 
-1. Make sure the `@kurvball` scope on npm belongs to Kurvball's npm organization, and that the account below
-   may publish to it.
-2. Take `"private": true` out of `package.json` (in a pull request with a changeset).
-3. Add the repository secret `NPM_TOKEN`: an npm granular access token that may publish `@kurvball/ashlar`, for the
-   account that will own it. (npm's trusted publishing through OIDC needs no token: then add
-   `id-token: write` to the release job and drop the secret.)
-4. Add the repository variable `NPM_PUBLISH` = `true`.
+Ashlar publishes through npm's [trusted publishing](https://docs.npmjs.com/trusted-publishers). The release job
+proves which workflow it is with GitHub's OIDC token (`id-token: write`), so no npm token is kept anywhere, and
+npm attaches provenance naming the commit and the run. The job runs Node 24, whose npm knows how (11.5.1 or
+later); `scripts/release.ts` stops before tagging when the npm it finds is older. It runs
+`npm publish <tarball> --tag latest --access public --provenance`, or `--tag release-<major>.x` from a
+`release/*` branch. The job restores no cache, as npm advises for a job that publishes.
 
-The next release publishes `@kurvball/ashlar` with `npm publish <tarball> --tag latest --access public`, or
-`--tag release-<major>.x` from a `release/*` branch. For npm provenance, which needs a public repository, add
-`--provenance` to that command in `scripts/release.ts`, and `id-token: write` to the release job's
-permissions.
+npm links a trusted publisher only to a package that exists, so the first version goes out with a token, once:
 
-With npm on, a user pins a release with `pnpm add -D @kurvball/ashlar@1.1.0`, or a line with `@kurvball/ashlar@^1`.
+1. Make sure the `kurvball` organization on npm owns the `@kurvball` scope, and that your account may publish
+   to it.
+2. Create a granular access token on npmjs.com that may read and write packages (all packages, or the
+   `@kurvball` scope), with **Bypass two-factor authentication** on and the shortest expiry. Add it as the
+   repository secret `NPM_TOKEN`.
+3. Add the repository variable `NPM_PUBLISH` = `true`.
+4. Merge the waiting Version Packages pull request. The release publishes `@kurvball/ashlar` with the token,
+   still with provenance.
+5. On npmjs.com, open `@kurvball/ashlar` › **Settings** › **Trusted publishing**, choose **GitHub Actions**, and
+   enter the organization `kurvball`, the repository `ashlar` and the workflow filename `release.yml`, with no
+   environment. Under **Allowed actions**, allow **npm publish**: the workflow publishes directly, and staged
+   publishing is always allowed.
+6. Delete the token on npmjs.com, and the `NPM_TOKEN` secret. Then choose **Require two-factor authentication
+   and disallow tokens** in the package's **Settings** › **Publishing access**.
+7. Release again within two days. npm drops a trusted publisher whose first publish doesn't come within two
+   days of linking it.
 
-While npm is off, the release log warns `Failed to replace env in config: ${NODE_AUTH_TOKEN}`: `setup-node`
-writes an `.npmrc` that reads the token, and there is none. Nothing uses it then.
+From then on each release publishes through trusted publishing alone. A user pins a release with
+`pnpm add -D @kurvball/ashlar@1.3.0`, or a line with `@kurvball/ashlar@^1`.
+
+While `NPM_TOKEN` is unset, the release log warns `Failed to replace env in config: ${NODE_AUTH_TOKEN}`:
+`setup-node` writes an `.npmrc` that reads the token, and there is none. Trusted publishing doesn't need it.
 
 ### The docs on GitHub Pages
 

@@ -10,7 +10,12 @@ describe('Ashlar on its own', () => {
   it('is the package its skills name', () => {
     const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
     expect(manifest.name).toBe(PACKAGE);
-    expect(manifest.private).toBe(true);
     expect(manifest.bin).toEqual({ ashlar: './dist/cli.js' });
+  });
+
+  it('is published in public', () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    expect(manifest.private).toBeUndefined();
+    expect(manifest.publishConfig).toEqual({ access: 'public' });
   });
 });
