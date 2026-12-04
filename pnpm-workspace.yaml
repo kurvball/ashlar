@@ -7,3 +7,6 @@ allowBuilds:
   esbuild: false
   # Astro's image service. The docs use no images it would process, and its binary ships prebuilt.
   sharp: false
+
+minimumReleaseAgeExclude:
+  - '@kurvball/rehearse@1.5.0'

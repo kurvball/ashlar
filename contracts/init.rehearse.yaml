@@ -1,0 +1,7 @@
+name: The config Ashlar would write, as ashlar init --dry-run --json prints it
+describe: 'The apps Ashlar finds in the desk fixture without its config, and the config it would write.'
+covers: ['src/init.ts', 'schema/init.v1.json']
+run: node contracts/answer.mjs fresh {{output}}/init.json init --dry-run --json
+output:
+  file: init.json
+  layout: json
