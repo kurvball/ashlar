@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.3.0
+
+_Released 2026-12-04._
+
+### Minor Changes
+
+- Ashlar is on npm as `@kurvball/ashlar`: install it with `pnpm add -D @kurvball/ashlar`. Each version is published by the release workflow through npm's trusted publishing, with provenance naming the commit and the run that built it. Every install instruction in the README and the docs now uses npm.
+
 ## 1.2.2
 
 _Released 2026-12-04._
