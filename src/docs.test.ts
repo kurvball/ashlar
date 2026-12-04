@@ -36,6 +36,18 @@ describe('Added in', () => {
     expect(outputs.filter((output) => !SINCE.json![output])).toEqual([]);
   });
 
+  it('names, for a flag that came after its command, a flag that command takes', () => {
+    const usage = USAGE.split('\n').filter((line) => line.startsWith('  ashlar '));
+    const flags = Object.keys(SINCE.cli!).filter((entry) => entry.includes(' --'));
+    expect(flags.length).toBeGreaterThan(0);
+    expect(
+      flags.filter((entry) => {
+        const [command, flag] = entry.split(' ');
+        return !usage.some((line) => line.startsWith(`  ashlar ${command} `) && line.includes(`[${flag}`));
+      }),
+    ).toEqual([]);
+  });
+
   it('holds only versions, or unreleased until a release replaces it', () => {
     const values = Object.values(SINCE).flatMap((part) => Object.values(part));
     expect(values.filter((value) => !VERSION.test(value))).toEqual([]);

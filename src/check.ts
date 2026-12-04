@@ -59,6 +59,7 @@ export interface CheckReport {
 export interface CheckOptions {
   shrink?: boolean;
   acceptRise?: boolean;
+  since?: string;
 }
 
 function raised(baseline: Counts, rises: readonly Rise[]): Counts {
@@ -137,7 +138,7 @@ export function check(config: Loaded, options: CheckOptions = {}): CheckReport {
   const counts = countsOf(files);
   const before = readBaseline(config.baseline);
   let renamed: Renamed[] | null = null;
-  const renames = () => (renamed ??= renamedSince(config.root, config.include));
+  const renames = () => (renamed ??= renamedSince(config.root, config.include, options.since));
   let baseline: Counts = options.shrink
     ? shrunk(counts, before && carried(before, renames()))
     : (before ?? {});
@@ -145,7 +146,7 @@ export function check(config: Loaded, options: CheckOptions = {}): CheckReport {
   if (taken.length > 0) baseline = raised(baseline, taken);
   if (options.shrink || taken.length > 0) writeBaseline(config.baseline, baseline);
   const risen = risesOf(counts, baseline);
-  const changed = changedLines(config.root, config.include);
+  const changed = changedLines(config.root, config.include, options.since);
   const rises = [...risen, ...newBreaks(files, changed, counts, baseline, risen)];
   return {
     ok: rises.length === 0,

@@ -19,7 +19,7 @@ import { fillText, rehearseFill } from './rehearse/fill.ts';
 import { isSkill, SKILL_FILE, SKILL_WRITE_WORDS, SKILLS, skillText, writeSkill } from './skill.ts';
 
 const FLAGS: Readonly<Record<string, readonly string[]>> = {
-  check: ['shrink', 'accept-rise', 'json'],
+  check: ['shrink', 'accept-rise', 'since', 'json'],
   affected: ['since', 'json'],
   move: ['accept-rise', 'json'],
   ledger: ['json'],
@@ -105,9 +105,17 @@ async function main(args: string[]): Promise<number> {
   }
   const config = await loadConfig();
   if (command === 'check') {
-    const checked = check(config, { shrink: flags.has('shrink'), acceptRise: flags.has('accept-rise') });
+    const checked = check(config, {
+      shrink: flags.has('shrink'),
+      acceptRise: flags.has('accept-rise'),
+      since,
+    });
     const { warnings, ...report } = checked;
-    print(json, { version: 1, ...report }, checkText(checked, relative(process.cwd(), config.baseline)));
+    print(
+      json,
+      { version: 1, ...report },
+      checkText(checked, relative(process.cwd(), config.baseline), since),
+    );
     for (const warning of warnings) process.stderr.write(`Warning: ${warning}\n`);
     return report.ok ? 0 : 1;
   }

@@ -5,7 +5,7 @@ import { readBaseline } from './baseline.ts';
 import { check } from './check.ts';
 import { FEATURE_REACH } from './reach.ts';
 import { checkText } from './report.ts';
-import { committed, git, DESKTOP_CONFIG, project, write } from './test/scratch.ts';
+import { commit, committed, git, DESKTOP_CONFIG, project, write } from './test/scratch.ts';
 
 const clock = `import { useEffect, useState } from 'react';
 export function useClock() {
@@ -99,6 +99,27 @@ describe('the ratchet', () => {
     ]);
     expect(checkText(report, 'ashlar.baseline.json')).toContain(
       'no-comment in desktop/src/services/store/db.ts: 1 new one on lines changed since main. None may be added, even where others went.\n  desktop/src/services/store/db.ts:2:1\n',
+    );
+  });
+
+  it('measures the lines a change touched from the release line --since names, rather than from main', () => {
+    const config = project({ 'desktop/src/services/store/db.ts': commented });
+    committed(config.root);
+    check(config, { shrink: true });
+    git(config.root, 'checkout', '--quiet', '-b', 'release/1.x');
+    write(config.root, { 'desktop/src/services/store/db.ts': '// the stores\nexport const db = 1;\n' });
+    commit(config.root, 'Fix the line');
+    git(config.root, 'checkout', '--quiet', '-b', 'fix');
+    write(config.root, { 'desktop/src/services/store/db.ts': '// the stores\nexport const db = 2;\n' });
+    expect(check(config).ok).toBe(false);
+    expect(check(config, { since: 'release/1.x' }).ok).toBe(true);
+    write(config.root, { 'desktop/src/services/store/db.ts': '// the stores, kept\nexport const db = 2;\n' });
+    const report = check(config, { since: 'release/1.x' });
+    expect(report.rises).toEqual([
+      expect.objectContaining({ rule: 'no-comment', count: 1, baseline: 1, added: 1 }),
+    ]);
+    expect(checkText(report, 'ashlar.baseline.json', 'release/1.x')).toContain(
+      'no-comment in desktop/src/services/store/db.ts: 1 new one on lines changed since release/1.x. None may be added, even where others went.\n',
     );
   });
 

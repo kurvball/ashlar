@@ -82,6 +82,11 @@ const coded = (text: string): string =>
     (token) => `\`${token.replace(/[.,]$/, '')}\`${/[.,]$/.test(token) ? token.slice(-1) : ''}`,
   );
 
+const laterFlags = (command: string): string[] =>
+  Object.keys(SINCE.cli)
+    .filter((entry) => entry.startsWith(`${command} --`))
+    .map((entry) => entry.slice(command.length + 1));
+
 function cli(): string[] {
   const blocks: { command: string; says: string[] }[] = [];
   for (const line of USAGE.split('\n').slice(1)) {
@@ -92,7 +97,12 @@ function cli(): string[] {
   let last = '';
   for (const block of blocks) {
     const name = block.command.split(' ')[1]!;
-    if (name !== last) sections.push(`## ashlar ${name}`, '', `<Since v="${since('cli', name)}" />`, '');
+    if (name !== last) {
+      sections.push(`## ashlar ${name}`, '', `<Since v="${since('cli', name)}" />`, '');
+      for (const flag of laterFlags(name)) {
+        sections.push(`\`${flag}\`: <Since v="${since('cli', `${name} ${flag}`)}" />`, '');
+      }
+    }
     last = name;
     sections.push('```sh title="Terminal"', block.command, '```', '');
     if (block.says.length > 0) sections.push(coded(block.says.join(' ')), '');

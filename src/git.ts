@@ -36,6 +36,10 @@ function defaultBase(root: string): string | null {
   return git(root, ['rev-parse', '--verify', '--quiet', 'HEAD']) === null ? null : 'HEAD';
 }
 
+function baseOf(root: string, since: string | undefined): string | null {
+  return since === undefined ? defaultBase(root) : mergeBase(root, since);
+}
+
 export function untracked(root: string, folders: string[]): string[] {
   return lines(git(root, ['ls-files', '--others', '--exclude-standard', '--', ...folders]));
 }
@@ -53,8 +57,8 @@ export interface Renamed {
   to: string;
 }
 
-export function renamedSince(root: string, folders: string[]): Renamed[] {
-  const base = defaultBase(root);
+export function renamedSince(root: string, folders: string[], since?: string): Renamed[] {
+  const base = baseOf(root, since);
   if (base === null) return [];
   const listed = git(root, ['diff', '--relative', '--name-status', '-M', base, '--', ...folders]);
   return lines(listed).flatMap((line) => {
@@ -63,9 +67,9 @@ export function renamedSince(root: string, folders: string[]): Renamed[] {
   });
 }
 
-export function changedLines(root: string, folders: string[]): ChangedLines {
+export function changedLines(root: string, folders: string[], since?: string): ChangedLines {
   const changed: ChangedLines = new Map();
-  const base = defaultBase(root);
+  const base = baseOf(root, since);
   if (base === null) return changed;
   const diff = git(root, [
     'diff',
