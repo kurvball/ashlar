@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.2.0
+
+_Released 2026-12-04._
+
+### Minor Changes
+
+- `ashlar --version` prints the version that runs. `ashlar check` warns on stderr when an app's main side has files but none sits in a service area, where public-api-only used to count zero in silence (for example `main: ['.']` with the default areas). The adoption guide installs from the release's address and covers libraries and CLIs, a `fetch` bridge, counts and breaks, which branch a change is compared with, retaking the baseline, and the onboarding guide.
+
 ## 1.1.3
 
 _Released 2026-12-04._
