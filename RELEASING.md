@@ -22,8 +22,8 @@ The private docs package, `ashlar-docs`, is never versioned or tagged (`ignore` 
 
 ## What counts as breaking
 
-Other tools, such as Rehearse, read Ashlar only through what it prints and how it exits, so these are Ashlar's
-public API:
+Other tools, such as [Rehearse](https://github.com/kurvball/rehearse), read Ashlar only through what it prints
+and how it exits, so these are Ashlar's public API:
 
 - **The commands and their options**: `ashlar check`, `affected`, `move`, `ledger`, `map`, `drive`,
   `onboard`, `brief`, `snapshot`, `dependents`, `rehearse` and `skill`, and every flag each one takes.
@@ -261,7 +261,8 @@ on its page, or the build fails. CI builds the docs at the root, as Pages serves
 
 ## Copying this setup to another repository
 
-Rehearse and other projects can take this pipeline as it is. What to change:
+[Rehearse](https://github.com/kurvball/rehearse) and other projects can take this pipeline as it is. What to
+change:
 
 - `.changeset/config.json`: the `ignore` list (private packages that are never released) and `baseBranch`.
 - `pnpm-workspace.yaml`: list `'.'` when the released package is the workspace's root, or Changesets won't see

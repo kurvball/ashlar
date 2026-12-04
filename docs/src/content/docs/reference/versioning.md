@@ -12,8 +12,9 @@ Ashlar follows [semantic versioning](https://semver.org/spec/v2.0.0.html). A ver
 
 ## What counts as breaking
 
-Tools such as Rehearse read Ashlar only through what it prints and how it exits. So these are Ashlar's public
-API, and changing any of them in a way that could break a reader is a major release:
+Tools such as [Rehearse](https://rehearse.kurvball.ca/) read Ashlar only through what it prints and how it
+exits. So these are Ashlar's public API, and changing any of them in a way that could break a reader is a
+major release:
 
 | Public                                                                                                                | Breaking                                                                       |
 | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |

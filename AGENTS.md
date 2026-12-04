@@ -20,7 +20,8 @@ included, and its message names none of them. Reword what it finds with a neutra
 (`printf %s <word> | sha256sum`).
 
 Kurvball (https://www.kurvball.ca) is the project to point to; its repository is private, so never link it.
-Rehearse may be named, but don't link its repository until it is public.
+Rehearse is public: link its repository (https://github.com/kurvball/rehearse) and the page of its docs
+(https://rehearse.kurvball.ca) that fits.
 
 ## Issues, discussions and pull requests
 

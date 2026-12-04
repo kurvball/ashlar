@@ -19,4 +19,4 @@ examples/kurvball/prove.sh
 default `REPO` is an SSH address; with HTTPS or `gh` sign-in, give `REPO` the repository's HTTPS address.
 
 `lib.sh` holds what a `prove.sh` shares, and `validate.mjs` checks an answer against a JSON Schema,
-Ashlar's or Rehearse's.
+Ashlar's or [Rehearse's](https://rehearse.kurvball.ca/reference/json/).
