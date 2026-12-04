@@ -4,6 +4,7 @@ import { relative } from 'node:path';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
 import { init, initText } from './init.ts';
+import { errorJson } from './errors.ts';
 import { serve } from './mcp.ts';
 import { featuresOf, unreadText } from './features.ts';
 import { ledgerOf, ledgerText } from './ledger.ts';
@@ -228,7 +229,15 @@ function skill(config: Loaded, positional: string[], flags: Set<string>): number
 try {
   process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
-  if (!(error instanceof AshlarError)) throw error;
-  process.stderr.write(`${error.message}\n`);
-  process.exitCode = 2;
+  const json = process.argv.slice(2).includes('--json');
+  if (!(error instanceof AshlarError)) {
+    if (!json) throw error;
+    process.stderr.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
+    process.stdout.write(`${JSON.stringify(errorJson(error), null, 2)}\n`);
+    process.exitCode = 1;
+  } else {
+    if (json) process.stdout.write(`${JSON.stringify(errorJson(error), null, 2)}\n`);
+    else process.stderr.write(`${error.message}\n`);
+    process.exitCode = 2;
+  }
 }

@@ -50,14 +50,24 @@ finding is the answer, as exit code 1 is for the command.
 
 ## Refusals
 
-A call the command would refuse answers with `isError: true`, and a sentence saying why in `content`, as the
-command says it on stderr. A ref git doesn't know, from a real run:
+A call the command would refuse answers with `isError: true`, and the `error` object the command prints with
+`--json` in `content`, with no `structuredContent`. A ref git doesn't know, from a real run:
 
 ```json title="Terminal"
-{ "content": [{ "type": "text", "text": "git knows no release/9.x here." }], "isError": true }
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"v\":1,\"ok\":false,\"error\":{\"code\":\"git\",\"says\":\"git knows no release/9.x here.\"}}"
+    }
+  ],
+  "isError": true
+}
 ```
 
-An argument the tool doesn't take, or of the wrong type, is refused the same way.
+The object is the same shape as Rehearse's and Marquee's refusals: `v`, `ok: false`, and an `error` with its
+`code` and what it `says`, and its `file` and `line` when Ashlar knows them. An argument the tool doesn't take,
+or of the wrong type, is refused with the code `usage`. The [JSON contract](/reference/json/) lists every code.
 
 ## The skill
 

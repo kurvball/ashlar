@@ -43,7 +43,10 @@ function unreadable(stdout: string) {
     return `  ${error.filename}${span ? `:${span.line}:${span.column}` : ''} ${error.message}`;
   });
   if (errors.length > 10) lines.push(`  and ${errors.length - 10} more`);
-  throw new AshlarError(`oxlint couldn't read these files, so Ashlar can't count them:\n${lines.join('\n')}`);
+  throw new AshlarError(
+    `oxlint couldn't read these files, so Ashlar can't count them:\n${lines.join('\n')}`,
+    'lint',
+  );
 }
 
 export function workspaceOf(config: Loaded): Workspace {
@@ -97,7 +100,7 @@ export function lint(
     );
     if (!existsSync(record)) {
       const said = `${run.stderr ?? ''}${run.stdout ?? ''}`.trim();
-      throw new AshlarError(`oxlint stopped before it finished${said ? `: ${said}` : '.'}`);
+      throw new AshlarError(`oxlint stopped before it finished${said ? `: ${said}` : '.'}`, 'lint');
     }
     unreadable(run.stdout);
     const findings = JSON.parse(readFileSync(record, 'utf8')) as Findings;

@@ -278,7 +278,10 @@ export function detect(root: string): Found {
   const files = filesOf(root);
   const sources = files.filter(isSource);
   if (sources.length === 0)
-    throw new AshlarError(`Ashlar found no TypeScript in ${root}: run it in a TypeScript repository.`);
+    throw new AshlarError(
+      `Ashlar found no TypeScript in ${root}: run it in a TypeScript repository.`,
+      'refused',
+    );
   const folders = foldersOf(files);
   const apps = candidatesOf(files, sources)
     .map((folder) => classify(root, folder, folders, sources))
@@ -335,6 +338,7 @@ export function init(
   if (existing) {
     throw new AshlarError(
       `Ashlar already reads ${relative(root, existing) || existing}: init writes a config only where there is none.`,
+      'refused',
     );
   }
   const found = detect(root);

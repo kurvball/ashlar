@@ -94,16 +94,30 @@ describe('ashlar mcp, through an MCP client', () => {
     expect(result.structuredContent).toMatchObject({ ok: false, rises: [{ rule: 'no-comment' }] });
   });
 
-  it('refuses what the command would refuse, with its sentence and no structured answer', async () => {
-    const unknownRef = await client.callTool({ name: 'check', arguments: { since: 'release/9.x' } });
-    expect(unknownRef).toEqual({
-      content: [{ type: 'text', text: 'git knows no release/9.x here.' }],
-      isError: true,
+  it('refuses what the command would refuse, with the error object and no structured answer', async () => {
+    const refusal = async (name: string, args: Record<string, unknown>) => {
+      const result = await client.callTool({ name, arguments: args });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent).toBeUndefined();
+      const text = (result.content as { text: string }[])[0]!.text;
+      const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schemaOf('error'));
+      const object = JSON.parse(text) as unknown;
+      expect(validate(object) ? [] : validate.errors).toEqual([]);
+      return object;
+    };
+    expect(await refusal('check', { since: 'release/9.x' })).toEqual({
+      v: 1,
+      ok: false,
+      error: { code: 'git', says: 'git knows no release/9.x here.' },
     });
-    const extra = await client.callTool({ name: 'map', arguments: { all: true } });
-    expect(extra).toMatchObject({ content: [{ text: '`map` takes no all: it takes none.' }], isError: true });
-    const wrong = await client.callTool({ name: 'brief', arguments: { paths: 'desktop' } });
-    expect(wrong).toMatchObject({ content: [{ text: 'Give `paths` a list of paths.' }], isError: true });
+    expect(await refusal('map', { all: true })).toEqual({
+      v: 1,
+      ok: false,
+      error: { code: 'usage', says: '`map` takes no all: it takes none.' },
+    });
+    expect(await refusal('brief', { paths: 'desktop' })).toMatchObject({
+      error: { code: 'usage', says: 'Give `paths` a list of paths.' },
+    });
   });
 });
 
@@ -128,6 +142,9 @@ describe('ashlar mcp in a repository with no config', () => {
       expect(done.structuredContent).toMatchObject({ wrote: true, config: 'ashlar.config.ts' });
       const again = await bare.callTool({ name: 'init', arguments: {} });
       expect(again).toMatchObject({ isError: true });
+      expect(JSON.parse((again.content as { text: string }[])[0]!.text)).toMatchObject({
+        error: { code: 'refused' },
+      });
     } finally {
       await bare.close();
     }

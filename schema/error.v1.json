@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/error.v1.json",
+  "title": "A refusal, from any command with --json",
+  "description": "What any command prints with --json when it can't do what it was asked, in the shape Rehearse's and Marquee's refusals share. It exits with 2, or with 1 when Ashlar crashed.",
+  "type": "object",
+  "required": ["v", "ok", "error"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 1, "description": "The contract version." },
+    "ok": { "const": false },
+    "error": {
+      "type": "object",
+      "required": ["code", "says"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "usage",
+            "config",
+            "baseline",
+            "git",
+            "lint",
+            "rules",
+            "decisions",
+            "secret",
+            "drive",
+            "refused",
+            "crashed"
+          ],
+          "description": "A stable word for the kind of refusal: usage (the command line), config (ashlar.config.ts), baseline (ashlar.baseline.json), git, lint (oxlint), rules (a file in .claude/rules/), decisions (DECISIONS.md), secret (a knowledge file holds what looks like one), drive (the drive command), refused (what was asked would lose or overwrite something), or crashed."
+        },
+        "says": {
+          "type": "string",
+          "description": "What went wrong and what to do, in plain words: the sentence the command prints on stderr without --json."
+        },
+        "file": {
+          "type": "string",
+          "description": "The file at fault, from the folder Ashlar runs in, when there is one."
+        },
+        "line": { "type": "integer", "minimum": 1, "description": "Its line, when Ashlar knows it." }
+      }
+    }
+  }
+}

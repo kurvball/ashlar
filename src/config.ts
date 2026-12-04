@@ -88,7 +88,33 @@ export const CONFIG_FILES = [CONFIG_FILE, 'ashlar.config.mts', 'ashlar.config.js
 export const DEFAULT_IGNORE = ['node_modules', 'out', 'dist', 'release'];
 export const DEFAULT_TESTS = ['.test.ts', '.test.tsx'];
 
-export class AshlarError extends Error {}
+export const ERROR_CODES = [
+  'usage',
+  'config',
+  'baseline',
+  'git',
+  'lint',
+  'rules',
+  'decisions',
+  'secret',
+  'drive',
+  'refused',
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export class AshlarError extends Error {
+  readonly code: ErrorCode;
+  readonly file: string | undefined;
+  readonly line: number | undefined;
+
+  constructor(says: string, code: ErrorCode = 'usage', at: { file?: string; line?: number } = {}) {
+    super(says);
+    this.code = code;
+    this.file = at.file;
+    this.line = at.line;
+  }
+}
 
 export function defineConfig(config: AshlarConfig): AshlarConfig {
   return config;
@@ -108,7 +134,11 @@ export function findConfig(from: string): string | null {
 export function settle(config: AshlarConfig, root: string, file: string = CONFIG_FILE): Loaded {
   const problems = checkConfig(config);
   if (problems.length > 0) {
-    throw new AshlarError(`${file} doesn't read:\n${problems.map((line) => `  ${line}`).join('\n')}`);
+    throw new AshlarError(
+      `${file} doesn't read:\n${problems.map((line) => `  ${line}`).join('\n')}`,
+      'config',
+      { file },
+    );
   }
   return {
     root,
@@ -151,6 +181,7 @@ function confinedOf(entry: ConfinedConfig): Confined {
   if (words.length === 0 || !entry.message?.trim()) {
     throw new AshlarError(
       `Each of ${CONFIG_FILE}'s confined names needs its words and the message agents read.`,
+      'config',
     );
   }
   return {
@@ -163,9 +194,10 @@ function confinedOf(entry: ConfinedConfig): Confined {
 
 export async function loadConfig(from = process.cwd()): Promise<Loaded> {
   const file = findConfig(from);
-  if (!file) throw new AshlarError(`There is no ${CONFIG_FILE} in ${resolve(from)} or above it.`);
+  if (!file) throw new AshlarError(`There is no ${CONFIG_FILE} in ${resolve(from)} or above it.`, 'config');
   const fresh = `${pathToFileURL(file).href}?v=${statSync(file).mtimeMs}`;
   const loaded = (await import(fresh)) as { default?: AshlarConfig };
-  if (!loaded.default) throw new AshlarError(`${file} has no default export: export its config.`);
+  if (!loaded.default)
+    throw new AshlarError(`${file} has no default export: export its config.`, 'config', { file });
   return settle(loaded.default, realpathSync(dirname(file)), basename(file));
 }

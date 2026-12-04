@@ -59,7 +59,8 @@ function frontOf(text: string, file: string): Front {
   const lines = text.split('\n');
   if (lines[0]?.trim() !== FENCE) return { values: new Map(), paths: null, body: text };
   const end = lines.findIndex((line, i) => i > 0 && line.trim() === FENCE);
-  if (end === -1) throw new AshlarError(`${file}: its frontmatter opens with --- and never closes.`);
+  if (end === -1)
+    throw new AshlarError(`${file}: its frontmatter opens with --- and never closes.`, 'rules', { file });
   const values = new Map<string, string>();
   let paths: string[] | null = null;
   let inPaths = false;
@@ -75,6 +76,8 @@ function frontOf(text: string, file: string): Front {
     if (!pair || !KEYS.has(pair[1]!)) {
       throw new AshlarError(
         `${file}:${i + 1}: Ashlar reads only these frontmatter keys: ${[...KEYS].join(', ')}.`,
+        'rules',
+        { file, line: i + 1 },
       );
     }
     inPaths = pair[1] === 'paths';

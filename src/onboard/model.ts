@@ -40,6 +40,7 @@ export function refuseSecrets(config: Loaded): void {
         ...found,
         'Take the value out. Say who grants access instead, as an `access` line, never the credential.',
       ].join('\n'),
+      'secret',
     );
   }
 }

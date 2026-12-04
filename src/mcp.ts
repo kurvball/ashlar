@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
+import { errorJson } from './errors.ts';
 import { init } from './init.ts';
 
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'] as const;
@@ -188,7 +189,10 @@ function argumentsOf(tool: Tool, given: unknown): Record<string, unknown> {
   return args;
 }
 
-const said = (message: string) => ({ content: [{ type: 'text', text: message }], isError: true });
+const refused = (error: unknown) => ({
+  content: [{ type: 'text', text: JSON.stringify(errorJson(error)) }],
+  isError: true,
+});
 
 export async function callTool(name: string, given: unknown, cwd = process.cwd(), log = process.stderr) {
   const tool = TOOLS.find((entry) => entry.name === name);
@@ -205,9 +209,10 @@ export async function callTool(name: string, given: unknown, cwd = process.cwd()
       isError: false,
     };
   } catch (error) {
-    if (error instanceof AshlarError) return said(error.message);
-    log.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
-    return said(`Ashlar failed: ${error instanceof Error ? error.message : String(error)}`);
+    if (!(error instanceof AshlarError)) {
+      log.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
+    }
+    return refused(error);
   }
 }
 

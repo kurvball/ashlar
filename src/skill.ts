@@ -152,7 +152,7 @@ function attachOf(config: SkillLoaded): string | null {
   if (!file) return null;
   const path = join(config.root, file);
   if (!existsSync(path)) {
-    throw new AshlarError(`skills.verify.attach names ${file}, and there is no such file.`);
+    throw new AshlarError(`skills.verify.attach names ${file}, and there is no such file.`, 'config');
   }
   return readFileSync(path, 'utf8');
 }
@@ -247,7 +247,7 @@ export function writeSkill(
   const text = skillText(name, config);
   const root = realpathSync(config.root);
   if (!inside(root, realpathSync(nearest(dirname(file)))) || linkedOut(root, file)) {
-    throw new AshlarError(`${shown} leads out of the project: Ashlar writes skills only into it.`);
+    throw new AshlarError(`${shown} leads out of the project: Ashlar writes skills only into it.`, 'refused');
   }
   mkdirSync(dirname(file), { recursive: true });
   const was = existsSync(file) ? readFileSync(file, 'utf8') : null;
@@ -255,6 +255,7 @@ export function writeSkill(
   if (was !== null && !options.force) {
     throw new AshlarError(
       `${shown} differs from Ashlar's ${name} skill: give \`--force\` to replace it with Ashlar's.`,
+      'refused',
     );
   }
   writeFileSync(file, text);
