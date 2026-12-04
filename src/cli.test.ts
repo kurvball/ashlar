@@ -281,7 +281,7 @@ describe('flags', () => {
     const run = ashlar(app(), 'check', '--chekc');
     expect(run.code).toBe(2);
     expect(run.err).toBe(
-      '`ashlar check` takes no --chekc: it takes --shrink, --accept-rise, --since, --json.\n',
+      '`ashlar check` takes no --chekc: it takes --shrink, --accept-rise, --since, --gate, --json.\n',
     );
   });
 });

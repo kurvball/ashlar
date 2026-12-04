@@ -101,6 +101,7 @@ wrong type, gets one line saying which key and what is wrong.
 | ---------------------------- | --------------------------------------------------------------------------------------- |
 | `ashlar init`                | Finds the apps, writes `ashlar.config.ts` and takes the baseline.                       |
 | `ashlar check`               | Fails when a file's count rises above the baseline. `--shrink` lowers it.               |
+| `ashlar check --gate`        | Answers a pull request report: a summary, and each rise as an error on its line.        |
 | `ashlar affected <files...>` | Lists the tests that reach the files. `--since <ref>` takes a branch's changes.         |
 | `ashlar move <from> <to>`    | Moves a file's or a folder's counts in the baseline to its new name.                    |
 | `ashlar ledger`              | Lists each rule, the correction it came from, its case and its message.                 |

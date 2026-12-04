@@ -1,0 +1,64 @@
+---
+title: Answer a pull request's gate
+description: Print the check as a gate answer, the JSON a pull request report reads, with each count that rose as an error on the line that raised it.
+type: recipes
+sidebar:
+  order: 4
+---
+
+import ReadMore from '../../../components/ReadMore.astro';
+
+Give a pull request report one answer from Ashlar: whether the change passes, in a line, and each break it
+added on its line.
+
+On a branch that adds a comment to `src/cart/discount.ts`, run the check with `--gate`, measured from where the
+branch left `main`:
+
+```console title="Terminal"
+$ pnpm exec ashlar check --gate --since main
+{
+  "v": 1,
+  "ok": false,
+  "summary": "1 count rose",
+  "details": "| Rule | Baseline | Now |\n| --- | ---: | ---: |\n| `no-comment` | 0 | 1 |\n\nThe counts that rose are on the lines below, each with what to do instead. A count may only fall: fix the break, or ask a person before `ashlar check --accept-rise` takes it in.",
+  "annotations": [
+    {
+      "file": "src/cart/discount.ts",
+      "line": 1,
+      "column": 1,
+      "level": "error",
+      "title": "no-comment",
+      "message": "Comments go stale and nothing checks them. Rename it, or write a test. Git leads from any line to the item or task that wrote it.",
+      "id": "no-comment:src/cart/discount.ts:aa14b0d9e359"
+    }
+  ],
+  "links": [
+    {
+      "title": "The rules",
+      "url": "https://ashlar.kurvball.ca/concepts/rules/",
+      "kind": "docs"
+    }
+  ],
+  "tool": {
+    "name": "ashlar",
+    "version": "1.7.0"
+  }
+}
+```
+
+It exits with 1, and with 0 when no count rose. The answer is one JSON object on stdout and nothing else.
+
+- `summary` is the line a report shows in its list of gates.
+- `details` is Markdown: the rules whose counts moved, and what to do.
+- Each `annotations` entry is a break the change wrote, on its line, as an `error`. When Ashlar can't tell which
+  line is new, the annotation names the whole file. Its `id` stays the same on every run for the same break, so a
+  report can tell a new finding from one it showed before.
+
+In CI, give the pull request's base, such as `--since origin/main`, as
+[Run the check in GitHub Actions](/recipes/run-in-github-actions/) does. `--gate` writes nothing, so it takes no
+`--shrink`, `--accept-rise` or `--json`.
+
+<ReadMore>
+  The answer's shape is `https://marquee.kurvball.ca/schema/v1/check.schema.json#/$defs/answer`, the one every
+  Kurvball tool's `--gate` prints. See the [JSON contract](/reference/json/).
+</ReadMore>

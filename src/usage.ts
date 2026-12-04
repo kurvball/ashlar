@@ -3,7 +3,7 @@ export const USAGE = `Usage:
       Finds the repository's apps, their features and areas, writes the config and takes the
       baseline, where there is no config yet. --dry-run prints the config it would write, and writes
       nothing.
-  ashlar check [--shrink] [--accept-rise] [--since <ref>] [--json]
+  ashlar check [--shrink] [--accept-rise] [--since <ref>] [--gate] [--json]
       Runs the rules and the import graph, and fails when a file's count rises above what the
       baseline holds for that file. A file the baseline doesn't name holds none.
       --shrink writes the baseline: it takes it the first time, then only lowers each file's counts.
@@ -11,6 +11,8 @@ export const USAGE = `Usage:
       --accept-rise takes each count that rose into the baseline, and says what it took in.
       --since <ref> measures the lines a change touched, and the files it renamed, from where it
       left <ref> rather than main: on a pull request into a release line, give that line.
+      --gate prints the gate answer a pull request report reads instead: ok, a one-line summary, the
+      rules that moved, and each count that rose as an error on the lines the change wrote.
   ashlar affected [files...] [--since <ref>] [--json]
       Lists the tests that reach the files, or the files changed since <ref>, through imports,
       stylesheets, setup files and builds. A deleted file lists the tests that imported it,

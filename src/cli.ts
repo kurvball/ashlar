@@ -5,6 +5,7 @@ import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } fr
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
 import { init, initText } from './init.ts';
 import { errorJson } from './errors.ts';
+import { gateAnswer } from './gate.ts';
 import { serve } from './mcp.ts';
 import { featuresOf, unreadText } from './features.ts';
 import { ledgerOf, ledgerText } from './ledger.ts';
@@ -21,7 +22,7 @@ import { fillText, rehearseFill } from './rehearse/fill.ts';
 import { isSkill, SKILL_FILE, SKILL_WRITE_WORDS, SKILLS, skillText, writeSkill } from './skill.ts';
 
 const FLAGS: Readonly<Record<string, readonly string[]>> = {
-  check: ['shrink', 'accept-rise', 'since', 'json'],
+  check: ['shrink', 'accept-rise', 'since', 'gate', 'json'],
   affected: ['since', 'json'],
   move: ['accept-rise', 'json'],
   ledger: ['json'],
@@ -122,8 +123,18 @@ async function main(args: string[]): Promise<number> {
   }
   const config = await loadConfig();
   if (command === 'check') {
+    if (flags.has('gate') && (json || flags.has('shrink') || flags.has('accept-rise'))) {
+      throw new AshlarError(
+        '`--gate` answers a pull request’s gate, and writes nothing: it takes `--since`, and no `--shrink`, `--accept-rise` or `--json`.',
+      );
+    }
     const options = { shrink: flags.has('shrink'), acceptRise: flags.has('accept-rise'), since };
     const { checked, warnings, json: answer } = checkAnswer(config, options);
+    if (flags.has('gate')) {
+      process.stdout.write(`${JSON.stringify(gateAnswer(checked, config), null, 2)}\n`);
+      for (const warning of warnings) process.stderr.write(`Warning: ${warning}\n`);
+      return answer.ok ? 0 : 1;
+    }
     print(json, answer, checkText(checked, relative(process.cwd(), config.baseline), since));
     for (const warning of warnings) process.stderr.write(`Warning: ${warning}\n`);
     return answer.ok ? 0 : 1;
@@ -229,7 +240,7 @@ function skill(config: Loaded, positional: string[], flags: Set<string>): number
 try {
   process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
-  const json = process.argv.slice(2).includes('--json');
+  const json = ['--json', '--gate'].some((flag) => process.argv.slice(2).includes(flag));
   if (!(error instanceof AshlarError)) {
     if (!json) throw error;
     process.stderr.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
