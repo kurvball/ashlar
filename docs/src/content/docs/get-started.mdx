@@ -1,6 +1,6 @@
 ---
 title: Get started
-description: Build Ashlar's tarball, install it in a new project, run a check, and see a rule fail with the message an agent reads.
+description: Install Ashlar from its release in a new project, run a check, and see a rule fail with the message an agent reads.
 ---
 
 import { Aside, CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
@@ -12,11 +12,12 @@ with the message an agent reads, and fixed what it found.
 
 - Node 22.18 or later. Ashlar loads `ashlar.config.ts` with Node's own type stripping, so the config needs no
   build step.
-- Git, to clone Ashlar.
+- Git.
 - pnpm. npm works too: each step that differs shows both.
 
 <Aside type="caution" title="Ashlar is not on npm">
-  Ashlar is not published to npm, so you build it from its repository and install the tarball. Its package is
+  Ashlar is not published to npm, so you install the tarball each
+  [release](https://github.com/kurvball/ashlar/releases) attaches, by its address. Its package is
   `@kurvball/ashlar`, made by [Kurvball](https://www.kurvball.ca), and its command is `ashlar`.
 </Aside>
 
@@ -29,22 +30,9 @@ with the message an agent reads, and fixed what it found.
 
 <Steps>
 
-1.  Build Ashlar's tarball.
+1.  Make a project.
 
     ```sh
-    git clone https://github.com/kurvball/ashlar.git
-    cd ashlar
-    pnpm install
-    pnpm pack
-    ```
-
-    `pnpm pack` builds `dist/` and writes `kurvball-ashlar-<version>.tgz` in the clone. The name carries the version in
-    Ashlar's `package.json`, so use the name it prints in the steps below.
-
-2.  Make a project beside the clone.
-
-    ```sh
-    cd ..
     mkdir shop
     cd shop
     git init
@@ -71,14 +59,14 @@ with the message an agent reads, and fixed what it found.
     }
     ```
 
-3.  Install Ashlar as a dev dependency.
+2.  Install Ashlar as a dev dependency, from its release.
 
           <Tabs syncKey="package-manager">
 
     <TabItem label="pnpm">
 
     ```sh
-    pnpm add -D ../ashlar/kurvball-ashlar-<version>.tgz
+    pnpm add -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
     ```
 
           </TabItem>
@@ -86,14 +74,14 @@ with the message an agent reads, and fixed what it found.
     <TabItem label="npm">
 
     ```sh
-    npm install -D ../ashlar/kurvball-ashlar-<version>.tgz
+    npm install -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
     ```
 
           </TabItem>
 
     </Tabs>
 
-4.  Write `ashlar.config.ts` at the root of the project.
+3.  Write `ashlar.config.ts` at the root of the project.
 
     ```ts title="ashlar.config.ts"
     import { defineConfig } from '@kurvball/ashlar';
@@ -106,7 +94,7 @@ with the message an agent reads, and fixed what it found.
     `include` names the folders Ashlar checks. It is the only key a config needs. The
     [config reference](/reference/config/) lists the others.
 
-5.  Run the check.
+4.  Run the check.
 
           <Tabs syncKey="package-manager">
 
@@ -134,7 +122,7 @@ with the message an agent reads, and fixed what it found.
 
     The check exits with 0. A project with no baseline holds every rule at zero breaks.
 
-6.  Break a rule. Add a comment to `src/total.ts`, as an agent might:
+5.  Break a rule. Add a comment to `src/total.ts`, as an agent might:
 
     ```ts title="src/total.ts" ins={1}
     // Adds up the prices in the cart.
@@ -158,7 +146,7 @@ with the message an agent reads, and fixed what it found.
     The check exits with 1. It names the rule, the file, its count against the baseline, and where each break
     is. The last line is the rule's message: what an agent reads, and what it should do instead.
 
-7.  Do what the message says. The comment said what the function adds up, so let the name say it:
+6.  Do what the message says. The comment said what the function adds up, so let the name say it:
 
     ```ts title="src/total.ts"
     export function cartTotal(prices: number[]): number {

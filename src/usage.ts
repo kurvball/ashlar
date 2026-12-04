@@ -47,4 +47,7 @@ export const USAGE = `Usage:
       and shows what it made, through the attach section the config names, if any. onboard: how an
       agent reads its brief before it changes files, and keeps what people decide.
       --write writes it into .claude/skills/<name>/SKILL.md, and --force replaces one that differs.
+
+  ashlar --version
+      Prints the version of Ashlar that runs.
 `;

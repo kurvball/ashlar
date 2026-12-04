@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { affected } from './affected.ts';
 import { check } from './check.ts';
@@ -83,6 +84,11 @@ async function main(args: string[]): Promise<number> {
   const { command, positional, flags, values } = parse(args);
   const since = values.get('since');
   const json = flags.has('json');
+  if (command === undefined && flags.has('version')) {
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    process.stdout.write(`${manifest.version}\n`);
+    return 0;
+  }
   if (command === undefined || flags.has('help') || command === 'help') {
     process.stdout.write(USAGE);
     return command === undefined && !flags.has('help') ? 1 : 0;
@@ -99,8 +105,10 @@ async function main(args: string[]): Promise<number> {
   }
   const config = await loadConfig();
   if (command === 'check') {
-    const report = check(config, { shrink: flags.has('shrink'), acceptRise: flags.has('accept-rise') });
-    print(json, { version: 1, ...report }, checkText(report, relative(process.cwd(), config.baseline)));
+    const checked = check(config, { shrink: flags.has('shrink'), acceptRise: flags.has('accept-rise') });
+    const { warnings, ...report } = checked;
+    print(json, { version: 1, ...report }, checkText(checked, relative(process.cwd(), config.baseline)));
+    for (const warning of warnings) process.stderr.write(`Warning: ${warning}\n`);
     return report.ok ? 0 : 1;
   }
   if (command === 'affected') {

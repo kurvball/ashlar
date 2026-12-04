@@ -102,6 +102,24 @@ describe('the ratchet', () => {
     );
   });
 
+  it('counts an edited comment line as a new comment, so a comment goes rather than being kept current', () => {
+    const config = project({
+      'desktop/src/services/store/db.ts': '// rows live in store/db\nexport const db = 1;\n',
+    });
+    committed(config.root);
+    check(config, { shrink: true });
+    write(config.root, {
+      'desktop/src/services/store/db.ts': '// rows live in store/rows\nexport const db = 1;\n',
+    });
+    const report = check(config);
+    expect(report.ok).toBe(false);
+    expect(report.rises).toEqual([
+      expect.objectContaining({ rule: 'no-comment', count: 1, baseline: 1, added: 1 }),
+    ]);
+    write(config.root, { 'desktop/src/services/store/db.ts': 'export const db = 1;\n' });
+    expect(check(config).ok).toBe(true);
+  });
+
   it('fails when a file grows past its own count, though another file in its folder shrank more', () => {
     const config = project(
       {

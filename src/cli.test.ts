@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { commit, committed, scratch } from './test/scratch.ts';
+import { commit, committed, scratch, write } from './test/scratch.ts';
 
 const CLI = fileURLToPath(new URL('./cli.ts', import.meta.url));
 
@@ -189,6 +189,35 @@ describe('the ashlar command', () => {
       baseline: 'held',
       taken: [],
     });
+  });
+
+  it('prints its own version with --version', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    const run = ashlar(app(), '--version');
+    expect(run).toEqual({ code: 0, out: `${manifest.version}\n`, err: '' });
+  });
+
+  it('warns on stderr when no main-side file is in an area, and keeps the JSON and the exit code', () => {
+    const root = scratch({
+      'ashlar.config.ts':
+        "export default { include: ['src'], apps: [{ root: 'src', stack: 'web', main: ['.'], renderer: [] }] };\n",
+      'src/cli.ts': "import { run } from './run/run.ts';\nexport const main = run;\n",
+      'src/run/run.ts': 'export const run = 1;\n',
+    });
+    const text = ashlar(root, 'check');
+    expect(text.code).toBe(0);
+    expect(text.err).toContain('Warning: apps[0] (src): none of its 2 main-side files is in a service area');
+    const json = ashlar(root, 'check', '--json');
+    expect(json.code).toBe(0);
+    expect(JSON.parse(json.out)).not.toHaveProperty('warnings');
+    expect(json.err).toContain('public-api-only counts nothing there');
+    write(root, {
+      'ashlar.config.ts':
+        "export default { include: ['src'], apps: [{ root: 'src', stack: 'web', main: ['.'], renderer: [], areas: ['*'] }] };\n",
+    });
+    const placed = ashlar(root, 'check');
+    expect(placed.err).toBe('');
+    expect(placed.out).toContain('1 count rose');
   });
 
   it('names every command in its usage', () => {

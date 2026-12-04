@@ -49,25 +49,18 @@ when a file's count rises above what the baseline holds for it, and `--shrink` o
 
 ## Install
 
-Ashlar is not on npm. Build a tarball from this repository, then install it in your project as a dev
-dependency:
+Ashlar is not on npm. Each [release](https://github.com/kurvball/ashlar/releases) attaches its packed tarball,
+`kurvball-ashlar-<version>.tgz`; install it in your project as a dev dependency, by its address:
 
 ```sh
-git clone https://github.com/kurvball/ashlar.git
-cd ashlar
-pnpm install
-pnpm pack
-```
-
-`pnpm pack` builds `dist/` and writes `kurvball-ashlar-<version>.tgz`, named for the version it prints. In your
-project, with that version in place of `<version>`:
-
-```sh
-pnpm add -D ../ashlar/kurvball-ashlar-<version>.tgz
+pnpm add -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
 pnpm exec ashlar check
 ```
 
-With npm, `npm install -D ../ashlar/kurvball-ashlar-<version>.tgz`, then `npx --no-install ashlar check`.
+With npm, `npm install -D` and the same address, then `npx --no-install ashlar check`. The lockfile records the
+address and the checksum, so CI needs no token. To try an unreleased change, `pnpm pack` this repository and
+install the tarball from a folder of your project: [Adopt Ashlar](docs/src/content/docs/guides/adopt.md) says
+how.
 
 Never run a bare `npx ashlar`. A package named `ashlar` on npm is someone else's, and `npx` would download and
 run it. Use `pnpm exec ashlar`, `yarn ashlar` or `npx --no-install ashlar`.

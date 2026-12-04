@@ -157,6 +157,19 @@ describe('ashlar onboard', () => {
     expect(readFileSync(join(guide, 'README.md'), 'utf8')).toBe('edited by hand\n');
   });
 
+  it('goes stale when a package.json script changes, since the guide lists each one', () => {
+    const config = project(files, CONFIG);
+    onboard(config);
+    write(config.root, {
+      'package.json': JSON.stringify({ name: 'desk', scripts: { test: 'vitest run --coverage' } }),
+    });
+    const stale = onboard(config, { check: true });
+    expect(stale.ok).toBe(false);
+    expect(stale.stale).toContain('README.md');
+    onboard(config);
+    expect(onboard(config, { check: true }).ok).toBe(true);
+  });
+
   it('removes a page whose area is gone, and only pages it wrote', () => {
     const config = project(files, CONFIG);
     onboard(config);
