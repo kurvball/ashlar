@@ -1,0 +1,76 @@
+---
+title: MCP server
+description: ashlar mcp serves brief, check, affected, map and onboard as MCP tools on stdio. Each answers with the object its command prints with --json, and the Ashlar skill teaches agents the loop.
+type: reference
+---
+
+import { Code } from '@astrojs/starlight/components';
+import Since from '../../../components/Since.astro';
+import since from '../../../../since.json';
+import mcpJson from '../../../../samples/mcp/.mcp.json?raw';
+
+<Since v={since.cli.mcp} />
+
+Claude Code starts Ashlar's server from the repository's `.mcp.json`, with the version the repository installs:
+
+<Code code={mcpJson} lang="json" title=".mcp.json" />
+
+`ashlar mcp` speaks [MCP](https://modelcontextprotocol.io) on stdin and stdout, and opens no port. Any MCP
+client that starts a stdio server does the same with that command line. It follows the pattern every
+Kurvball tool follows, set by [Rehearse's MCP page](https://rehearse.kurvball.ca/reference/mcp/).
+
+## Tools
+
+Each tool is one command, named with the command's word. Its arguments are the command's options in
+camelCase, and its positional words.
+
+| Tool       | Arguments                       | Answers with       | Changes files                               |
+| ---------- | ------------------------------- | ------------------ | ------------------------------------------- |
+| `brief`    | `paths`                         | `brief.v1.json`    | No                                          |
+| `check`    | `shrink`, `acceptRise`, `since` | `check.v1.json`    | The baseline, with `shrink` or `acceptRise` |
+| `affected` | `files`, `since`                | `affected.v1.json` | No                                          |
+| `map`      | none                            | `map.v1.json`      | No                                          |
+| `onboard`  | `check`                         | `onboard.v1.json`  | The guide, unless `check` is `true`         |
+
+`brief`, `affected` and `map` carry `readOnlyHint`. Every tool carries `idempotentHint`: calling it twice does
+no more than calling it once.
+
+Each call loads `ashlar.config.ts` again, from the folder the server started in, so it sees an edit to the
+config, as a new run of the command would.
+
+## Answers
+
+A tool answers with its command's `--json` object, the same `version` and the same fields. The object is in
+`structuredContent`, and again as one line of JSON in `content`, for clients that read only text. Each tool's
+`outputSchema` is its command's schema, `$id` and all: the [JSON contract](/reference/json/) describes each.
+
+A check that finds a count that rose is not an error. It answers with `ok: false` and `isError: false`: the
+finding is the answer, as exit code 1 is for the command.
+
+## Refusals
+
+A call the command would refuse answers with `isError: true`, and a sentence saying why in `content`, as the
+command says it on stderr. A ref git doesn't know, from a real run:
+
+```json title="Terminal"
+{ "content": [{ "type": "text", "text": "git knows no release/9.x here." }], "isError": true }
+```
+
+An argument the tool doesn't take, or of the wrong type, is refused the same way.
+
+## The skill
+
+The Ashlar skill teaches an agent the loop: brief before writing, run the tests a change reaches, and check
+before pushing. Each step names the tool and the command, so it works with the server or without it. It
+ships in the package as `skill/ashlar/SKILL.md`, and this site serves it at [`/SKILL.md`](/SKILL.md).
+
+## Versions
+
+The tools are part of Ashlar's public API, beside its commands. A new tool or a new optional argument is a
+minor release. A tool or an argument removed, renamed or meaning something else is a major one.
+
+## Related
+
+- [Agent skill](/agent-skill/)
+- [JSON contract](/reference/json/)
+- [CLI](/reference/cli/)

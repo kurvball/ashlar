@@ -142,8 +142,39 @@ function smoke(): void {
     assert.deepEqual(said.paths, ['app/client/features/board/Board.ts']);
     assert.equal(json(ashlar(project, 'snapshot', '--json')).version, 1);
 
+    assert.ok(
+      existsSync(join(project, 'node_modules/@kurvball/ashlar/skill/ashlar/SKILL.md')),
+      'the package has no skill/ashlar/SKILL.md',
+    );
+    const asked = [
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2025-11-25', capabilities: {} },
+      },
+      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'map', arguments: {} } },
+    ];
+    const served = spawnSync(
+      process.execPath,
+      [join(project, 'node_modules/@kurvball/ashlar/dist/cli.js'), 'mcp'],
+      { cwd: project, encoding: 'utf8', input: `${asked.map((m) => JSON.stringify(m)).join('\n')}\n` },
+    );
+    const replies = served.stdout
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { result: Record<string, unknown> });
+    const tools = (replies[1]?.result.tools as { name: string; outputSchema: { $id: string } }[]) ?? [];
+    assert.deepEqual(
+      tools.map((tool) => tool.name),
+      ['brief', 'check', 'affected', 'map', 'onboard'],
+    );
+    assert.ok(tools.every((tool) => tool.outputSchema.$id.endsWith(`/${tool.name}.v1.json`)));
+    assert.deepEqual(replies[2]?.result.structuredContent, map, 'the map tool answers as map --json does');
+
     process.stdout.write(
-      `Ashlar ran from ${tarball}: check, affected, map, ledger, skill, onboard, brief and snapshot answered.\n`,
+      `Ashlar ran from ${tarball}: check, affected, map, ledger, skill, onboard, brief, snapshot and mcp answered.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}.\n`);

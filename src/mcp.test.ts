@@ -1,0 +1,139 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { committed, scratch } from './test/scratch.ts';
+
+const CLI = fileURLToPath(new URL('./cli.ts', import.meta.url));
+const SCHEMAS = new URL('../schema/', import.meta.url);
+const VERSION = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
+).version;
+
+const CONFIG = `export default {
+  include: ['desktop'],
+  apps: [{ root: 'desktop', stack: 'electron', features: ['src/renderer/shell'], main: ['src/services'], renderer: ['src/renderer'] }],
+  onboard: { owner: '@robin' },
+};
+`;
+
+const schemaOf = (name: string) =>
+  JSON.parse(readFileSync(new URL(`${name}.v1.json`, SCHEMAS), 'utf8')) as Record<string, unknown>;
+
+function command(root: string, ...args: string[]): unknown {
+  const run = spawnSync(process.execPath, [CLI, ...args, '--json'], { cwd: root, encoding: 'utf8' });
+  return JSON.parse(run.stdout);
+}
+
+const timeless = (value: unknown) => ({ ...(value as Record<string, unknown>), seconds: 0 });
+
+const CALLS: [string, Record<string, unknown>, string[]][] = [
+  ['brief', { paths: ['desktop/src/services/store'] }, ['brief', 'desktop/src/services/store']],
+  ['check', {}, ['check']],
+  [
+    'affected',
+    { files: ['desktop/src/services/store/db.ts'] },
+    ['affected', 'desktop/src/services/store/db.ts'],
+  ],
+  ['map', {}, ['map']],
+  ['onboard', { check: true }, ['onboard', '--check']],
+];
+
+let root = '';
+let client: Client;
+
+beforeAll(async () => {
+  root = scratch({
+    'ashlar.config.ts': CONFIG,
+    'desktop/src/services/store/db.ts': '// the store\nexport const db = 1;\n',
+    'desktop/src/services/store/db.test.ts': 'import { db } from "./db.ts";\nexport const seen = db;\n',
+  });
+  committed(root);
+  client = new Client({ name: 'ashlar-test', version: '0.0.0' });
+  await client.connect(
+    new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], cwd: root, stderr: 'pipe' }),
+  );
+});
+
+afterAll(async () => {
+  await client?.close();
+});
+
+describe('ashlar mcp, through an MCP client', () => {
+  it('names itself, and serves the five commands as tools with their schemas', async () => {
+    expect(client.getServerVersion()).toEqual({ name: 'ashlar', version: VERSION });
+    expect(client.getInstructions()).toContain('skill/ashlar/SKILL.md');
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name)).toEqual(['brief', 'check', 'affected', 'map', 'onboard']);
+    for (const tool of tools) {
+      expect(tool.outputSchema).toEqual(schemaOf(tool.name));
+      expect(tool.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
+    }
+    const readOnly = tools.filter((tool) => tool.annotations?.readOnlyHint).map((tool) => tool.name);
+    expect(readOnly).toEqual(['brief', 'affected', 'map']);
+  });
+
+  it.each(CALLS)('answers %s with the object its command prints with --json', async (name, args, cli) => {
+    const result = await client.callTool({ name, arguments: args });
+    expect(result.isError).toBe(false);
+    const ajv = new Ajv2020({ allErrors: true, strict: false });
+    const validate = ajv.compile(schemaOf(name));
+    expect(validate(result.structuredContent) ? [] : validate.errors).toEqual([]);
+    const content = result.content as { type: string; text: string }[];
+    expect(content).toHaveLength(1);
+    expect(JSON.parse(content[0]!.text)).toEqual(result.structuredContent);
+    expect(timeless(result.structuredContent)).toEqual(timeless(command(root, ...cli)));
+  });
+
+  it('answers a check that found a rise as a finding, not an error', async () => {
+    const result = await client.callTool({ name: 'check', arguments: {} });
+    expect(result.isError).toBe(false);
+    expect(result.structuredContent).toMatchObject({ ok: false, rises: [{ rule: 'no-comment' }] });
+  });
+
+  it('refuses what the command would refuse, with its sentence and no structured answer', async () => {
+    const unknownRef = await client.callTool({ name: 'check', arguments: { since: 'release/9.x' } });
+    expect(unknownRef).toEqual({
+      content: [{ type: 'text', text: 'git knows no release/9.x here.' }],
+      isError: true,
+    });
+    const extra = await client.callTool({ name: 'map', arguments: { all: true } });
+    expect(extra).toMatchObject({ content: [{ text: '`map` takes no all: it takes none.' }], isError: true });
+    const wrong = await client.callTool({ name: 'brief', arguments: { paths: 'desktop' } });
+    expect(wrong).toMatchObject({ content: [{ text: 'Give `paths` a list of paths.' }], isError: true });
+  });
+});
+
+describe('ashlar mcp on stdout', () => {
+  it('writes nothing but the protocol, one JSON message a line', () => {
+    const input = [
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2025-06-18', capabilities: {} },
+      },
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'check', arguments: {} } },
+      { jsonrpc: '2.0', id: 3, method: 'nothing' },
+    ]
+      .map((message) => JSON.stringify(message))
+      .join('\n');
+    const run = spawnSync(process.execPath, [CLI, 'mcp'], {
+      cwd: root,
+      input: `${input}\n`,
+      encoding: 'utf8',
+    });
+    const lines = run.stdout.trim().split('\n');
+    const replies = lines.map(
+      (line) => JSON.parse(line) as { id: number; result?: unknown; error?: unknown },
+    );
+    expect(replies.map((reply) => reply.id)).toEqual([1, 2, 3]);
+    expect(replies[0]!.result).toMatchObject({ protocolVersion: '2025-06-18' });
+    expect(replies[2]!.error).toMatchObject({ code: -32601 });
+    expect(run.status).toBe(0);
+  });
+});

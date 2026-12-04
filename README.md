@@ -108,6 +108,7 @@ wrong type, gets one line saying which key and what is wrong.
 | `ashlar skill onboard`       | Prints the skill an agent follows to read its brief and keep decisions.                 |
 | `ashlar dependents <files>`  | Lists what reaches each file, for Rehearse's `rehearse list --affected`.                |
 | `ashlar rehearse`            | Prints the blocks of `rehearse.yaml` Ashlar fills: each reach script a flow.            |
+| `ashlar mcp`                 | Serves `brief`, `check`, `affected`, `map` and `onboard` as MCP tools, for agents.      |
 
 A feature's reach script, `reach.ts` in its folder, lists the steps a person takes to get to it in the running
 app. `affected` follows imports, stylesheets, setup files and builds. `skill verify --write` writes the skill

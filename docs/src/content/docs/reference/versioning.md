@@ -20,6 +20,7 @@ major release:
 | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | The commands and their flags ([CLI](/reference/cli/))                                                                 | a command or flag removed or renamed, or doing something else                  |
 | The exit codes: 0, 1 and 2                                                                                            | a code that means something else                                               |
+| The MCP tools and their arguments ([MCP server](/reference/mcp/))                                                     | a tool or argument removed or renamed, or doing something else                 |
 | The JSON outputs ([JSON contract](/reference/json/))                                                                  | a field removed, renamed, or of another type or meaning                        |
 | The config ([Config](/reference/config/))                                                                             | a key removed or renamed, or meaning something else                            |
 | The package's exports: `@kurvball/ashlar`, `@kurvball/ashlar/reach`, `@kurvball/ashlar/drive`, `@kurvball/ashlar/map` | a name removed, or of another type                                             |

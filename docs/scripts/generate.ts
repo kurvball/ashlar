@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE } from '../../src/usage.ts';
@@ -238,3 +238,5 @@ page(
   },
   changelog(),
 );
+
+copyFileSync(join(ROOT, 'skill/ashlar/SKILL.md'), join(ROOT, 'docs/public/SKILL.md'));

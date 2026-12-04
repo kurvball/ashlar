@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkConfig } from './configCheck.ts';
@@ -164,7 +164,8 @@ function confinedOf(entry: ConfinedConfig): Confined {
 export async function loadConfig(from = process.cwd()): Promise<Loaded> {
   const file = findConfig(from);
   if (!file) throw new AshlarError(`There is no ${CONFIG_FILE} in ${resolve(from)} or above it.`);
-  const loaded = (await import(pathToFileURL(file).href)) as { default?: AshlarConfig };
+  const fresh = `${pathToFileURL(file).href}?v=${statSync(file).mtimeMs}`;
+  const loaded = (await import(fresh)) as { default?: AshlarConfig };
   if (!loaded.default) throw new AshlarError(`${file} has no default export: export its config.`);
   return settle(loaded.default, realpathSync(dirname(file)), basename(file));
 }

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { affected } from './affected.ts';
-import { check } from './check.ts';
+import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
-import { buildMap, featuresOf, unreadText } from './features.ts';
+import { serve } from './mcp.ts';
+import { featuresOf, unreadText } from './features.ts';
 import { ledgerOf, ledgerText } from './ledger.ts';
 import { mapText } from './map.ts';
 import { move } from './move.ts';
 import { driveFeature, driveOf, featureNamed, isScheme, runsText, SCHEMES } from './reachDrive.ts';
 import { affectedText, checkText, movedText } from './report.ts';
 import { USAGE } from './usage.ts';
-import { brief, briefText } from './onboard/brief.ts';
-import { onboard, onboardText } from './onboard/onboard.ts';
+import { briefText } from './onboard/brief.ts';
+import { onboardText } from './onboard/onboard.ts';
 import { snapshot, snapshotText } from './onboard/snapshot.ts';
 import { dependentsOf, dependentsText } from './rehearse/dependents.ts';
 import { fillText, rehearseFill } from './rehearse/fill.ts';
@@ -31,6 +31,7 @@ const FLAGS: Readonly<Record<string, readonly string[]>> = {
   snapshot: ['json'],
   dependents: ['json'],
   rehearse: ['json'],
+  mcp: [],
 };
 
 const VALUED: ReadonlyMap<string, string> = new Map([
@@ -103,28 +104,22 @@ async function main(args: string[]): Promise<number> {
       );
     }
   }
+  if (command === 'mcp') {
+    if (positional.length > 0) throw new AshlarError('`ashlar mcp` takes no files.');
+    await serve();
+    return 0;
+  }
   const config = await loadConfig();
   if (command === 'check') {
-    const checked = check(config, {
-      shrink: flags.has('shrink'),
-      acceptRise: flags.has('accept-rise'),
-      since,
-    });
-    const { warnings, ...report } = checked;
-    print(
-      json,
-      { version: 1, ...report },
-      checkText(checked, relative(process.cwd(), config.baseline), since),
-    );
+    const options = { shrink: flags.has('shrink'), acceptRise: flags.has('accept-rise'), since };
+    const { checked, warnings, json: answer } = checkAnswer(config, options);
+    print(json, answer, checkText(checked, relative(process.cwd(), config.baseline), since));
     for (const warning of warnings) process.stderr.write(`Warning: ${warning}\n`);
-    return report.ok ? 0 : 1;
+    return answer.ok ? 0 : 1;
   }
   if (command === 'affected') {
-    if (positional.length === 0 && since === undefined) {
-      throw new AshlarError('Name the changed files, or give `--since <ref>`.');
-    }
-    const report = affected(config, { files: positional, since });
-    print(json, { version: 1, ...report }, affectedText(report));
+    const { report, json: answer } = affectedAnswer(config, positional, since);
+    print(json, answer, affectedText(report));
     if (!json && report.unreached.length > 0) {
       process.stderr.write(`No test reaches ${report.unreached.join(', ')}.\n`);
     }
@@ -146,21 +141,19 @@ async function main(args: string[]): Promise<number> {
     return 0;
   }
   if (command === 'map') {
-    const features = featuresOf(config);
-    const map = buildMap(config, features);
+    const { features, json: map } = mapAnswer(config);
     const unreadable = new Set(features.filter((f) => f.reach && !f.reach.ok).map((f) => f.folder));
     print(json, map, `${mapText(map, unreadable)}${unreadText(features)}`);
     return 0;
   }
   if (command === 'onboard') {
     const check = flags.has('check');
-    const report = onboard(config, { check });
+    const report = onboardAnswer(config, check);
     print(json, report, onboardText(report, check));
     return report.ok ? 0 : 1;
   }
   if (command === 'brief') {
-    if (positional.length === 0) throw new AshlarError('Name the files or folders the agent will change.');
-    const said = brief(config, positional);
+    const said = briefAnswer(config, positional);
     print(json, said, briefText(said));
     return 0;
   }

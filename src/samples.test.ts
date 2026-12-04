@@ -60,6 +60,12 @@ describe('the docs samples', () => {
     expect(text(sample)).toMatch(/run: pnpm check/);
   });
 
+  it.each(named('.mcp.json'))('%s starts Ashlar’s server through the package manager', (sample) => {
+    const servers = (JSON.parse(text(sample)) as { mcpServers: Record<string, { args: string[] }> })
+      .mcpServers;
+    expect(servers.ashlar?.args).toEqual(['--no-install', 'ashlar', 'mcp']);
+  });
+
   it.each(named('attach.md'))('%s is an attach section with a heading', (sample) => {
     expect(text(sample)).toMatch(/^## /);
   });
