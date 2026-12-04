@@ -74,6 +74,7 @@ describe("each command's JSON, against its schema", () => {
       'check',
       'dependents',
       'drive',
+      'init',
       'ledger',
       'map',
       'move',
@@ -101,6 +102,18 @@ describe("each command's JSON, against its schema", () => {
     const root = project();
     valid('dependents', answer(root, 'dependents', `${FEATURES}/start/Start.tsx`, 'README.md'));
     valid('rehearse', answer(root, 'rehearse'));
+  });
+
+  it('matches init, with dryRun and without', () => {
+    const root = scratch({
+      'package.json': '{ "type": "module" }\n',
+      'src/cli.ts': '// the entry\nexport const cli = 1;\n',
+      'src/run/run.ts': 'export const run = 1;\n',
+    });
+    valid('init', answer(root, 'init', '--dry-run'));
+    const wrote = answer(root, 'init');
+    valid('init', wrote);
+    expect(wrote).toMatchObject({ wrote: true, baseline: { file: 'ashlar.baseline.json', breaks: 1 } });
   });
 
   it('matches onboard, brief and snapshot', () => {

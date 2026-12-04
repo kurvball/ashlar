@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kurvball/ashlar/blob/main/schema/init.v1.json",
+  "title": "ashlar init --json",
+  "description": "The apps Ashlar found, the folders it checks, the config it wrote, and the baseline it took.",
+  "type": "object",
+  "required": ["version", "config", "wrote", "include", "apps", "owner", "baseline", "source", "seconds"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "config": {
+      "type": "string",
+      "description": "The config file, ashlar.config.ts, or ashlar.config.mts in a package that isn't a module."
+    },
+    "wrote": {
+      "type": "boolean",
+      "description": "Whether it wrote the config and took the baseline: false with --dry-run."
+    },
+    "include": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The folders Ashlar checks."
+    },
+    "apps": {
+      "type": "array",
+      "description": "Each app it found, as the config names it.",
+      "items": {
+        "type": "object",
+        "required": ["root", "stack", "features", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "root": { "type": "string" },
+          "stack": { "enum": ["electron", "tauri", "web"] },
+          "features": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many feature folders it holds."
+          },
+          "why": { "type": "string", "description": "What Ashlar saw that made it this app, in a sentence." }
+        }
+      }
+    },
+    "owner": { "type": ["string", "null"], "description": "The default owner, from CODEOWNERS, or null." },
+    "baseline": {
+      "type": ["object", "null"],
+      "description": "The baseline it took, or null with --dry-run.",
+      "required": ["file", "breaks"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": ["string", "null"],
+          "description": "The baseline file, or null when nothing breaks a rule."
+        },
+        "breaks": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "source": {
+      "type": "string",
+      "description": "The config's text, written or, with --dry-run, as it would be written."
+    },
+    "seconds": { "type": "number" }
+  }
+}
