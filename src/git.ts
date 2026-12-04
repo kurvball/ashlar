@@ -106,6 +106,10 @@ export function changedLines(root: string, folders: string[], since?: string): C
   return changed;
 }
 
+export function repositoryPrefix(root: string): string {
+  return git(root, ['rev-parse', '--show-prefix'])?.trim() ?? '';
+}
+
 export function hasHead(root: string): boolean {
   return git(root, ['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']) !== null;
 }
