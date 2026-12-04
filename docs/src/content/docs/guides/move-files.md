@@ -1,6 +1,7 @@
 ---
 title: Move files without losing the ratchet
 description: Rename a file or a folder and take its counts in the baseline with it, with ashlar move or with the renames git sees.
+type: guides
 sidebar:
   order: 4
 ---
@@ -114,4 +115,4 @@ moved and the `rises` it took in.
 - [The ratchet](/concepts/ratchet/)
 - [Adopt Ashlar in an existing repository](/guides/adopt/)
 - [CLI](/reference/cli/), for `ashlar move` and `ashlar check`
-- [JSON outputs](/reference/json/), for `ashlar move --json`
+- [JSON contract](/reference/json/), for `ashlar move --json`

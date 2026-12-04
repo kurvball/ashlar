@@ -1,6 +1,7 @@
 ---
 title: Add a rule from a correction
 description: Turn a correction a person made into an Ashlar rule, with its case as a test, its ledger entry and the message the agent reads.
+type: guides
 sidebar:
   order: 3
 ---
@@ -144,4 +145,4 @@ off, and a project turns one off for all its code with `rules` in its config.
 - [Corrections](/concepts/corrections/)
 - [Rules](/concepts/rules/)
 - [CLI](/reference/cli/), for `ashlar ledger`
-- [JSON outputs](/reference/json/), for `ashlar ledger --json`
+- [JSON contract](/reference/json/), for `ashlar ledger --json`

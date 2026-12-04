@@ -1,6 +1,7 @@
 ---
 title: Overview
 description: Ashlar is the rules for designing and building software with agents, for TypeScript repositories. It checks every change against rules that came from corrections, and keeps what agents need to know.
+type: overview
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -40,8 +41,8 @@ The check exits with 1. The last line is the message the agent reads, and it say
 | [Onboarding](/concepts/onboarding/)       | A guide written from the code, `DECISIONS.md` and folder rules, with every unknown turned into a question for its owner.                            |
 | [Briefs](/guides/brief/)                  | `ashlar brief` prints only what an agent needs before it changes some files: the rules there, the decisions and the open questions.                 |
 | Snapshot                                  | `ashlar snapshot` prints where things stand today, and keeps nothing.                                                                               |
-| [Agent skills](/skills/)                  | Two skills for coding agents: check your own work in the running app, and read your brief and keep decisions.                                       |
-| [JSON outputs](/reference/json/)          | Every command but `skill` prints one JSON value with `--json`, with a version and a JSON Schema.                                                    |
+| [Agent skill](/agent-skill/)              | Two skills for coding agents: check your own work in the running app, and read your brief and keep decisions.                                       |
+| [JSON contract](/reference/json/)         | Every command but `skill` prints one JSON value with `--json`, with a version and a JSON Schema.                                                    |
 
 ## What it runs on
 

@@ -1,6 +1,7 @@
 ---
 title: Use Ashlar with Rehearse
 description: Let Rehearse run each feature's reach script as a flow, and answer rehearse list --affected from Ashlar's import graph.
+type: guides
 sidebar:
   order: 8
 ---

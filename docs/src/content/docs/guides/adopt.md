@@ -1,6 +1,7 @@
 ---
 title: Adopt Ashlar in an existing repository
 description: Install Ashlar from a release, lay out your apps, take a baseline of today's breaks, fail CI only when a file gets worse, and keep the onboarding guide current.
+type: guides
 sidebar:
   order: 1
 ---

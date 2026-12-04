@@ -1,6 +1,7 @@
 ---
 title: The feature map
 description: Each feature folder with its name, its reach script (the steps a person takes to get to it in the running app) and its tests, and how ashlar drive walks a reach.
+type: concepts
 ---
 
 ## In a repository
@@ -52,7 +53,7 @@ An agent told to "fix the notes screen" has to guess which code that is, and how
 work. A feature on the map has one name that the developer and every agent use for the same folder, and a way
 to it that a run proves.
 
-The [verify skill](/skills/) builds on it. An agent finds the features its work changes on the map, walks
+The [verify skill](/agent-skill/) builds on it. An agent finds the features its work changes on the map, walks
 each one's reach in the running app, and shows screens of what it saw, named by the feature's name.
 
 ## Feature folders
@@ -91,7 +92,7 @@ A role is one of the ARIA roles drive knows, such as `button`, `link`, `heading`
 `tab` or `textbox`.
 
 `ashlar map --json` prints each step with the drive command line it runs. See
-[JSON outputs](/reference/json/).
+[JSON contract](/reference/json/).
 
 ## Drive a reach
 
@@ -146,6 +147,6 @@ nothing walks them.
 
 - [Write a reach script](/guides/reach-scripts/)
 - [Use Ashlar with Rehearse](/guides/rehearse/): each reach becomes a flow Rehearse runs.
-- [Agent skills](/skills/): the verify skill drives the map.
+- [Agent skill](/agent-skill/): the verify skill drives the map.
 - [Kurvball's reach scripts](/examples/kurvball/), for a project with no drive command yet.
 - [CLI reference](/reference/cli/)

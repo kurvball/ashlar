@@ -1,6 +1,7 @@
 ---
 title: Give an agent its brief
 description: Print only what an agent needs before it changes some files with ashlar brief, and give it the onboard skill so it reads its brief and keeps what people decide.
+type: guides
 sidebar:
   order: 6
 ---
@@ -181,5 +182,5 @@ its `DECISIONS.md` and its folder rule.
 
 - [Onboarding](/concepts/onboarding/)
 - [Answer questions and record decisions](/guides/decisions/)
-- [Agent skills](/skills/)
+- [Agent skill](/agent-skill/)
 - [CLI](/reference/cli/), for `ashlar brief` and `ashlar skill`

@@ -1,6 +1,7 @@
 ---
 title: Onboarding
 description: The knowledge people and agents need about a codebase, each kind in one home. Ashlar writes a guide from it, turns every unknown into a question for its owner, and gives each agent a brief of its area.
+type: concepts
 ---
 
 ## In a repository
@@ -236,7 +237,7 @@ first once reset every user's scheme to light.
 ```
 
 A brief never holds an `access` line or an `owner` line, and nothing about other areas. The
-[onboard skill](/skills/) tells an agent to read its brief first. See [Give an agent its brief](/guides/brief/).
+[onboard skill](/agent-skill/) tells an agent to read its brief first. See [Give an agent its brief](/guides/brief/).
 
 ## Snapshot
 
@@ -276,5 +277,5 @@ repository, and secrets are never printed, logged or written into it. `onboard.d
 
 - [Answer questions and record decisions](/guides/decisions/)
 - [Give an agent its brief](/guides/brief/)
-- [Agent skills](/skills/): the onboard skill.
+- [Agent skill](/agent-skill/): the onboard skill.
 - [Config reference](/reference/config/): every `onboard` key.

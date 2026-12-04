@@ -1,6 +1,7 @@
 ---
 title: Corrections
 description: Every Ashlar rule comes from a correction a person made. The ledger records each one, with the case it came from as a test, the prose it replaced and the message agents read.
+type: concepts
 ---
 
 ## In a repository

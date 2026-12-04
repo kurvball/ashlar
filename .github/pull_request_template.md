@@ -16,6 +16,7 @@
 - [ ] `pnpm lint`
 - [ ] `pnpm test`
 - [ ] `pnpm smoke`
+- [ ] The docs change with the code, in this pull request, or nothing a user sees, runs or reads changed
 - [ ] `pnpm docs:build`, if the docs changed
 - [ ] A new rule has its case as a test and its entry in `ledger.json`
 - [ ] The baseline only shrank

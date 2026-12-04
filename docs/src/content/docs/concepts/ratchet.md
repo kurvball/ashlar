@@ -1,6 +1,7 @@
 ---
 title: The ratchet
 description: How Ashlar's baseline holds each file's breaks as they are today, fails any change that adds one, and only ever shrinks.
+type: concepts
 ---
 
 ## In a repository
@@ -138,7 +139,7 @@ The baseline is `ashlar.baseline.json` beside the config, or the file the config
 holds a count per rule per file, with paths from the config's folder.
 
 `pnpm exec ashlar snapshot` prints the baseline's total for each rule, and `pnpm exec ashlar check --json`
-prints each rule's count beside what the baseline holds. See [JSON outputs](/reference/json/).
+prints each rule's count beside what the baseline holds. See [JSON contract](/reference/json/).
 
 ## Related
 
