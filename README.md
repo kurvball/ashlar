@@ -119,8 +119,10 @@ Tauri desktop app, a Fastify API and a worker, beside Kurvball's own architectur
 [examples/kurvball/](examples/kurvball/) holds its config, two reach scripts and the script that proves it on a
 scratch clone. Kurvball's repository is private, so that script runs only with access to it.
 
-Other tools read Ashlar only through the commands that print JSON. Rehearse, which tries a change on the
-running product, is one: see [Ashlar with Rehearse](docs/src/content/docs/guides/rehearse.md).
+Other tools read Ashlar only through the commands that print JSON.
+[Rehearse](https://github.com/kurvball/rehearse), which tries a change on the running product, is one: see
+[Use Ashlar with Rehearse](https://ashlar.kurvball.ca/guides/rehearse/), and
+[Rehearse's docs](https://rehearse.kurvball.ca/).
 
 ## The name
 

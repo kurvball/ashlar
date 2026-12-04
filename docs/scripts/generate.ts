@@ -176,8 +176,8 @@ function json(): string[] {
   return [
     'Every command that takes `--json` prints one JSON value on stdout and nothing else. Each carries a',
     '`version` and has a JSON Schema in `schema/`, shipped in the package as `@kurvball/ashlar/schema/<name>.v1.json`.',
-    'Two answer to Rehearse rather than to Ashlar: `dependents` and `rehearse` carry Rehearse’s `v`, and follow',
-    'its contract.',
+    'Two answer to [Rehearse](https://rehearse.kurvball.ca/) rather than to Ashlar: `dependents` and `rehearse`',
+    'carry Rehearse’s `v`, and follow [its JSON contract](https://rehearse.kurvball.ca/reference/json/).',
     'A new field is added without a new version; a field that changes or goes raises the version.',
     'Tools such as Rehearse read these and nothing else.',
     '',
