@@ -6,6 +6,15 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.2.2
+
+_Released 2026-12-04._
+
+### Patch Changes
+
+- Ashlar's tests check what `ashlar dependents --json` and `ashlar rehearse --json` print against Rehearse 1.2.0's schemas, whose `$id`s are now on `https://rehearse.kurvball.ca/schema/v1/`.
+- The docs and README link Rehearse, now public: its repository, and the page of its docs that each mention needs, from the Rehearse guide to the reference.
+
 ## 1.2.1
 
 _Released 2026-12-04._
