@@ -38,8 +38,7 @@ Every output is held to that on each pull request. A [Rehearse](https://rehearse
 [`contracts/`](https://github.com/kurvball/ashlar/tree/main/contracts) runs each command on a fixed project, on
 the base and on the change, and compares the JSON by path. A field that appears, goes or changes type fails the
 pull request, unless its changeset announces it, as
-[Rehearse's recipe](https://github.com/kurvball/rehearse/blob/main/docs/src/content/docs/recipes/json-contract.md)
-shows.
+[Protect a command's JSON output](https://rehearse.kurvball.ca/recipes/json-contract/) shows.
 
 ## Pin a release
 
