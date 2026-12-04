@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE } from '../../src/usage.ts';
@@ -9,7 +9,57 @@ const CONTENT = fileURLToPath(new URL('../src/content/docs/', import.meta.url));
 function write(path: string, text: string): void {
   const file = join(CONTENT, path);
   mkdirSync(dirname(file), { recursive: true });
+  rmSync(file.replace(/\.mdx$/, '.md'), { force: true });
   writeFileSync(file, text);
+}
+
+function mdxSafe(text: string): string {
+  let fenced = false;
+  return text
+    .split('\n')
+    .map((line) => {
+      if (/^\s*```/.test(line)) fenced = !fenced;
+      if (fenced || /^\s*```/.test(line)) return line;
+      return line
+        .split(/(`[^`]*`)/)
+        .map((part) =>
+          part.startsWith('`')
+            ? part
+            : part.replace(/[{}]/g, (brace) => `\\${brace}`).replace(/<(?!\/?[a-z])/g, '&lt;'),
+        )
+        .join('');
+    })
+    .join('\n');
+}
+
+interface Page {
+  path: string;
+  title: string;
+  description: string;
+  type: string;
+  editUrl: string | false;
+  source: string;
+}
+
+function page(meta: Page, body: string[]): void {
+  const components = '../'.repeat(meta.path.split('/').length + 1);
+  write(
+    meta.path,
+    [
+      '---',
+      `title: ${meta.title}`,
+      `description: ${meta.description}`,
+      `type: ${meta.type}`,
+      `editUrl: ${meta.editUrl}`,
+      '---',
+      '',
+      `import DontEditWarning from '${components}components/DontEditWarning.astro';`,
+      '',
+      `<DontEditWarning source="${meta.source}" />`,
+      '',
+      mdxSafe(body.join('\n')),
+    ].join('\n'),
+  );
 }
 
 const coded = (text: string): string =>
@@ -18,7 +68,7 @@ const coded = (text: string): string =>
     (token) => `\`${token.replace(/[.,]$/, '')}\`${/[.,]$/.test(token) ? token.slice(-1) : ''}`,
   );
 
-function cli(): string {
+function cli(): string[] {
   const blocks: { command: string; says: string[] }[] = [];
   for (const line of USAGE.split('\n').slice(1)) {
     if (line.startsWith('  ashlar ')) blocks.push({ command: line.trim(), says: [] });
@@ -34,11 +84,6 @@ function cli(): string {
     if (block.says.length > 0) sections.push(coded(block.says.join(' ')), '');
   }
   return [
-    '---',
-    'title: CLI',
-    'description: Every ashlar command and its flags, generated from the usage text the command prints.',
-    '---',
-    '',
     'Run every command from inside the repository, through your package manager: `pnpm exec ashlar`,',
     '`yarn ashlar` or `npx --no-install ashlar`. Ashlar finds `ashlar.config.ts` in the folder you run it from',
     'or the nearest one above it.',
@@ -50,10 +95,10 @@ function cli(): string {
     '| 2 | It couldn’t run: the config or the command line is wrong. It says why on stderr. |',
     '',
     'Every command that takes `--json` prints one JSON object (or, for `drive --all`, one array) with a',
-    '`version`. See [JSON outputs](/reference/json/).',
+    '`version`. See [JSON contract](/reference/json/).',
     '',
     ...sections,
-  ].join('\n');
+  ];
 }
 
 interface Schema {
@@ -95,7 +140,7 @@ function fields(schema: Schema, prefix = ''): string[] {
   return rows;
 }
 
-function json(): string {
+function json(): string[] {
   const folder = join(ROOT, 'schema');
   const sections: string[] = [];
   for (const file of readdirSync(folder).sort()) {
@@ -106,11 +151,6 @@ function json(): string {
     sections.push('| Field | Type |', '| --- | --- |', ...fields(body), '');
   }
   return [
-    '---',
-    'title: JSON outputs',
-    'description: What each command prints with --json, generated from the JSON Schemas Ashlar ships.',
-    '---',
-    '',
     'Every command that takes `--json` prints one JSON value on stdout and nothing else. Each carries a',
     '`version` and has a JSON Schema in `schema/`, shipped in the package as `@kurvball/ashlar/schema/<name>.v1.json`.',
     'Two answer to Rehearse rather than to Ashlar: `dependents` and `rehearse` carry Rehearse’s `v`, and follow',
@@ -119,24 +159,49 @@ function json(): string {
     'Tools such as Rehearse read these and nothing else.',
     '',
     ...sections,
-  ].join('\n');
+  ];
 }
 
-function changelog(): string {
+function changelog(): string[] {
   const text = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
   const body = text.slice(text.indexOf('\n## '));
   return [
-    '---',
-    'title: Changelog',
-    'description: What changed in each version of Ashlar, copied from CHANGELOG.md.',
-    '---',
-    '',
     'Ashlar follows [semantic versioning](https://semver.org/spec/v2.0.0.html), and this page is',
     '`CHANGELOG.md`.',
     body,
-  ].join('\n');
+  ];
 }
 
-write('reference/cli.md', cli());
-write('reference/json.md', json());
-write('changelog.md', changelog());
+page(
+  {
+    path: 'reference/cli.mdx',
+    title: 'CLI',
+    description: 'Every ashlar command and its flags, generated from the usage text the command prints.',
+    type: 'reference',
+    editUrl: 'https://github.com/kurvball/ashlar/edit/main/src/usage.ts',
+    source: 'src/usage.ts',
+  },
+  cli(),
+);
+page(
+  {
+    path: 'reference/json.mdx',
+    title: 'JSON contract',
+    description: 'What each command prints with --json, generated from the JSON Schemas Ashlar ships.',
+    type: 'reference',
+    editUrl: 'https://github.com/kurvball/ashlar/tree/main/schema',
+    source: 'schema/',
+  },
+  json(),
+);
+page(
+  {
+    path: 'changelog.mdx',
+    title: 'Changelog',
+    description: 'What changed in each version of Ashlar, copied from CHANGELOG.md.',
+    type: 'changelog',
+    editUrl: false,
+    source: 'CHANGELOG.md',
+  },
+  changelog(),
+);

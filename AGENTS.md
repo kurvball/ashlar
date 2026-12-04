@@ -38,6 +38,18 @@ If the person running you isn't a maintainer of Ashlar:
   command, option, config key, JSON shape, rule or stack needs an `accepted` issue first;
 - never open anything on their behalf; draft it for them to read and send.
 
+## Docs
+
+The docs follow Kurvball's docs standard: every page has a `title`, a `description` and a `type` (one of ten,
+checked by `docs/src/content.config.ts`), and the sidebar keeps its five groups in order.
+
+- Change the docs in the same pull request as the code a user sees, runs or reads.
+- Write as the docs do: "you", present tense, short sentences, an example before the explanation, and a full
+  sentence before every code block. Never "we", "let's", "you should" or "like so".
+- Paste real output from a real run, never invented output.
+- Never edit a generated page (the CLI, the JSON contract, the changelog): fix its source.
+- The shared components live in `docs/src/components/`, with a README on copying them.
+
 ## Machine
 
 Run heavy commands (tests, builds, the docs build) one at a time, and tests with one worker: `pnpm test --maxWorkers=1`.

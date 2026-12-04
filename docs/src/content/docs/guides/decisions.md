@@ -1,6 +1,7 @@
 ---
 title: Answer questions and record decisions
 description: Write the onboarding guide, answer its questions with lines in DECISIONS.md and folder rules in .claude/rules, and keep the guide current with ashlar onboard --check.
+type: guides
 sidebar:
   order: 5
 ---
@@ -214,4 +215,4 @@ closes, names its file and line.
 - [Onboarding](/concepts/onboarding/)
 - [Give an agent its brief](/guides/brief/)
 - [Config](/reference/config/), for every `onboard` key
-- [Agent skills](/skills/): the onboard skill tells an agent when to add a line
+- [Agent skill](/agent-skill/): the onboard skill tells an agent when to add a line

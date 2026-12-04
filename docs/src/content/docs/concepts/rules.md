@@ -1,6 +1,7 @@
 ---
 title: Rules
 description: What each of Ashlar's twelve rules checks, where it applies, the message an agent reads when it fires, and how a project turns a rule off or rewords it.
+type: concepts
 ---
 
 ## In a repository

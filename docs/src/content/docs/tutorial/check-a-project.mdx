@@ -1,0 +1,186 @@
+---
+title: Check a project
+description: 'Tutorial unit 1: install Ashlar in a new project, run a check, see a rule fail with the message an agent reads, and fix what it found.'
+type: tutorial
+sidebar:
+  label: '1. Check a project'
+  order: 1
+---
+
+import { Aside, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+import PackageManagerTabs from '../../../components/PackageManagerTabs.astro';
+import manifest from '../../../../../package.json';
+
+export const release = `https://github.com/kurvball/ashlar/releases/download/v${manifest.version}/kurvball-ashlar-${manifest.version}.tgz`;
+
+In this unit, you install Ashlar in a small TypeScript project, run `ashlar check`, watch a rule fail with the
+message an agent reads, and fix what it found. At the end, the check passes again:
+
+```console title="Terminal"
+$ pnpm exec ashlar check
+Ashlar checked 1 file in 0.1 s: no count rose.
+There is no baseline, so every count must stay at zero.
+```
+
+## Before you begin
+
+- Node 22.18 or later. Ashlar loads `ashlar.config.ts` with Node's own type stripping, so the config needs no
+  build step.
+- Git.
+- pnpm, npm or Yarn. Each command on this page shows all three.
+
+<Aside type="caution" title="Ashlar is not on npm">
+  Each [release](https://github.com/kurvball/ashlar/releases) attaches its packed tarball, and you install
+  that by its address. The package is `@kurvball/ashlar`, made by [Kurvball](https://www.kurvball.ca), and its
+  command is `ashlar`.
+</Aside>
+
+<Aside type="danger" title="Never run a bare npx ashlar">
+  A package named `ashlar` on npm is someone else's, and `npx ashlar` would download and run it. Run Ashlar
+  through your package manager: `pnpm exec ashlar`, `yarn ashlar` or `npx --no-install ashlar`.
+</Aside>
+
+## Check a project
+
+<Steps>
+
+1.  Make a project with Git.
+
+    ```sh title="Terminal"
+    mkdir shop
+    cd shop
+    git init
+    ```
+
+    Give it a `package.json`, with `"type": "module"` so Node reads `ashlar.config.ts` as a module.
+
+    ```json title="package.json"
+    {
+      "name": "shop",
+      "private": true,
+      "type": "module"
+    }
+    ```
+
+    If a project can't have `"type": "module"`, name the config `ashlar.config.mts` instead.
+
+    Add one file of code.
+
+    ```ts title="src/total.ts"
+    export function total(prices: number[]): number {
+      return prices.reduce((sum, price) => sum + price, 0);
+    }
+    ```
+
+2.  Install Ashlar as a dev dependency, from its release.
+
+    <PackageManagerTabs dev add={release} />
+
+3.  Write `ashlar.config.ts` at the root of the project.
+
+    ```ts title="ashlar.config.ts"
+    import { defineConfig } from '@kurvball/ashlar';
+
+    export default defineConfig({
+      include: ['src'],
+    });
+    ```
+
+    `include` names the folders Ashlar checks. It is the only key a config needs. The
+    [config reference](/reference/config/) lists the others.
+
+4.  Run the check.
+
+    <PackageManagerTabs exec="ashlar check" />
+
+    Ashlar prints what it checked, and exits with 0.
+
+    ```console title="Terminal"
+    $ pnpm exec ashlar check
+    Ashlar checked 1 file in 0.1 s: no count rose.
+    There is no baseline, so every count must stay at zero.
+    ```
+
+    A project with no baseline holds every rule at zero breaks.
+
+5.  Break a rule. Add a comment to `src/total.ts`, as an agent might.
+
+    ```ts title="src/total.ts" ins={1}
+    // Adds up the prices in the cart.
+    export function total(prices: number[]): number {
+      return prices.reduce((sum, price) => sum + price, 0);
+    }
+    ```
+
+    Run the check again. This time it fails, and exits with 1.
+
+    ```console title="Terminal"
+    $ pnpm exec ashlar check
+    Ashlar checked 1 file in 0.1 s: 1 count rose.
+
+    no-comment in src/total.ts: 1, up from 0
+      src/total.ts:1:1
+      Comments go stale and nothing checks them. Rename it, or write a test. Git leads from any line to the item or task that wrote it.
+    ```
+
+    The check names the rule, the file, its count against the baseline, and where each break is. The last line
+    is the rule's message: what an agent reads, and what to do instead.
+
+6.  Do what the message says. The comment said what the function adds up, so let the name say it.
+
+    ```ts title="src/total.ts"
+    export function cartTotal(prices: number[]): number {
+      return prices.reduce((sum, price) => sum + price, 0);
+    }
+    ```
+
+    Run the check once more. It passes.
+
+    ```console title="Terminal"
+    $ pnpm exec ashlar check
+    Ashlar checked 1 file in 0.1 s: no count rose.
+    There is no baseline, so every count must stay at zero.
+    ```
+
+</Steps>
+
+## On a repository that already has breaks
+
+Most code isn't at zero. In a repository with breaks, take a baseline once.
+
+```console title="Terminal"
+$ pnpm exec ashlar check --shrink
+Ashlar checked 2 files in 0.1 s and took the baseline: 3 breaks in ashlar.baseline.json.
+```
+
+Commit `ashlar.baseline.json`. From then on, `ashlar check` fails when a file's count rises above what the
+baseline holds for it, and `--shrink` only ever lowers it. [The ratchet](/concepts/ratchet/) explains how, and
+[Adopt Ashlar in an existing repository](/guides/adopt/) walks through it.
+
+Ashlar exits with 0 when all is well, 1 when a check or a drive fails, and 2 when a command or the config is
+wrong. Every command but `skill` takes `--json`.
+
+## Next steps
+
+<CardGrid>
+  <LinkCard
+    title="Rules"
+    description="Each rule, where it applies, and how an app's layout turns on the rules about imports and features."
+    href="/concepts/rules/"
+  />
+  <LinkCard
+    title="The ratchet"
+    description="How the baseline holds old code as it is and keeps every file from getting worse."
+    href="/concepts/ratchet/"
+  />
+  <LinkCard
+    title="Adopt Ashlar in an existing repository"
+    description="Take a baseline of the breaks you have, then keep every file from getting worse."
+    href="/guides/adopt/"
+  />
+  <LinkCard
+    title="Agent skill"
+    description="Give your coding agents the skills to check their own work and read their brief."
+    href="/agent-skill/"
+  />
+</CardGrid>

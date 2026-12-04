@@ -1,204 +1,34 @@
 ---
 title: Get started
-description: Install Ashlar from its release in a new project, run a check, and see a rule fail with the message an agent reads.
+description: Install Ashlar in your repository from its latest release, then take the tutorial, a guide or the reference.
+type: get-started
 ---
 
-import { Aside, CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import PackageManagerTabs from '../../components/PackageManagerTabs.astro';
+import manifest from '../../../../package.json';
 
-By the end you will have installed Ashlar in a small TypeScript project, run `ashlar check`, seen a rule fail
-with the message an agent reads, and fixed what it found.
+export const release = `https://github.com/kurvball/ashlar/releases/download/v${manifest.version}/kurvball-ashlar-${manifest.version}.tgz`;
 
-## Before you begin
+Ashlar checks a TypeScript repository against rules that came from corrections, and holds every file to a
+baseline that only shrinks. Install it as a dev dependency, from its latest release.
 
-- Node 22.18 or later. Ashlar loads `ashlar.config.ts` with Node's own type stripping, so the config needs no
-  build step.
-- Git.
-- pnpm. npm works too: each step that differs shows both.
-
-<Aside type="caution" title="Ashlar is not on npm">
-  Ashlar is not published to npm, so you install the tarball each
-  [release](https://github.com/kurvball/ashlar/releases) attaches, by its address. Its package is
-  `@kurvball/ashlar`, made by [Kurvball](https://www.kurvball.ca), and its command is `ashlar`.
-</Aside>
-
-<Aside type="danger" title="Never run a bare npx ashlar">
-  A package named `ashlar` on npm is someone else's, and `npx ashlar` would download and run it. Run Ashlar
-  through your package manager: `pnpm exec ashlar`, `yarn ashlar` or `npx --no-install ashlar`.
-</Aside>
-
-## Check a project
-
-<Steps>
-
-1.  Make a project.
-
-    ```sh
-    mkdir shop
-    cd shop
-    git init
-    ```
-
-    Give it a `package.json`:
-
-    ```json title="package.json"
-    {
-      "name": "shop",
-      "private": true,
-      "type": "module"
-    }
-    ```
-
-    `"type": "module"` lets Node read `ashlar.config.ts` as a module. If a project can't have it, name the
-    config `ashlar.config.mts` instead.
-
-    Then one file of code:
-
-    ```ts title="src/total.ts"
-    export function total(prices: number[]): number {
-      return prices.reduce((sum, price) => sum + price, 0);
-    }
-    ```
-
-2.  Install Ashlar as a dev dependency, from its release.
-
-          <Tabs syncKey="package-manager">
-
-    <TabItem label="pnpm">
-
-    ```sh
-    pnpm add -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
-    ```
-
-          </TabItem>
-
-    <TabItem label="npm">
-
-    ```sh
-    npm install -D https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
-    ```
-
-          </TabItem>
-
-    </Tabs>
-
-3.  Write `ashlar.config.ts` at the root of the project.
-
-    ```ts title="ashlar.config.ts"
-    import { defineConfig } from '@kurvball/ashlar';
-
-    export default defineConfig({
-      include: ['src'],
-    });
-    ```
-
-    `include` names the folders Ashlar checks. It is the only key a config needs. The
-    [config reference](/reference/config/) lists the others.
-
-4.  Run the check.
-
-          <Tabs syncKey="package-manager">
-
-    <TabItem label="pnpm">
-
-    ```console
-    $ pnpm exec ashlar check
-    Ashlar checked 1 file in 0.1 s: no count rose.
-    There is no baseline, so every count must stay at zero.
-    ```
-
-          </TabItem>
-
-    <TabItem label="npm">
-
-    ```console
-    $ npx --no-install ashlar check
-    Ashlar checked 1 file in 0.1 s: no count rose.
-    There is no baseline, so every count must stay at zero.
-    ```
-
-          </TabItem>
-
-    </Tabs>
-
-    The check exits with 0. A project with no baseline holds every rule at zero breaks.
-
-5.  Break a rule. Add a comment to `src/total.ts`, as an agent might:
-
-    ```ts title="src/total.ts" ins={1}
-    // Adds up the prices in the cart.
-    export function total(prices: number[]): number {
-      return prices.reduce((sum, price) => sum + price, 0);
-    }
-    ```
-
-    Run the check again. With npm, run `npx --no-install ashlar check` wherever this page says
-    `pnpm exec ashlar check`.
-
-    ```console
-    $ pnpm exec ashlar check
-    Ashlar checked 1 file in 0.1 s: 1 count rose.
-
-    no-comment in src/total.ts: 1, up from 0
-      src/total.ts:1:1
-      Comments go stale and nothing checks them. Rename it, or write a test. Git leads from any line to the item or task that wrote it.
-    ```
-
-    The check exits with 1. It names the rule, the file, its count against the baseline, and where each break
-    is. The last line is the rule's message: what an agent reads, and what it should do instead.
-
-6.  Do what the message says. The comment said what the function adds up, so let the name say it:
-
-    ```ts title="src/total.ts"
-    export function cartTotal(prices: number[]): number {
-      return prices.reduce((sum, price) => sum + price, 0);
-    }
-    ```
-
-    ```console
-    $ pnpm exec ashlar check
-    Ashlar checked 1 file in 0.1 s: no count rose.
-    There is no baseline, so every count must stay at zero.
-    ```
-
-</Steps>
-
-## On a repository that already has breaks
-
-Most code isn't at zero. In a repository with breaks, take a baseline once:
-
-```console
-$ pnpm exec ashlar check --shrink
-Ashlar checked 2 files in 0.1 s and took the baseline: 3 breaks in ashlar.baseline.json.
-```
-
-Commit `ashlar.baseline.json`. From then on, `ashlar check` fails when a file's count rises above what the
-baseline holds for it, and `--shrink` only ever lowers it. [The ratchet](/concepts/ratchet/) explains how, and
-[Adopt Ashlar in an existing repository](/guides/adopt/) walks through it.
-
-Ashlar exits with 0 when all is well, 1 when a check or a drive fails, and 2 when a command or the config is
-wrong. Every command but `skill` takes `--json`.
-
-## Next steps
+<PackageManagerTabs dev add={release} />
 
 <CardGrid>
   <LinkCard
-    title="Rules"
-    description="Each rule, where it applies, and how an app's layout turns on the rules about imports and features."
-    href="/concepts/rules/"
+    title="Tutorial"
+    description="Check a small project, watch a rule fail, and fix what it found."
+    href="/tutorial/check-a-project/"
   />
   <LinkCard
-    title="The ratchet"
-    description="How the baseline holds old code as it is and keeps every file from getting worse."
-    href="/concepts/ratchet/"
-  />
-  <LinkCard
-    title="Adopt Ashlar in an existing repository"
-    description="Take a baseline of the breaks you have, then keep every file from getting worse."
+    title="Guides"
+    description="Adopt Ashlar in an existing repository, write reach scripts, and move files."
     href="/guides/adopt/"
   />
   <LinkCard
-    title="Agent skills"
-    description="Give your coding agents the skills to check their own work and read their brief."
-    href="/skills/"
+    title="Reference"
+    description="Every command, config key and JSON output, with the version each arrived in."
+    href="/reference/cli/"
   />
 </CardGrid>

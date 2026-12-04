@@ -1,6 +1,7 @@
 ---
 title: Write a reach script
 description: Give a feature folder its reach.ts, the steps a person takes to reach the feature in the running app, then read it on the map and walk it with ashlar drive.
+type: guides
 sidebar:
   order: 2
 ---
@@ -207,7 +208,7 @@ The examples come from a Tauri app in `apps/desktop`, whose features live in `ap
 ## Related
 
 - [The feature map](/concepts/feature-map/)
-- [Agent skills](/skills/): the verify skill walks the reach of each feature an agent's work changes
+- [Agent skill](/agent-skill/): the verify skill walks the reach of each feature an agent's work changes
 - [CLI](/reference/cli/), for `ashlar map` and `ashlar drive`
-- [JSON outputs](/reference/json/), for the map's and drive's JSON
+- [JSON contract](/reference/json/), for the map's and drive's JSON
 - [Kurvball](/examples/kurvball/), two reach scripts written from a real app's labels

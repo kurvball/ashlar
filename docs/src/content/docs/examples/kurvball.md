@@ -1,6 +1,7 @@
 ---
 title: Kurvball
 description: A Tauri desktop app, a Fastify API and a worker, with Ashlar beside their own architecture gate.
+type: examples
 sidebar:
   order: 1
 ---

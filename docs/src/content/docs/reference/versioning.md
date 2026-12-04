@@ -1,6 +1,7 @@
 ---
 title: Versions and releases
 description: What Ashlar promises from one version to the next, what counts as breaking, and how to pin a release.
+type: reference
 ---
 
 Ashlar follows [semantic versioning](https://semver.org/spec/v2.0.0.html). A version is `major.minor.patch`:
@@ -18,7 +19,7 @@ API, and changing any of them in a way that could break a reader is a major rele
 | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | The commands and their flags ([CLI](/reference/cli/))                                                                 | a command or flag removed or renamed, or doing something else                  |
 | The exit codes: 0, 1 and 2                                                                                            | a code that means something else                                               |
-| The JSON outputs ([JSON outputs](/reference/json/))                                                                   | a field removed, renamed, or of another type or meaning                        |
+| The JSON outputs ([JSON contract](/reference/json/))                                                                  | a field removed, renamed, or of another type or meaning                        |
 | The config ([Config](/reference/config/))                                                                             | a key removed or renamed, or meaning something else                            |
 | The package's exports: `@kurvball/ashlar`, `@kurvball/ashlar/reach`, `@kurvball/ashlar/drive`, `@kurvball/ashlar/map` | a name removed, or of another type                                             |
 | The rules                                                                                                             | a new rule on by default, since it can fail a check that passed the day before |
@@ -62,6 +63,6 @@ Every version's section is in the [changelog](/changelog/), and in the notes of 
 ## Related
 
 - [CLI](/reference/cli/)
-- [JSON outputs](/reference/json/)
+- [JSON contract](/reference/json/)
 - [Config](/reference/config/)
 - [Changelog](/changelog/)

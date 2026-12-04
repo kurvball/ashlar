@@ -1,6 +1,7 @@
 ---
 title: Config
 description: Every key Ashlar reads from ashlar.config.ts, with its type, its default and what it means.
+type: reference
 ---
 
 ```ts
@@ -197,7 +198,7 @@ skills: { verify: { attach: 'docs/attach.md' } },
 | `skills.verify.attach` | string | none    | A Markdown file, from the root, whose text ends the verify skill: where the agent puts its screens and video. Without one, the skill asks the agent to name them in its report. |
 
 `ashlar skill verify` fails when `skills.verify.attach` names a file that isn't there. See
-[Agent skills](/skills/).
+[Agent skill](/agent-skill/).
 
 ## Onboard
 
