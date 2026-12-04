@@ -1,4 +1,9 @@
-# Ashlar
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/readme-dark.png">
+    <img alt="Ashlar" src=".github/brand/readme-light.png" width="640">
+  </picture>
+</h1>
 
 Ashlar is the rules for designing and building software with agents. It lints a TypeScript repository and
 reads its import graph, and it keeps a baseline of each file's breaks that may only shrink: old code stays as
