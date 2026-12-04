@@ -6,6 +6,16 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.2.1
+
+_Released 2026-12-04._
+
+### Patch Changes
+
+- The docs gain Recipes (run the check in GitHub Actions, give a library or a CLI its areas, keep fetch calls in the client), a title on every code block, and samples that a test runs. CI checks the docs' voice rules, and fails a major change that has no upgrade-guide entry.
+- The docs follow Kurvball's docs standard: a sidebar in five groups (Start, Learn, Do, Look up, For agents), a short Get started and a Tutorial, an Agent skill page with llms.txt for agents, an Edit page link on every page, the documented version in the header, and a type on every page that the docs build checks.
+- Every reference entry in the docs says the version it arrived in: each command, config key, JSON output and later JSON field. A new one reads "unreleased" until the release that ships it.
+
 ## 1.2.0
 
 _Released 2026-12-04._
