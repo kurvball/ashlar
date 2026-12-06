@@ -1,10 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AshlarConfig } from './config.ts';
+import { settle, type AshlarConfig } from './config.ts';
 import { decide, decideText, today } from './decide.ts';
 import { parseDecisions } from './knowledge/decisions.ts';
-import { DESKTOP_CONFIG, project } from './test/scratch.ts';
+import { DESKTOP_CONFIG, project, scratch } from './test/scratch.ts';
 
 const files = {
   'desktop/electron-renderer/features/board/Board.tsx': 'export const Board = () => null;\n',
@@ -148,6 +148,83 @@ describe('ashlar decide', () => {
       }),
     ).toThrow(expect.objectContaining({ code: 'secret' }));
     expect(read(config.root)).toBe(files['DECISIONS.md']);
+  });
+
+  it('records to a decisions file given with the project root, with no config', () => {
+    const root = scratch({
+      'src/cart/cart.ts': 'export const cart = 1;\n',
+      'memory/README.md': '# Memory\n',
+    });
+    const report = decide(
+      { root, decisions: 'memory/decisions.md' },
+      { ...robin, text: 'Prices are whole cents.', areas: ['src/cart'], kind: 'rule' },
+    );
+    expect(report).toMatchObject({ file: 'memory/decisions.md', wrote: true });
+    expect(read(root, 'memory/decisions.md')).toBe(
+      '# Decisions\n\n- 2026-12-03 @robin [src/cart] rule: Prices are whole cents.\n',
+    );
+    expect(
+      decide(
+        { root, decisions: join(root, 'memory/decisions.md') },
+        { ...robin, text: 'x', areas: ['*'], dryRun: true },
+      ).file,
+    ).toBe('memory/decisions.md');
+    expect(() =>
+      decide({ root, decisions: '../decisions.md' }, { ...robin, text: 'x', areas: ['*'] }),
+    ).toThrow(
+      '../decisions.md lies outside the project: name a decisions file inside it, such as memory/decisions.md.',
+    );
+    expect(() => decide({ root, decisions: 'memory' }, { ...robin, text: 'x', areas: ['*'] })).toThrow(
+      expect.objectContaining({
+        code: 'decisions',
+        message: 'memory is a folder: name the decisions file in it.',
+      }),
+    );
+    expect(() =>
+      decide({ root, decisions: 'memory/decisions.md' }, { ...robin, text: 'x', areas: ['src/till'] }),
+    ).toThrow(
+      /src\/till is no area of the guide, and no folder or file in this repository\. Name a folder or a file/,
+    );
+  });
+
+  it('refuses a decisions file a link leads out of the project, a file in its path, and no file at all', () => {
+    const away = scratch({ 'kept.md': '# Kept\n' });
+    const root = scratch({ 'src/cart/cart.ts': 'export const cart = 1;\n', 'notes.md': '# Notes\n' });
+    symlinkSync(away, join(root, 'away'), 'junction');
+    const one = { ...robin, text: 'x', areas: ['*'] };
+    expect(() => decide({ root, decisions: 'away/decisions.md' }, one)).toThrow(
+      'away/decisions.md lies outside the project: name a decisions file inside it, such as memory/decisions.md.',
+    );
+    const configured = settle({ include: ['src'], onboard: { decisions: 'away/decisions.md' } }, root);
+    expect(() => decide(configured, one)).toThrow(
+      'away/decisions.md leads outside the project through a link: name a decisions file inside it.',
+    );
+    expect(existsSync(join(away, 'decisions.md'))).toBe(false);
+    expect(() => decide({ root, decisions: 'notes.md/decisions.md' }, one)).toThrow(
+      "notes.md is a file, so notes.md/decisions.md can't go in it.",
+    );
+    expect(() => decide({ root, decisions: '' }, one)).toThrow(
+      'Name the decisions file, such as memory/decisions.md.',
+    );
+    expect(() => decide({ root, decisions: '.' }, one)).toThrow(
+      'Name the decisions file, such as memory/decisions.md.',
+    );
+    expect(() => decide({ include: ['src'] } as never, one)).toThrow(/Give decide the config settle builds/);
+    const linked = join(scratch({}), 'project');
+    symlinkSync(root, linked, 'junction');
+    expect(decide({ root: linked, decisions: 'memory/decisions.md' }, { ...one, dryRun: true }).file).toBe(
+      'memory/decisions.md',
+    );
+    expect(
+      decide({ root: linked, decisions: join(linked, 'memory/decisions.md') }, { ...one, dryRun: true }).file,
+    ).toBe('memory/decisions.md');
+    expect(() => decide({ root, onboard: {} } as never, one)).toThrow(/Give decide the config settle builds/);
+    expect(() => decide({ root, decisions: 'memory/decisions.md' }, undefined as never)).toThrow(
+      /Give decide \{ text, areas, by \}/,
+    );
+    expect(() =>
+      decide({ root, decisions: 'memory/decisions.md' }, { ...one, areas: 'src' } as never),
+    ).toThrow(/areas is a list of strings/);
   });
 
   it('refuses a decision the file already holds, and a file it cannot read', () => {

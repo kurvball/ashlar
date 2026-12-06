@@ -223,6 +223,30 @@ describe('the ashlar command', () => {
     );
   });
 
+  it('records a decision with --decisions in a folder with no config, and asks for a config without it', () => {
+    const root = scratch({ 'src/cart/cart.ts': 'export const cart = 1;\n' });
+    const args = [
+      'decide',
+      'Prices are whole cents.',
+      '--areas',
+      'src/cart',
+      '--by',
+      '@robin',
+      '--date',
+      '2026-12-03',
+    ];
+    expect(ashlar(root, ...args)).toMatchObject({
+      code: 2,
+      err: expect.stringContaining('There is no ashlar.config.ts'),
+    });
+    const run = ashlar(root, ...args, '--decisions', 'memory/decisions.md', '--json');
+    expect(run).toMatchObject({ code: 0, err: '' });
+    expect(JSON.parse(run.out)).toMatchObject({ file: 'memory/decisions.md', wrote: true });
+    expect(readFileSync(join(root, 'memory/decisions.md'), 'utf8')).toBe(
+      '# Decisions\n\n- 2026-12-03 @robin [src/cart] decision: Prices are whole cents.\n',
+    );
+  });
+
   it('prints its own version with --version', () => {
     const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     const run = ashlar(app(), '--version');

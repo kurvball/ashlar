@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -190,6 +191,31 @@ describe('ashlar mcp in a repository with no config', () => {
       expect(JSON.parse((again.content as { text: string }[])[0]!.text)).toMatchObject({
         error: { code: 'refused' },
       });
+    } finally {
+      await bare.close();
+    }
+  });
+});
+
+describe('ashlar mcp in a folder with no config', () => {
+  it('records a decision to the decisions file decide names', async () => {
+    const root = scratch({ 'src/cart/cart.ts': 'export const cart = 1;\n' });
+    const bare = new Client({ name: 'ashlar-test', version: '0.0.0' });
+    await bare.connect(
+      new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], cwd: root, stderr: 'pipe' }),
+    );
+    try {
+      const args = { text: 'Prices are whole cents.', areas: ['src/cart'], by: '@robin', date: '2026-12-03' };
+      const refused = await bare.callTool({ name: 'decide', arguments: args });
+      expect(refused).toMatchObject({ isError: true });
+      const done = await bare.callTool({
+        name: 'decide',
+        arguments: { ...args, decisions: 'memory/decisions.md' },
+      });
+      expect(done.structuredContent).toMatchObject({ file: 'memory/decisions.md', wrote: true });
+      expect(readFileSync(join(root, 'memory/decisions.md'), 'utf8')).toContain(
+        '- 2026-12-03 @robin [src/cart] decision: Prices are whole cents.',
+      );
     } finally {
       await bare.close();
     }

@@ -63,6 +63,9 @@ decision, in their words, with their handle:
 - Tool: `decide` with `{ "text": "Prices are whole cents.", "areas": ["src/cart"], "by": "@robin", "kind": "rule" }`.
 - Command: `ashlar decide "Prices are whole cents." --areas src/cart --by @robin --kind rule --json`.
 
+In a project with no `ashlar.config.ts`, name the decisions file: `"decisions": "memory/decisions.md"` for the tool,
+`--decisions memory/decisions.md` for the command.
+
 It adds the line to the decisions file the config names, and answers with the `line` it wrote and where.
 Commit it in your pull request, so people review the decision with the change. An area is one of the guide's
 areas, a folder or a file, or `*` for everywhere. The `kind` is `decision` unless you give one: `rule` (what an

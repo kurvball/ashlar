@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
-import { decide } from './decide.ts';
+import { configFor, decide } from './decide.ts';
 import { errorJson } from './errors.ts';
 import { init } from './init.ts';
 import { DECISION_KINDS } from './knowledge/decisions.ts';
@@ -34,7 +34,7 @@ interface Tool {
   readOnly: boolean;
   idempotent?: boolean;
   run?: (config: Loaded, args: Record<string, unknown>) => Answer;
-  start?: (args: Record<string, unknown>, cwd: string) => Answer;
+  start?: (args: Record<string, unknown>, cwd: string) => Answer | Promise<Answer>;
 }
 
 const paths = (args: Record<string, unknown>, name: string): string[] =>
@@ -127,7 +127,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'decide',
     description:
-      'Records one decision a person made: adds a well-formed line to the decisions file the config names, so it is proposed in a pull request rather than written by hand. It refuses an area that is neither one of the guide’s areas nor a folder or file in the repository, a secret, and a decision the file already holds. With dryRun, answers with the line it would write, and writes nothing. Answers with decide.v1.json.',
+      'Records one decision a person made: adds a well-formed line to the decisions file the config names, or the one decisions names, so it is proposed in a pull request rather than written by hand. It refuses an area that is neither one of the guide’s areas nor a folder or file in the repository, a secret, and a decision the file already holds. With dryRun, answers with the line it would write, and writes nothing. Answers with decide.v1.json.',
     args: {
       text: { kind: 'string', description: 'What was decided, in one line, in the person’s words.' },
       areas: {
@@ -141,13 +141,18 @@ export const TOOLS: readonly Tool[] = [
         values: DECISION_KINDS,
       },
       date: { kind: 'string', description: 'The day it was decided, as 2026-12-03: today, unless given.' },
+      decisions: {
+        kind: 'string',
+        description:
+          'The decisions file, from the folder the server started in, instead of the one the config names. With it, decide needs no ashlar.config.ts.',
+      },
       dryRun: { kind: 'boolean', description: 'Answer with the line it would write, and write nothing.' },
     },
     required: ['text', 'areas', 'by'],
     readOnly: false,
     idempotent: false,
-    run: (config, args) => ({
-      json: decide(config, {
+    start: async (args, cwd) => ({
+      json: decide(await configFor(cwd, text(args, 'decisions')), {
         text: text(args, 'text')!,
         areas: paths(args, 'areas'),
         by: text(args, 'by')!,
@@ -237,7 +242,7 @@ export async function callTool(name: string, given: unknown, cwd = process.cwd()
   try {
     const args = argumentsOf(tool, given);
     const { json, warnings = [] } = tool.start
-      ? tool.start(args, cwd)
+      ? await tool.start(args, cwd)
       : tool.run!(await loadConfig(cwd), args);
     for (const warning of warnings) log.write(`Warning: ${warning}\n`);
     return {

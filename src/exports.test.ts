@@ -28,6 +28,8 @@ describe("each entry point's names", () => {
       'buildMap',
       'checkConfig',
       'checkText',
+      'decide',
+      'decideText',
       'defineConfig',
       'driveLine',
       'featureFolders',

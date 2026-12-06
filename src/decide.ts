@@ -1,6 +1,15 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { AshlarError, type Loaded } from './config.ts';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { AshlarError, CONFIG_FILE, findConfig, loadConfig, settle, type Loaded } from './config.ts';
 import { areasOf } from './knowledge/areas.ts';
 import {
   DECISION_KINDS,
@@ -23,6 +32,11 @@ export interface DecideInput {
   kind?: string;
   date?: string;
   dryRun?: boolean;
+}
+
+export interface DecisionsAt {
+  root: string;
+  decisions: string;
 }
 
 export interface DecideReport {
@@ -138,14 +152,144 @@ function appended(existing: string | null, line: string): string {
   return `${ended}${gap}${line}${eol}`;
 }
 
-export function decide(config: Loaded, input: DecideInput): DecideReport {
+const outside = (path: string): boolean =>
+  path === '..' || path.startsWith('../') || path.startsWith('/') || /^[A-Za-z]:/.test(path);
+
+function there(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function nearest(path: string): string | null {
+  let found = path;
+  while (!there(found)) {
+    const up = dirname(found);
+    if (up === found) return null;
+    found = up;
+  }
+  return found;
+}
+
+function realFolder(folder: string): string {
+  const found = nearest(folder);
+  if (found === null || !existsSync(found)) return folder;
+  return join(realpathSync(found), relative(found, folder));
+}
+
+function withDecisions(config: Loaded, given: string, from: string): Loaded {
+  const target = resolve(from, given);
+  const file = tidy(relative(config.root, join(realFolder(dirname(target)), basename(target))));
+  if (file === '') throw new AshlarError('Name the decisions file, such as memory/decisions.md.');
+  if (outside(file)) {
+    throw new AshlarError(
+      `${given} lies outside the project: name a decisions file inside it, such as memory/decisions.md.`,
+    );
+  }
+  return { ...config, onboard: { ...config.onboard, decisions: file } };
+}
+
+function bare(root: string): Loaded {
+  if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new AshlarError(`${root} isn't a folder: give decide the project's root.`);
+  }
+  return settle({ include: ['.'], onboard: { areas: [] } }, realpathSync(root));
+}
+
+function placed(config: Loaded, file: string): string {
+  const path = join(config.root, file);
+  const found = nearest(path);
+  const at = found !== null && existsSync(found) ? realpathSync(found) : null;
+  if (found === null || at === null) {
+    throw new AshlarError(
+      `${file} goes through a broken link: name a decisions file inside the project.`,
+      'decisions',
+      {
+        file,
+      },
+    );
+  }
+  if (outside(tidy(relative(realpathSync(config.root), at)))) {
+    throw new AshlarError(
+      `${file} leads outside the project through a link: name a decisions file inside it.`,
+      'decisions',
+      { file },
+    );
+  }
+  if (found === path && statSync(at).isDirectory()) {
+    throw new AshlarError(`${file} is a folder: name the decisions file in it.`, 'decisions', { file });
+  }
+  if (found !== path && !statSync(at).isDirectory()) {
+    throw new AshlarError(
+      `${tidy(relative(config.root, found))} is a file, so ${file} can't go in it.`,
+      'decisions',
+      { file },
+    );
+  }
+  return path;
+}
+
+export async function configFor(cwd: string, decisions: string | undefined): Promise<Loaded> {
+  if (decisions === undefined) {
+    if (findConfig(cwd)) return loadConfig(cwd);
+    throw new AshlarError(
+      `There is no ${CONFIG_FILE} in ${resolve(cwd)} or above it: name the decisions file instead, with --decisions (decisions for the MCP tool), such as memory/decisions.md.`,
+      'config',
+    );
+  }
+  const config = findConfig(cwd) ? await loadConfig(cwd) : bare(cwd);
+  return withDecisions(config, decisions, cwd);
+}
+
+function configOf(given: Loaded | DecisionsAt): Loaded {
+  const loaded = given as Partial<Loaded> | null;
+  if (
+    typeof loaded?.root === 'string' &&
+    Array.isArray(loaded.apps) &&
+    typeof loaded.onboard?.decisions === 'string'
+  )
+    return given as Loaded;
+  const { root, decisions } = (given ?? {}) as Partial<DecisionsAt>;
+  if (typeof root !== 'string' || typeof decisions !== 'string') {
+    throw new AshlarError(
+      'Give decide the config settle builds, or { root, decisions }: the project’s root and its decisions file.',
+    );
+  }
+  return withDecisions(bare(root), decisions, root);
+}
+
+function inputOf(input: DecideInput): DecideInput {
+  const given = input as Partial<DecideInput> | null;
+  const strings = [given?.kind, given?.date].every(
+    (value) => value === undefined || typeof value === 'string',
+  );
+  if (
+    typeof given?.text !== 'string' ||
+    typeof given.by !== 'string' ||
+    !Array.isArray(given.areas) ||
+    !given.areas.every((area) => typeof area === 'string') ||
+    !strings
+  ) {
+    throw new AshlarError(
+      'Give decide { text, areas, by }, and kind, date or dryRun as you need them: areas is a list of strings, and text, by, kind and date are strings.',
+    );
+  }
+  return input;
+}
+
+export function decide(given: Loaded | DecisionsAt, asked: DecideInput): DecideReport {
+  const config = configOf(given);
+  const input = inputOf(asked);
   const text = textOf(input.text);
   const by = byOf(input.by);
   const kind = kindOf(input.kind);
   const date = dateOf(input.date);
   const areas = areasFor(config, input.areas);
   const file = config.onboard.decisions;
-  const path = join(config.root, file);
+  const path = placed(config, file);
   const existing = existsSync(path) ? readFileSync(path, 'utf8') : null;
   const before = existing === null ? [] : parseDecisions(existing, file);
   const same = before.find(
