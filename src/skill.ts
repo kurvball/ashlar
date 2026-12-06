@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, isAbsolute, join, relative } from 'node:path';
 import { AshlarError, type Loaded } from './config.ts';
 import { PACKAGE } from './identity.ts';
 import { ashlarRun, rehearseRun } from './runner.ts';
@@ -221,7 +221,7 @@ export type SkillWrite = 'written' | 'same' | 'replaced';
 
 function inside(root: string, path: string): boolean {
   const from = relative(root, path);
-  return from === '' || (!from.startsWith('..') && !from.startsWith('/'));
+  return from === '' || (!from.startsWith('..') && !isAbsolute(from));
 }
 
 function nearest(path: string): string {

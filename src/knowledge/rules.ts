@@ -56,7 +56,7 @@ interface Front {
 }
 
 function frontOf(text: string, file: string): Front {
-  const lines = text.split('\n');
+  const lines = text.split(/\r?\n/);
   if (lines[0]?.trim() !== FENCE) return { values: new Map(), paths: null, body: text };
   const end = lines.findIndex((line, i) => i > 0 && line.trim() === FENCE);
   if (end === -1)

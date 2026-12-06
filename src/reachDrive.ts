@@ -31,12 +31,33 @@ export interface DriveOptions {
 }
 
 const BARE = /^[A-Za-z0-9_./:=@%+,-]+$/;
+const BARE_ON_WINDOWS = /^[A-Za-z0-9_./:@+\\-]+$/;
+const CMD_META = /([()\][%!^"`<>&|;, *?])/g;
 
-export const shellQuote = (arg: string): string =>
-  BARE.test(arg) ? arg : `'${arg.replaceAll("'", `'\\''`)}'`;
+function cmdQuote(arg: string): string {
+  let quoted = '"';
+  let slashes = 0;
+  for (const char of arg) {
+    if (char === '\\') {
+      slashes += 1;
+      continue;
+    }
+    quoted += char === '"' ? `${'\\'.repeat(slashes * 2 + 1)}"` : `${'\\'.repeat(slashes)}${char}`;
+    slashes = 0;
+  }
+  return `${quoted}${'\\'.repeat(slashes * 2)}"`.replace(CMD_META, '^$1');
+}
 
-export const driveLine = (drive: string, args: readonly string[]): string =>
-  [drive.trim(), ...args.map(shellQuote)].join(' ');
+export const shellQuote = (arg: string, platform: NodeJS.Platform = process.platform): string => {
+  if (platform === 'win32') return BARE_ON_WINDOWS.test(arg) ? arg : cmdQuote(arg);
+  return BARE.test(arg) ? arg : `'${arg.replaceAll("'", `'\\''`)}'`;
+};
+
+export const driveLine = (
+  drive: string,
+  args: readonly string[],
+  platform: NodeJS.Platform = process.platform,
+): string => [drive.trim(), ...args.map((arg) => shellQuote(arg, platform))].join(' ');
 
 export function driveOf(config: Loaded): string {
   const drive = driveCommandOf(config);
@@ -133,7 +154,8 @@ function spawnDrive(config: Loaded, args: readonly string[], options: DriveOptio
   const line = driveLine(driveOf(config), [...args, '--json']);
   const env = options.scheme ? { ...process.env, [SCHEME_VARIABLE]: options.scheme } : process.env;
   const started = performance.now();
-  const run = spawnSync('/bin/sh', ['-c', line], {
+  const run = spawnSync(line, {
+    shell: true,
     cwd: config.root,
     encoding: 'utf8',
     env,
