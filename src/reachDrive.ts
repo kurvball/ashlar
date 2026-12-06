@@ -31,10 +31,17 @@ export interface DriveOptions {
 }
 
 const BARE = /^[A-Za-z0-9_./:=@%+,-]+$/;
+const BARE_ON_WINDOWS = /^[A-Za-z0-9_./:@+\\-]+$/;
+const CMD_META = /([()\][%!^"`<>&|;, *?])/g;
+
+function cmdQuote(arg: string): string {
+  const escaped = arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, '$1$1');
+  return `"${escaped}"`.replace(CMD_META, '^$1');
+}
 
 export const shellQuote = (arg: string, platform: NodeJS.Platform = process.platform): string => {
-  if (BARE.test(arg)) return arg;
-  return platform === 'win32' ? `"${arg.replaceAll('"', '\\"')}"` : `'${arg.replaceAll("'", `'\\''`)}'`;
+  if (platform === 'win32') return BARE_ON_WINDOWS.test(arg) ? arg : cmdQuote(arg);
+  return BARE.test(arg) ? arg : `'${arg.replaceAll("'", `'\\''`)}'`;
 };
 
 export const driveLine = (

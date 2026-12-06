@@ -1,5 +1,5 @@
 import { statSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join, posix, relative } from 'node:path';
 import { tidy, within } from './layout.ts';
 import type { TsPaths, Workspace, WorkspacePackage } from './workspace.ts';
 
@@ -97,7 +97,7 @@ export function makeResolver(root: string, workspace: Workspace): Resolve {
     if (answers.has(key)) return answers.get(key)!;
     let found: string | null = null;
     if (specifier.startsWith('.')) found = fileAt(tidy(posix.join(folder, specifier)));
-    else if (specifier.startsWith('/')) found = fileAt(tidy(posix.relative(root, specifier)));
+    else if (specifier.startsWith('/')) found = fileAt(tidy(relative(root, specifier)));
     else if (!specifier.startsWith('node:') && specifier !== '') found = bare(from, specifier);
     answers.set(key, found);
     return found;

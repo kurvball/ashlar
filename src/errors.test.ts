@@ -54,6 +54,19 @@ describe('paths in what Ashlar says', () => {
     );
   });
 
+  it('does the same with Windows paths', () => {
+    const windows = { cwd: 'C:\\Users\\robin\\work\\shop', home: 'C:\\Users\\robin' };
+    expect(scrubbed('C:\\Users\\robin\\work\\shop\\ashlar.config.ts has no default export.', windows)).toBe(
+      'ashlar.config.ts has no default export.',
+    );
+    expect(scrubbed('There is no ashlar.config.ts in C:\\Users\\robin\\work\\shop or above it.', windows)).toBe(
+      'There is no ashlar.config.ts in this folder or above it.',
+    );
+    expect(scrubbed('There is no ashlar.config.ts in C:\\Users\\robin\\notes or above it.', windows)).toBe(
+      'There is no ashlar.config.ts in ~/notes or above it.',
+    );
+  });
+
   it('keeps the home folder out of a file outside the folder Ashlar runs in', () => {
     const error = new AshlarError('It never closes.', 'rules', { file: '/home/robin/notes/x.md' });
     expect(errorJson(error, places).error).toMatchObject({ file: '~/notes/x.md' });
