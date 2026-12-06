@@ -210,7 +210,8 @@ async function main(args: string[]): Promise<number> {
     }
     const areas = values.get('areas');
     const by = values.get('by');
-    if (areas === undefined) throw new AshlarError('Name the areas it covers with `--areas`, such as `--areas src/cart`.');
+    if (areas === undefined)
+      throw new AshlarError('Name the areas it covers with `--areas`, such as `--areas src/cart`.');
     if (by === undefined) throw new AshlarError('Say who decided with `--by`, such as `--by @robin`.');
     const report = decide(config, {
       text: positional[0]!,

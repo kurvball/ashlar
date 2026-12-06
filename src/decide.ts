@@ -44,7 +44,9 @@ function textOf(given: string): string {
   const text = given.trim();
   if (text === '') throw new AshlarError('Say what was decided, in one line.');
   if (/[\r\n]/.test(text)) {
-    throw new AshlarError('A decision is one line: say it without line breaks, or record each part on its own.');
+    throw new AshlarError(
+      'A decision is one line: say it without line breaks, or record each part on its own.',
+    );
   }
   const secret = secretsIn(text)[0];
   if (secret) {
@@ -98,7 +100,8 @@ function byOf(given: string): string {
 
 function kindOf(given: string | undefined): DecisionKind {
   const kind = given?.trim() || 'decision';
-  if (!isKind(kind)) throw new AshlarError(`A decision's kind is one of ${DECISION_KINDS.join(', ')}: not ${kind}.`);
+  if (!isKind(kind))
+    throw new AshlarError(`A decision's kind is one of ${DECISION_KINDS.join(', ')}: not ${kind}.`);
   return kind;
 }
 
@@ -136,7 +139,11 @@ export function decide(config: Loaded, input: DecideInput): DecideReport {
   const same = before.find(
     (decision) => decision.kind === kind && decision.text === text && sameAreas(decision.areas, areas),
   );
-  if (same) throw new AshlarError(`${file}:${same.line} already records this ${kind}.`, 'decisions', { file, line: same.line });
+  if (same)
+    throw new AshlarError(`${file}:${same.line} already records this ${kind}.`, 'decisions', {
+      file,
+      line: same.line,
+    });
   const line = `- ${date} ${by} [${areas.join(', ')}] ${kind}: ${text}`;
   const next = appended(existing, line);
   const at = next.split('\n').length - 1;
@@ -157,6 +164,8 @@ export function decide(config: Loaded, input: DecideInput): DecideReport {
 
 export function decideText(report: DecideReport): string {
   const where = `${report.file}, at line ${report.decision.line}`;
-  const said = report.wrote ? `Wrote a decision to ${where}:` : `Would write a decision to ${where}, and wrote nothing:`;
+  const said = report.wrote
+    ? `Wrote a decision to ${where}:`
+    : `Would write a decision to ${where}, and wrote nothing:`;
   return `${said}\n${report.line}\n`;
 }

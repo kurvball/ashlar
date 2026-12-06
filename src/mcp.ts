@@ -130,7 +130,10 @@ export const TOOLS: readonly Tool[] = [
       'Records one decision a person made: adds a well-formed line to the decisions file the config names, so it is proposed in a pull request rather than written by hand. It refuses an area that is neither one of the guide’s areas nor a folder or file in the repository, a secret, and a decision the file already holds. With dryRun, answers with the line it would write, and writes nothing. Answers with decide.v1.json.',
     args: {
       text: { kind: 'string', description: 'What was decided, in one line, in the person’s words.' },
-      areas: { kind: 'paths', description: 'The guide’s areas, folders or files it covers, or * for everywhere.' },
+      areas: {
+        kind: 'paths',
+        description: 'The guide’s areas, folders or files it covers, or * for everywhere.',
+      },
       by: { kind: 'string', description: 'Who decided, as a handle such as @robin.' },
       kind: {
         kind: 'string',

@@ -1,6 +1,6 @@
 ---
 title: Answer questions and record decisions
-description: Write the onboarding guide, answer its questions with lines in DECISIONS.md and folder rules in .claude/rules, and keep the guide current with ashlar onboard --check.
+description: Write the onboarding guide, answer its questions with lines in DECISIONS.md and folder rules in .claude/rules, record a decision with ashlar decide, and keep the guide current with ashlar onboard --check.
 type: guides
 sidebar:
   order: 5
@@ -143,6 +143,30 @@ The examples come from a repository with a Tauri desktop app in `apps/desktop` a
    ```
 
    It exits with 1 then. Run it next to `ashlar check` in your lint script or in CI.
+
+## Record a decision with `ashlar decide`
+
+An agent records what a person decided with `ashlar decide`, rather than editing the file. It adds one line,
+with today's date unless `--date` gives another, and prints it:
+
+```console title="Terminal"
+$ pnpm exec ashlar decide "Orders are never deleted: cancel them instead." --areas apps/api/src/orders --by @lee --kind rule
+Wrote a decision to DECISIONS.md, at line 9:
+- 2026-12-06 @lee [apps/api/src/orders] rule: Orders are never deleted: cancel them instead.
+```
+
+Commit the line with the change, so people review the decision in its pull request. Each area must be one of
+the guide's areas, a folder or a file in the repository, or `*`, so a typo never records a decision about
+nothing:
+
+```console title="Terminal"
+$ pnpm exec ashlar decide "Carts expire after a day." --areas apps/api/src/cart --by @lee
+apps/api/src/cart is no area of the guide, and no folder or file in this repository. Name one of the guide's areas (apps/api/src/db, apps/api/src/orders, apps/desktop/src/features/cart), a folder or a file, or * for everywhere.
+```
+
+It refuses a secret and a decision the file already holds too, with exit code 2, and `--dry-run` writes
+nothing. With `--json` it prints the line and where it went, and the MCP server's `decide` tool answers with the
+same object.
 
 ## How each question is answered
 

@@ -10,7 +10,8 @@ const files = {
   'desktop/electron-renderer/features/board/Board.tsx': 'export const Board = () => null;\n',
   'desktop/electron-main/store/db.ts': 'export const db = 1;\n',
   'desktop/electron-main/store/README.md': '# Store\n',
-  'DECISIONS.md': '# Decisions\n\n- 2026-12-01 @lead [desktop/electron-main/store] rule: One transaction per write.\n',
+  'DECISIONS.md':
+    '# Decisions\n\n- 2026-12-01 @lead [desktop/electron-main/store] rule: One transaction per write.\n',
 };
 
 const CONFIG: AshlarConfig = { ...DESKTOP_CONFIG, onboard: { owner: '@lead' } };
@@ -50,7 +51,9 @@ describe('ashlar decide', () => {
     const report = decide(config, { ...robin, text: 'Use the store.', areas: ['*'], dryRun: true });
     expect(report).toMatchObject({ wrote: false, decision: { line: 4, areas: ['*'] } });
     expect(read(config.root)).toBe(files['DECISIONS.md']);
-    expect(decideText(report)).toMatch(/^Would write a decision to DECISIONS\.md, at line 4, and wrote nothing:\n/);
+    expect(decideText(report)).toMatch(
+      /^Would write a decision to DECISIONS\.md, at line 4, and wrote nothing:\n/,
+    );
   });
 
   it('takes a guide area, a folder or a file, tidied, and a kind and today by default', () => {
@@ -69,7 +72,10 @@ describe('ashlar decide', () => {
   });
 
   it('starts the decisions file where the config puts it, folder and all', () => {
-    const config = project(files, { ...CONFIG, onboard: { owner: '@lead', decisions: 'memory/decisions.md' } });
+    const config = project(files, {
+      ...CONFIG,
+      onboard: { owner: '@lead', decisions: 'memory/decisions.md' },
+    });
     const report = decide(config, { ...robin, text: 'Keep memory here.', areas: ['*'] });
     expect(report).toMatchObject({ file: 'memory/decisions.md', decision: { line: 3 } });
     expect(read(config.root, 'memory/decisions.md')).toBe(`# Decisions\n\n${report.line}\n`);
@@ -91,7 +97,9 @@ describe('ashlar decide', () => {
         "'",
       ),
     );
-    expect(() => decide(config, { ...robin, text: 'x', areas: ['../elsewhere'] })).toThrow(/outside the repository/);
+    expect(() => decide(config, { ...robin, text: 'x', areas: ['../elsewhere'] })).toThrow(
+      /outside the repository/,
+    );
     expect(() => decide(config, { ...robin, text: 'x', areas: ['/etc'] })).toThrow(/outside the repository/);
     expect(() => decide(config, { ...robin, text: 'x', areas: ['a]b'] })).toThrow(/no brackets or commas/);
     expect(() => decide(config, { ...robin, text: 'x', areas: [] })).toThrow(/Name the areas/);
@@ -101,9 +109,13 @@ describe('ashlar decide', () => {
   it('refuses malformed input, with what is wrong', () => {
     const config = project(files, CONFIG);
     const at = { areas: ['*'] };
-    expect(() => decide(config, { ...robin, ...at, text: ' ' })).toThrow('Say what was decided, in one line.');
+    expect(() => decide(config, { ...robin, ...at, text: ' ' })).toThrow(
+      'Say what was decided, in one line.',
+    );
     expect(() => decide(config, { ...robin, ...at, text: 'one\ntwo' })).toThrow(/A decision is one line/);
-    expect(() => decide(config, { ...at, text: 'x', by: 'robin' })).toThrow(/as a handle, such as @robin: robin/);
+    expect(() => decide(config, { ...at, text: 'x', by: 'robin' })).toThrow(
+      /as a handle, such as @robin: robin/,
+    );
     expect(() => decide(config, { ...robin, ...at, text: 'x', kind: 'whim' })).toThrow(
       "A decision's kind is one of decision, rule, trust, access, owner, setup: not whim.",
     );
@@ -111,7 +123,12 @@ describe('ashlar decide', () => {
       'Give the date as 2026-12-03: 2026-02-30 isn’t one.'.replace('’', "'"),
     );
     expect(() =>
-      decide(config, { ...robin, ...at, kind: 'access', text: 'The key is ghp_abcdefghijklmnopqrstuvwxyz0123456789' }),
+      decide(config, {
+        ...robin,
+        ...at,
+        kind: 'access',
+        text: 'The key is ghp_abcdefghijklmnopqrstuvwxyz0123456789',
+      }),
     ).toThrow(expect.objectContaining({ code: 'secret' }));
     expect(read(config.root)).toBe(files['DECISIONS.md']);
   });
@@ -126,9 +143,13 @@ describe('ashlar decide', () => {
         text: 'One transaction per write.',
         areas: ['desktop/electron-main/store'],
       }),
-    ).toThrow(expect.objectContaining({ code: 'decisions', message: 'DECISIONS.md:3 already records this rule.' }));
+    ).toThrow(
+      expect.objectContaining({ code: 'decisions', message: 'DECISIONS.md:3 already records this rule.' }),
+    );
     writeFileSync(join(config.root, 'DECISIONS.md'), '- not a decision\n');
-    expect(() => decide(config, { ...robin, text: 'x', areas: ['*'] })).toThrow(/DECISIONS\.md:1 isn't a decision line/);
+    expect(() => decide(config, { ...robin, text: 'x', areas: ['*'] })).toThrow(
+      /DECISIONS\.md:1 isn't a decision line/,
+    );
     writeFileSync(join(config.root, 'DECISIONS.md'), '```markdown\n- 2026-12-01 @lead [*] An example.\n');
     expect(() => decide(config, { ...robin, text: 'x', areas: ['*'] })).toThrow(/end inside a code block/);
     expect(existsSync(join(config.root, 'memory'))).toBe(false);
