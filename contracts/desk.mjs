@@ -58,7 +58,7 @@ What the desk's people decided. Ashlar reads the lines that start with a dash, a
 - 2026-12-03 @owner [area] kind: what was decided
 \`\`\`
 `,
-  'memory/README.md': '# Memory\n\nThe desk\'s set-up and decisions, reviewed like code.\n',
+  'memory/README.md': "# Memory\n\nThe desk's set-up and decisions, reviewed like code.\n",
   'memory/notes.md': '# Notes\n\n- Ask @sam about the sync service.\n- A list that is not decisions.\n',
   'memory/rehearse.yaml': "base: main\nscenarios:\n  files: ['scenarios/*.rehearse.yaml']\n",
 };
