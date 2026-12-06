@@ -40,7 +40,7 @@ describe('the docs samples', () => {
     expect(reachScriptOf(await load(sample))).toMatchObject({ ok: true });
   });
 
-  it.each(named('DECISIONS.md'))('%s holds decision lines', (sample) => {
+  it.each(samples.filter((sample) => /decisions\.md$/i.test(sample)))('%s holds decision lines', (sample) => {
     expect(parseDecisions(text(sample), sample).length).toBeGreaterThan(0);
   });
 

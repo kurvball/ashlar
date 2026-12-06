@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { Loaded } from '../config.ts';
+import { AshlarError, type Loaded } from '../config.ts';
 import { ownerOf, type Area } from '../knowledge/areas.ts';
 import type { Decision } from '../knowledge/decisions.ts';
 import type { FolderRule } from '../knowledge/rules.ts';
@@ -49,6 +49,20 @@ export function onboard(config: Loaded, options: { check?: boolean; json?: boole
   const questions = questionsOf(config, knowledge);
   const files = guideOf(config, knowledge, questions);
   const out = config.onboard.out;
+  const ours = generatedIn(config.root, out);
+  const theirs = [...files.keys()].filter((path) => {
+    const file = join(config.root, out, path);
+    return existsSync(file) && !readFileSync(file, 'utf8').includes(GENERATED);
+  });
+  const present = [...files.keys()].some((path) => ours.includes(path));
+  if (!options.check && !present && theirs.length > 0) {
+    const named = theirs.map((path) => `${out}/${path}`);
+    throw new AshlarError(
+      `${named.join(', ')} ${named.length === 1 ? "isn't" : "aren't"} part of the guide, and \`ashlar onboard\` would write over ${named.length === 1 ? 'it' : 'them'}. Move ${named.length === 1 ? 'it' : 'them'}, or point \`onboard.out\` at a folder of the guide's own.`,
+      'refused',
+      { file: named[0] },
+    );
+  }
   const stale: string[] = [];
   const written: string[] = [];
   for (const [path, text] of files) {
@@ -60,7 +74,7 @@ export function onboard(config: Loaded, options: { check?: boolean; json?: boole
     writeFileSync(file, text);
     written.push(path);
   }
-  const removed = generatedIn(config.root, out).filter((path) => !files.has(path));
+  const removed = ours.filter((path) => !files.has(path));
   if (!options.check) for (const path of removed) rmSync(join(config.root, out, path));
   return {
     version: ONBOARD_VERSION,

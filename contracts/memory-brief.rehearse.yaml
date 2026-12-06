@@ -1,0 +1,8 @@
+name: A brief, from a decisions file kept in a folder with other files
+describe: "ashlar brief --json on the desk fixture's store, with its decisions in memory/decisions.md: the rule and the owner come from that file, and nothing from the notes beside it."
+covers: ['src/onboard/brief.ts', 'src/onboard/model.ts', 'src/knowledge/decisions.ts', 'contracts/desk.mjs']
+contract: true
+run: node contracts/answer.mjs memory {{output}}/memory-brief.json brief desktop/electron-main/store --json
+output:
+  file: memory-brief.json
+  layout: json
