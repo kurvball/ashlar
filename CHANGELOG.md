@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.10.0
+
+_Released 2026-12-06._
+
+### Minor Changes
+
+- `decide` is exported from `@kurvball/ashlar`, so a program records a decision without the command: it takes the config `settle` builds, or `{ root, decisions }`, the project's root and its decisions file, and returns the object `ashlar decide --json` prints. `ashlar decide --decisions <file>` and the MCP tool's `decisions` name the decisions file, from the folder Ashlar runs in, and need no `ashlar.config.ts`. `decideText` prints a report as the command does.
+
 ## 1.9.0
 
 _Released 2026-12-06._
