@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { Loaded } from '../config.ts';
+import { AshlarError, type Loaded } from '../config.ts';
 import { ownerOf, type Area } from '../knowledge/areas.ts';
 import type { Decision } from '../knowledge/decisions.ts';
 import type { FolderRule } from '../knowledge/rules.ts';
-import { areaPage, GENERATED, guideOf } from './guide.ts';
+import { areaPage, guideOf, MARK } from './guide.ts';
 import { knowledgeOf } from './model.ts';
 import { questionsOf, type Question } from './questions.ts';
 
@@ -36,7 +36,7 @@ function generatedIn(root: string, out: string): string[] {
     for (const entry of readdirSync(join(root, out, folder), { withFileTypes: true })) {
       const path = folder ? `${folder}/${entry.name}` : entry.name;
       if (entry.isDirectory()) visit(path);
-      else if (entry.name.endsWith('.md') && readFileSync(join(root, out, path), 'utf8').includes(GENERATED))
+      else if (entry.name.endsWith('.md') && readFileSync(join(root, out, path), 'utf8').includes(MARK))
         found.push(path);
     }
   };
@@ -49,6 +49,18 @@ export function onboard(config: Loaded, options: { check?: boolean; json?: boole
   const questions = questionsOf(config, knowledge);
   const files = guideOf(config, knowledge, questions);
   const out = config.onboard.out;
+  const theirs = [...files.keys()].filter((path) => {
+    const file = join(config.root, out, path);
+    return existsSync(file) && !readFileSync(file, 'utf8').includes(MARK);
+  });
+  if (theirs.length > 0) {
+    const named = theirs.map((path) => `${out}/${path}`);
+    throw new AshlarError(
+      `${named.join(', ')} ${named.length === 1 ? "isn't" : "aren't"} part of the guide, and \`ashlar onboard\` would write over ${named.length === 1 ? 'it' : 'them'}. Move ${named.length === 1 ? 'it' : 'them'}, or point \`onboard.out\` at a folder of the guide's own.`,
+      'refused',
+      { file: named[0] },
+    );
+  }
   const stale: string[] = [];
   const written: string[] = [];
   for (const [path, text] of files) {

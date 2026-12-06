@@ -10,6 +10,7 @@ import { Code } from '@astrojs/starlight/components';
 import sample0 from '../../../../samples/decisions/ashlar.config.ts?raw';
 import sample1 from '../../../../samples/decisions/DECISIONS.md?raw';
 import sample2 from '../../../../samples/decisions/.claude/rules/apps-desktop-src-features.md?raw';
+import sample3 from '../../../../samples/decisions/memory/ashlar.config.ts?raw';
 
 At the end of this guide, the onboarding guide's questions are answered by decisions and folder rules, each
 sent to its owner, and `ashlar onboard --check` keeps the guide current.
@@ -181,6 +182,33 @@ Take the value out. Say who grants access instead, as an `access` line, never th
 
 A folder rule with a frontmatter key Ashlar doesn't read, or frontmatter that opens with `---` and never
 closes, names its file and line.
+
+## Keep the decisions in a folder
+
+A project can keep its decisions and its guide together in a folder, beside other files people read, such as
+notes or a manifest. Name the decisions file and the guide's folder in the config:
+
+<Code code={sample3} lang="ts" title="ashlar.config.ts" />
+
+`ashlar onboard`, `brief` and `snapshot` then read `memory/decisions.md`, and the guide goes to
+`memory/guide`:
+
+```console title="Terminal"
+$ pnpm exec ashlar onboard
+Wrote the guide in memory/guide: 5 written, 0 removed.
+3 areas, 5 decisions, 0 rules, 4 open questions: @sam 4.
+```
+
+Ashlar reads decisions only from the decisions file. A `README.md`, notes with lists of their own, or a
+manifest beside it are never read as decisions, and the guide never writes over a file it didn't write. With
+`out: 'memory'`, the guide would write its `README.md` over the folder's own, so `ashlar onboard` stops:
+
+```console title="Terminal"
+$ pnpm exec ashlar onboard
+memory/README.md isn't part of the guide, and `ashlar onboard` would write over it. Move it, or point `onboard.out` at a folder of the guide's own.
+```
+
+It exits with 2 and writes nothing.
 
 ## Related
 

@@ -37,6 +37,32 @@ const HEAD = {
   'desktop/electron-main/store/cache.ts': 'import { db } from "./db.ts";\nexport const cache = db;\n',
 };
 
+const MEMORY = {
+  'ashlar.config.ts': `export default {
+  include: ['desktop'],
+  apps: [{ root: 'desktop', stack: 'electron', areas: ['electron-main/*'] }],
+  onboard: { owner: '@lead', decisions: 'memory/decisions.md', out: 'memory/guide' },
+};
+`,
+  'memory/decisions.md': `# The desk's memory
+
+What the desk's people decided. Ashlar reads the lines that start with a dash, and leaves the rest.
+
+- 2026-12-01 @lead [*] owner: @lead
+- 2026-12-02 @lead [desktop/electron-main/store] rule: One transaction per write.
+- 2026-12-02 @sam [desktop/electron-renderer/features/work] decision: Work saves as you type.
+
+## How a line reads
+
+\`\`\`markdown
+- 2026-12-03 @owner [area] kind: what was decided
+\`\`\`
+`,
+  'memory/README.md': '# Memory\n\nThe desk\'s set-up and decisions, reviewed like code.\n',
+  'memory/notes.md': '# Notes\n\n- Ask @sam about the sync service.\n- A list that is not decisions.\n',
+  'memory/rehearse.yaml': "base: main\nscenarios:\n  files: ['scenarios/*.rehearse.yaml']\n",
+};
+
 const sameEveryRun = '2026-01-01T00:00:00Z';
 const env = {
   ...process.env,
@@ -75,4 +101,7 @@ export function desk(into) {
   delete fresh['ashlar.config.ts'];
   write(path.join(into, 'fresh'), fresh);
   mkdirSync(path.join(into, 'bare'), { recursive: true });
+  const memory = { ...BASE, ...HEAD, ...MEMORY };
+  delete memory['DECISIONS.md'];
+  write(path.join(into, 'memory'), memory);
 }

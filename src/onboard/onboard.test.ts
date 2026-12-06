@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AshlarConfig } from '../config.ts';
-import { DESKTOP_CONFIG, project, write } from '../test/scratch.ts';
+import { check } from '../check.ts';
+import { settle, type AshlarConfig } from '../config.ts';
+import { committed, DESKTOP_CONFIG, project, scratch, write } from '../test/scratch.ts';
 import { brief } from './brief.ts';
 import { onboard } from './onboard.ts';
 import { snapshot } from './snapshot.ts';
@@ -339,5 +340,63 @@ describe('ashlar snapshot', () => {
       questions: 6,
     });
     expect(readdirSync(config.root).sort()).toEqual(before);
+  });
+});
+
+describe('a memory folder: the decisions file and the guide in a folder with other files', () => {
+  const memory = {
+    ...files,
+    'memory/decisions.md': [
+      '# Memory',
+      '',
+      'What people decided. Only the lines that start with a dash are read.',
+      '',
+      '- 2026-12-01 @lead [*] owner: @lead',
+      '- 2026-12-02 @lead [desktop/electron-main/store] rule: One transaction per write.',
+      '',
+      '```markdown',
+      '- an example, never read',
+      '```',
+      '',
+    ].join('\n'),
+    'memory/README.md': '# Memory\n\nThe set-up and the decisions, reviewed like code.\n',
+    'memory/notes.md': '# Notes\n\n- A list that is not decisions.\n',
+    'memory/rehearse.yaml': "base: main\nscenarios:\n  files: ['scenarios/*.rehearse.yaml']\n",
+  };
+  const inMemory: AshlarConfig = {
+    ...CONFIG,
+    onboard: { owner: '@lead', decisions: 'memory/decisions.md', out: 'memory/guide' },
+  };
+  const read = (root: string, path: string) => readFileSync(join(root, path), 'utf8');
+
+  it('reads only the decisions file, writes the guide beside it, and leaves the rest alone', () => {
+    const root = scratch(memory);
+    committed(root);
+    const config = settle(inMemory, root);
+    const report = onboard(config);
+    expect(report.decisions.map((d) => d.text)).toEqual(['@lead', 'One transaction per write.']);
+    expect(report.out).toBe('memory/guide');
+    expect(report.written).toContain('README.md');
+    for (const file of ['memory/README.md', 'memory/notes.md', 'memory/rehearse.yaml', 'memory/decisions.md'])
+      expect(read(root, file)).toBe(memory[file as keyof typeof memory]);
+    expect(onboard(config, { check: true })).toMatchObject({ ok: true, stale: [], removed: [] });
+    expect(brief(config, ['desktop/electron-main/store']).decisions.map((d) => d.text)).toEqual([
+      'One transaction per write.',
+    ]);
+    expect(check(config)).toMatchObject({ ok: true });
+  });
+
+  it('refuses to write the guide over a file it did not write, and writes nothing', () => {
+    const config = project(memory, { ...CONFIG, onboard: { owner: '@lead', out: 'memory' } });
+    expect(() => onboard(config)).toThrow(
+      expect.objectContaining({
+        code: 'refused',
+        file: 'memory/README.md',
+        message:
+          "memory/README.md isn't part of the guide, and `ashlar onboard` would write over it. Move it, or point `onboard.out` at a folder of the guide's own.",
+      }),
+    );
+    expect(read(config.root, 'memory/README.md')).toBe(memory['memory/README.md']);
+    expect(existsSync(join(config.root, 'memory/questions.md'))).toBe(false);
   });
 });
