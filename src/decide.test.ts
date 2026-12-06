@@ -87,6 +87,9 @@ describe('ashlar decide', () => {
     const report = decide(config, { ...robin, text: 'One line.', areas: ['*'] });
     expect(read(config.root)).toBe(`# Decisions\r\n\r\nWhat people decided.\r\n\r\n${report.line}\r\n`);
     expect(parseDecisions(read(config.root), 'DECISIONS.md')).toEqual([report.decision]);
+    writeFileSync(join(config.root, 'DECISIONS.md'), '# Decisions\n\n\n');
+    const below = decide(config, { ...robin, text: 'One line.', areas: ['*'] });
+    expect(read(config.root)).toBe(`# Decisions\n\n\n${below.line}\n`);
   });
 
   it('refuses an area that is neither the guide’s nor in the repository, and names the guide’s', () => {
@@ -101,6 +104,15 @@ describe('ashlar decide', () => {
       /outside the repository/,
     );
     expect(() => decide(config, { ...robin, text: 'x', areas: ['/etc'] })).toThrow(/outside the repository/);
+    expect(() => decide(config, { ...robin, text: 'x', areas: ['\\desktop'] })).toThrow(
+      /outside the repository/,
+    );
+    expect(() => decide(config, { ...robin, text: 'x', areas: ['Desktop/electron-main'] })).toThrow(
+      /Desktop\/electron-main is no area of the guide/,
+    );
+    expect(() =>
+      decide(config, { ...robin, text: 'x', areas: ['desktop/electron-main/store/db.ts/x'] }),
+    ).toThrow(/no folder or file in this repository/);
     expect(() => decide(config, { ...robin, text: 'x', areas: ['a]b'] })).toThrow(/no brackets or commas/);
     expect(() => decide(config, { ...robin, text: 'x', areas: [] })).toThrow(/Name the areas/);
     expect(read(config.root)).toBe(files['DECISIONS.md']);
@@ -113,6 +125,11 @@ describe('ashlar decide', () => {
       'Say what was decided, in one line.',
     );
     expect(() => decide(config, { ...robin, ...at, text: 'one\ntwo' })).toThrow(/A decision is one line/);
+    expect(() => decide(config, { ...robin, ...at, text: 'one\u2028two' })).toThrow(/A decision is one line/);
+    expect(() => decide(config, { ...robin, ...at, text: 'x', kind: '' })).toThrow(/: not nothing\./);
+    expect(() => decide(config, { ...at, by: '@robin', text: 'x', date: ' ' })).toThrow(
+      /2026-12-03: nothing isn't one/,
+    );
     expect(() => decide(config, { ...at, text: 'x', by: 'robin' })).toThrow(
       /as a handle, such as @robin: robin/,
     );

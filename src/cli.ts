@@ -62,6 +62,10 @@ function parse(args: string[]): Parsed {
   const values = new Map<string, string>();
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i]!;
+    if (arg === '--') {
+      positional.push(...args.slice(i + 1));
+      break;
+    }
     if (!arg.startsWith('--')) {
       positional.push(arg);
       continue;
@@ -82,7 +86,8 @@ function parse(args: string[]): Parsed {
     if (value === '' || value.startsWith('--')) {
       throw new AshlarError(`Give \`--${name}\` ${takes}.`);
     }
-    values.set(name, value);
+    const before = values.get(name);
+    values.set(name, name === 'areas' && before !== undefined ? `${before},${value}` : value);
   }
   return { command: positional.shift(), positional, flags, values };
 }

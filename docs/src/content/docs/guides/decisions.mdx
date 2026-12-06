@@ -165,7 +165,8 @@ apps/api/src/cart is no area of the guide, and no folder or file in this reposit
 ```
 
 It refuses a secret and a decision the file already holds too, with exit code 2, and `--dry-run` writes
-nothing. With `--json` it prints the line and where it went, and the MCP server's `decide` tool answers with the
+nothing. Separate the areas with commas, or give `--areas` more than once. A text that starts with `--` goes
+after `--`, which ends the options. With `--json` it prints the line and where it went, and the MCP server's `decide` tool answers with the
 same object.
 
 ## How each question is answered

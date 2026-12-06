@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { AshlarError, type Loaded } from './config.ts';
 import { areasOf } from './knowledge/areas.ts';
 import {
@@ -43,7 +43,7 @@ const isKind = (kind: string): kind is DecisionKind => (DECISION_KINDS as readon
 function textOf(given: string): string {
   const text = given.trim();
   if (text === '') throw new AshlarError('Say what was decided, in one line.');
-  if (/[\r\n]/.test(text)) {
+  if (/[\r\n\u2028\u2029]/.test(text)) {
     throw new AshlarError(
       'A decision is one line: say it without line breaks, or record each part on its own.',
     );
@@ -65,11 +65,21 @@ function areaOf(given: string): string {
     throw new AshlarError(`An area is a folder, a file or *, with no brackets or commas: ${area} isn't one.`);
   }
   const path = tidy(area);
-  if (isAbsolute(area) || /^[A-Za-z]:/.test(area) || path === '..' || path.startsWith('../')) {
+  if (path.startsWith('/') || /^[A-Za-z]:/.test(path) || path === '..' || path.startsWith('../')) {
     throw new AshlarError(`${area} lies outside the repository: name it from the repository's root.`);
   }
   if (path === '') throw new AshlarError('Name the area as a folder or a file, or * for everywhere.');
   return path;
+}
+
+function namedAs(root: string, path: string): boolean {
+  let folder = root;
+  for (const part of path.split('/')) {
+    if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) return false;
+    if (!readdirSync(folder).includes(part)) return false;
+    folder = join(folder, part);
+  }
+  return true;
 }
 
 function areasFor(config: Loaded, given: readonly string[]): string[] {
@@ -79,7 +89,7 @@ function areasFor(config: Loaded, given: readonly string[]): string[] {
   }
   const guide = areasOf(config).map((area) => area.path);
   const unknown = areas.filter(
-    (area) => area !== EVERYWHERE && !guide.includes(area) && !existsSync(join(config.root, area)),
+    (area) => area !== EVERYWHERE && !guide.includes(area) && !namedAs(config.root, area),
   );
   if (unknown.length > 0) {
     const named = guide.length > 0 ? `one of the guide's areas (${guide.join(', ')}), ` : '';
@@ -99,16 +109,18 @@ function byOf(given: string): string {
 }
 
 function kindOf(given: string | undefined): DecisionKind {
-  const kind = given?.trim() || 'decision';
+  const kind = given === undefined ? 'decision' : given.trim();
   if (!isKind(kind))
-    throw new AshlarError(`A decision's kind is one of ${DECISION_KINDS.join(', ')}: not ${kind}.`);
+    throw new AshlarError(
+      `A decision's kind is one of ${DECISION_KINDS.join(', ')}: not ${kind || 'nothing'}.`,
+    );
   return kind;
 }
 
 function dateOf(given: string | undefined): string {
-  const date = given?.trim() || today();
+  const date = given === undefined ? today() : given.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isDate(date)) {
-    throw new AshlarError(`Give the date as 2026-12-03: ${date} isn't one.`);
+    throw new AshlarError(`Give the date as 2026-12-03: ${date || 'nothing'} isn't one.`);
   }
   return date;
 }
@@ -121,7 +133,7 @@ function appended(existing: string | null, line: string): string {
   if (existing === '') return `${line}\n`;
   const eol = existing.includes('\r\n') ? '\r\n' : '\n';
   const ended = existing.endsWith('\n') ? existing : `${existing}${eol}`;
-  const last = ended.trimEnd().split('\n').at(-1)?.trimEnd() ?? '';
+  const last = ended.split(/\r?\n/).at(-2)?.trimEnd() ?? '';
   const gap = last === '' || last.startsWith('- ') ? '' : eol;
   return `${ended}${gap}${line}${eol}`;
 }

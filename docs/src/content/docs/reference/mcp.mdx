@@ -34,9 +34,9 @@ camelCase, and its positional words: `decide` takes what was decided as `text`, 
 | `onboard`  | `check`                                         | `onboard.v1.json`  | The guide, unless `check` is `true`          |
 | `decide`   | `text`, `areas`, `by`, `kind`, `date`, `dryRun` | `decide.v1.json`   | The decisions file, unless `dryRun`          |
 
-`brief`, `affected` and `map` carry `readOnlyHint`. Every tool but `decide` carries `idempotentHint`: calling
-it twice does no more than calling it once. `decide` adds a line each time, and refuses a decision the file
-already holds.
+`brief`, `affected` and `map` carry `readOnlyHint`. Every tool but `decide` says `idempotentHint: true`:
+calling it twice does no more than calling it once. `decide` says `false`: it adds a line each time, and refuses
+a decision the file already holds.
 
 Each call loads `ashlar.config.ts` again, from the folder the server started in, so it sees an edit to the
 config, as a new run of the command would. `init` needs no config: it writes one, only where there is none.
