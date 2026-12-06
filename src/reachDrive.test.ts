@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -16,7 +17,7 @@ import {
   shellQuote,
 } from './reachDrive.ts';
 import { FEATURES, SIDEBAR, START } from './test/featureMap.ts';
-import { project, write } from './test/scratch.ts';
+import { project, scratch, write } from './test/scratch.ts';
 
 const FAKE_DRIVE = `import { appendFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
@@ -203,12 +204,38 @@ describe('a drive command that couldn’t give its result', () => {
 
 describe('the drive line', () => {
   it('quotes each argument for the shell only when it needs it', () => {
-    expect(shellQuote('Meta+k')).toBe('Meta+k');
-    expect(shellQuote('Rename…')).toBe("'Rename…'");
-    expect(shellQuote("it's")).toBe(`'it'\\''s'`);
-    expect(driveLine(' pnpm drive ', ['click', '--name', 'Delete path…'])).toBe(
+    expect(shellQuote('Meta+k', 'linux')).toBe('Meta+k');
+    expect(shellQuote('Rename…', 'linux')).toBe("'Rename…'");
+    expect(shellQuote("it's", 'linux')).toBe(`'it'\\''s'`);
+    expect(shellQuote('C:\\tools\\node.exe', 'win32')).toBe('C:\\tools\\node.exe');
+    expect(shellQuote('Save draft', 'win32')).toBe('^"Save^ draft^"');
+    expect(shellQuote('say "hi"', 'win32')).toBe('^"say^ \\^"hi\\^"^"');
+    expect(shellQuote('50%', 'win32')).toBe('^"50^%^"');
+    expect(driveLine(' pnpm drive ', ['click', '--name', 'Delete path…'], 'linux')).toBe(
       "pnpm drive click --name 'Delete path…'",
     );
+    expect(driveLine('pnpm drive', ['click', '--name', 'Delete path…'], 'win32')).toBe(
+      'pnpm drive click --name ^"Delete^ path…^"',
+    );
+  });
+
+  it('passes each argument through the platform’s shell as it was', () => {
+    const root = scratch({ 'echo.mjs': 'console.log(JSON.stringify(process.argv.slice(2)));\n' });
+    const args = [
+      'Save draft',
+      'Delete path…',
+      "it's",
+      'say "hi"',
+      '50% & more',
+      'a\\b\\',
+      '%PATH%',
+      'x,y',
+      '(one) | two',
+    ];
+    const line = driveLine(`${shellQuote(process.execPath)} echo.mjs`, args);
+    const run = spawnSync(line, { shell: true, cwd: root, encoding: 'utf8' });
+    expect(run.stderr).toBe('');
+    expect(JSON.parse(run.stdout)).toEqual(args);
   });
 });
 
@@ -291,7 +318,10 @@ say({ ok: true, file: null, tree: null });
 
 function rehearsing(files: Record<string, string> = {}): Loaded {
   const config = project({ 'rehearse.yaml': 'base: main\n', ...files }, BARE);
-  write(config.root, { 'node_modules/.bin/rehearse': FAKE_REHEARSE });
+  write(config.root, {
+    'node_modules/.bin/rehearse': FAKE_REHEARSE,
+    'node_modules/.bin/rehearse.cmd': '@node "%~dp0rehearse" %*\r\n',
+  });
   chmodSync(join(config.root, 'node_modules/.bin/rehearse'), 0o755);
   return config;
 }

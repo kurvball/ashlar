@@ -74,8 +74,8 @@ repository and install the tarball from a folder of your project:
 Never run a bare `npx ashlar`. A package named `ashlar` on npm is someone else's, and `npx` would download and
 run it. Use `pnpm exec ashlar`, `yarn ashlar` or `npx --no-install ashlar`.
 
-Ashlar needs Node 22.18 or later, which reads `ashlar.config.ts` without a build step, and Git. It checks
-TypeScript. Its stacks are `electron`, `tauri` and `web`.
+Ashlar needs Node 22.18 or later, which reads `ashlar.config.ts` without a build step, and Git, on Linux, macOS
+or Windows. It checks TypeScript. Its stacks are `electron`, `tauri` and `web`.
 
 ## A config for an app
 

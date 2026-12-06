@@ -8,7 +8,7 @@ No apps are laid out in `ashlar.config.ts`: the areas below are its folders.
 
 ## How to run and check it
 
-- `build`: `rm -rf dist && tsc -p tsconfig.build.json`
+- `build`: `node -e "require('node:fs').rmSync('dist', { recursive: true, force: true })" && tsc -p tsconfig.build.json`
 - `test`: `vitest run`
 - `typecheck`: `tsc --noEmit`
 - `lint`: `node scripts/private-names.ts && node scripts/docs-check.ts && prettier --check . && oxlint src scripts docs/scripts && node src/cli.ts check && node src/cli.ts onboard --check`

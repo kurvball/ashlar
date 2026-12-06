@@ -9,7 +9,7 @@ import type { FolderRule } from './rules.ts';
 const unquoted = (value: string): string => value.replace(/^(['"])(.*)\1$/, '$2');
 
 export function topField(text: string, key: string): string | null {
-  const lines = text.split('\n');
+  const lines = text.split(/\r?\n/);
   const at = lines.findIndex((line) => line.startsWith(`${key}:`));
   if (at === -1) return null;
   const value = lines[at]!.slice(key.length + 1)

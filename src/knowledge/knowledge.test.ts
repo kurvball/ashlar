@@ -115,6 +115,14 @@ describe('folder rules', () => {
     ]);
   });
 
+  it('reads a rule saved with Windows line endings', () => {
+    const rule = parseRule(
+      "---\r\npaths: ['src/a/**']\r\ngotcha: DB-1\r\n---\r\n# A\r\n\r\nWrite once.\r\n",
+      'r.md',
+    );
+    expect(rule).toMatchObject({ title: 'A', paths: ['src/a/**'], gotcha: 'DB-1' });
+  });
+
   it('refuses frontmatter keys it does not read, and frontmatter that never closes', () => {
     expect(() => parseRule('---\nglobs: src/**\n---\n', '.claude/rules/x.md')).toThrow(
       '.claude/rules/x.md:2: Ashlar reads only these frontmatter keys',
