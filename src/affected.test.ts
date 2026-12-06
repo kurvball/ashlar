@@ -102,6 +102,28 @@ describe('ashlar affected', () => {
     expect(since.unreached).toEqual([]);
   });
 
+  it('reads a deleted file and the changes from git when include names the root', () => {
+    const config = project(
+      {
+        'src/old.ts': 'export const old = 1;\n',
+        'src/use.ts': 'import { old } from "./old.ts";\nexport const use = old;\n',
+        'src/use.test.ts': 'import { use } from "./use.ts";\nexport const seen = use;\n',
+      },
+      { include: ['.'] },
+    );
+    committed(config.root);
+    rmSync(join(config.root, 'src/old.ts'));
+    write(config.root, { 'src/use.ts': 'export const use = 1;\n' });
+    expect(affected(config, { files: ['src/old.ts'], cwd: config.root })).toMatchObject({
+      tests: ['src/use.test.ts'],
+      deleted: ['src/old.ts'],
+    });
+    expect(affected(config, { files: [], since: 'main', cwd: config.root }).changed).toEqual([
+      'src/old.ts',
+      'src/use.ts',
+    ]);
+  });
+
   it('reports a deleted test apart, and never as a file no test reaches', () => {
     const config = project(kit);
     committed(config.root);

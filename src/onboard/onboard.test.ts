@@ -343,6 +343,28 @@ describe('ashlar snapshot', () => {
   });
 });
 
+describe('a project whose include or app is its root', () => {
+  const root = {
+    'package.json': JSON.stringify({ name: 'shop', scripts: { test: 'vitest run' } }),
+    'src/cart/cart.ts': 'export const cart = 1;\n',
+    'lib/lib.ts': 'export const lib = 1;\n',
+  };
+
+  it('takes each folder of the root as an area, named from the root', () => {
+    const plain = project(root, { include: ['.'], onboard: { owner: '@lead' } });
+    expect(onboard(plain, { check: true }).areas.map((area) => [area.path, area.page])).toEqual([
+      ['lib', 'docs/onboarding/areas/lib.md'],
+      ['src', 'docs/onboarding/areas/src.md'],
+    ]);
+    const app = project(root, {
+      include: ['.'],
+      apps: [{ root: '.', stack: 'web', main: ['.'], renderer: [], shared: [], areas: ['*'] }],
+      onboard: { owner: '@lead' },
+    });
+    expect(onboard(app, { check: true }).areas.map((area) => area.path)).toEqual(['lib', 'src']);
+  });
+});
+
 describe('a memory folder: the decisions file and the guide in a folder with other files', () => {
   const memory = {
     ...files,

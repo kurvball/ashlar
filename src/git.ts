@@ -13,6 +13,8 @@ function git(root: string, args: string[]): string | null {
   return run.status === 0 ? run.stdout : null;
 }
 
+const pathspecs = (folders: readonly string[]): string[] => folders.map((folder) => folder || '.');
+
 function lines(output: string | null): string[] {
   return (output ?? '').split('\n').filter((line) => line !== '');
 }
@@ -41,13 +43,13 @@ function baseOf(root: string, since: string | undefined): string | null {
 }
 
 export function untracked(root: string, folders: string[]): string[] {
-  return lines(git(root, ['ls-files', '--others', '--exclude-standard', '--', ...folders]));
+  return lines(git(root, ['ls-files', '--others', '--exclude-standard', '--', ...pathspecs(folders)]));
 }
 
 export function changedSince(root: string, ref: string, folders: string[] = []): string[] {
   const base = mergeBase(root, ref);
   const changed = lines(
-    git(root, ['diff', '--relative', '--name-only', '--no-renames', base, '--', ...folders]),
+    git(root, ['diff', '--relative', '--name-only', '--no-renames', base, '--', ...pathspecs(folders)]),
   );
   return [...new Set([...changed, ...untracked(root, folders)])].sort();
 }
@@ -60,7 +62,7 @@ export interface Renamed {
 export function renamedSince(root: string, folders: string[], since?: string): Renamed[] {
   const base = baseOf(root, since);
   if (base === null) return [];
-  const listed = git(root, ['diff', '--relative', '--name-status', '-M', base, '--', ...folders]);
+  const listed = git(root, ['diff', '--relative', '--name-status', '-M', base, '--', ...pathspecs(folders)]);
   return lines(listed).flatMap((line) => {
     const [status = '', from, to] = line.split('\t');
     return status.startsWith('R') && from && to ? [{ from, to }] : [];
@@ -82,7 +84,7 @@ export function changedLines(root: string, folders: string[], since?: string): C
     '-M',
     base,
     '--',
-    ...folders,
+    ...pathspecs(folders),
   ]);
   let file: string | null = null;
   for (const line of lines(diff)) {
@@ -131,7 +133,7 @@ function said(output: string | Buffer | null): string {
 
 export function atRef<T>(config: Loaded, ref: string, read: (tree: Tree) => T): T | null {
   knownRef(config.root, ref);
-  const wanted = [...config.include, 'tsconfig.json'];
+  const wanted = [...pathspecs(config.include), 'tsconfig.json'];
   const listing = spawnSync('git', ['ls-tree', '--name-only', ref, '--', ...wanted], {
     cwd: config.root,
     encoding: 'utf8',
