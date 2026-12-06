@@ -32,11 +32,16 @@ export interface DriveOptions {
 
 const BARE = /^[A-Za-z0-9_./:=@%+,-]+$/;
 
-export const shellQuote = (arg: string): string =>
-  BARE.test(arg) ? arg : `'${arg.replaceAll("'", `'\\''`)}'`;
+export const shellQuote = (arg: string, platform: NodeJS.Platform = process.platform): string => {
+  if (BARE.test(arg)) return arg;
+  return platform === 'win32' ? `"${arg.replaceAll('"', '\\"')}"` : `'${arg.replaceAll("'", `'\\''`)}'`;
+};
 
-export const driveLine = (drive: string, args: readonly string[]): string =>
-  [drive.trim(), ...args.map(shellQuote)].join(' ');
+export const driveLine = (
+  drive: string,
+  args: readonly string[],
+  platform: NodeJS.Platform = process.platform,
+): string => [drive.trim(), ...args.map((arg) => shellQuote(arg, platform))].join(' ');
 
 export function driveOf(config: Loaded): string {
   const drive = driveCommandOf(config);
@@ -133,7 +138,8 @@ function spawnDrive(config: Loaded, args: readonly string[], options: DriveOptio
   const line = driveLine(driveOf(config), [...args, '--json']);
   const env = options.scheme ? { ...process.env, [SCHEME_VARIABLE]: options.scheme } : process.env;
   const started = performance.now();
-  const run = spawnSync('/bin/sh', ['-c', line], {
+  const run = spawnSync(line, {
+    shell: true,
     cwd: config.root,
     encoding: 'utf8',
     env,

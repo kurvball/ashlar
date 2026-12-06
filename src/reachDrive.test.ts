@@ -203,11 +203,16 @@ describe('a drive command that couldn’t give its result', () => {
 
 describe('the drive line', () => {
   it('quotes each argument for the shell only when it needs it', () => {
-    expect(shellQuote('Meta+k')).toBe('Meta+k');
-    expect(shellQuote('Rename…')).toBe("'Rename…'");
-    expect(shellQuote("it's")).toBe(`'it'\\''s'`);
-    expect(driveLine(' pnpm drive ', ['click', '--name', 'Delete path…'])).toBe(
+    expect(shellQuote('Meta+k', 'linux')).toBe('Meta+k');
+    expect(shellQuote('Rename…', 'linux')).toBe("'Rename…'");
+    expect(shellQuote("it's", 'linux')).toBe(`'it'\\''s'`);
+    expect(shellQuote('Save draft', 'win32')).toBe('"Save draft"');
+    expect(shellQuote('say "hi"', 'win32')).toBe('"say \\"hi\\""');
+    expect(driveLine(' pnpm drive ', ['click', '--name', 'Delete path…'], 'linux')).toBe(
       "pnpm drive click --name 'Delete path…'",
+    );
+    expect(driveLine('pnpm drive', ['click', '--name', 'Delete path…'], 'win32')).toBe(
+      'pnpm drive click --name "Delete path…"',
     );
   });
 });
