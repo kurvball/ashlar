@@ -2,6 +2,7 @@ import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, relative } from 'node:path';
 import { AshlarError, type ErrorCode } from './config.ts';
+import { tidy } from './layout.ts';
 
 export interface ErrorJson {
   v: 1;
@@ -24,7 +25,7 @@ function spellings(folder: string): string[] {
     real = folder;
   }
   return [...new Set([folder, real])]
-    .filter((path) => path !== '' && path !== '/')
+    .filter((path) => path !== '' && path !== '/' && !/^[A-Za-z]:\\?$/.test(path))
     .sort((a, b) => b.length - a.length);
 }
 
@@ -33,8 +34,8 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function replaced(text: string, folder: string, inside: string, whole: string): string {
   const name = escaped(folder);
   return text
-    .replace(new RegExp(`${name}/`, 'g'), inside)
-    .replace(new RegExp(`${name}(?![\\w./-])`, 'g'), whole);
+    .replace(new RegExp(`${name}[/\\\\]`, 'g'), inside)
+    .replace(new RegExp(`${name}(?![\\w./\\\\-])`, 'g'), whole);
 }
 
 export function scrubbed(text: string, places: Places = here()): string {
@@ -47,7 +48,7 @@ export function scrubbed(text: string, places: Places = here()): string {
 function shownFile(file: string, places: Places): string {
   if (!isAbsolute(file)) return file;
   const inside = relative(places.cwd, file);
-  return inside && !inside.startsWith('..') && !isAbsolute(inside) ? inside : scrubbed(file, places);
+  return inside && !inside.startsWith('..') && !isAbsolute(inside) ? tidy(inside) : scrubbed(file, places);
 }
 
 export function errorJson(error: unknown, places: Places = here()): ErrorJson {

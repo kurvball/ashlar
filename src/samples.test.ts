@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { checkConfig } from './configCheck.ts';
 import { parseDecisions } from './knowledge/decisions.ts';
@@ -17,11 +17,11 @@ function filesIn(folder: string): string[] {
   });
 }
 
-const samples = filesIn(SAMPLES).map((file) => relative(SAMPLES, file));
+const samples = filesIn(SAMPLES).map((file) => relative(SAMPLES, file).replaceAll('\\', '/'));
 const named = (end: string) => samples.filter((file) => file.endsWith(end));
 const text = (sample: string) => readFileSync(join(SAMPLES, sample), 'utf8');
 const load = async (sample: string) =>
-  ((await import(join(SAMPLES, sample))) as { default: unknown }).default;
+  ((await import(pathToFileURL(join(SAMPLES, sample)).href)) as { default: unknown }).default;
 
 describe('the docs samples', () => {
   it('are each shown on a page, so what a reader copies is what this test ran', () => {
@@ -71,13 +71,13 @@ describe('the docs samples', () => {
   });
 
   it('runs the tutorial code, before and after its fix', async () => {
-    const start = (await import(join(SAMPLES, 'tutorial/start/src/total.ts'))) as {
+    const start = (await import(pathToFileURL(join(SAMPLES, 'tutorial/start/src/total.ts')).href)) as {
       total: (prices: number[]) => number;
     };
-    const broken = (await import(join(SAMPLES, 'tutorial/break/src/total.ts'))) as {
+    const broken = (await import(pathToFileURL(join(SAMPLES, 'tutorial/break/src/total.ts')).href)) as {
       total: (prices: number[]) => number;
     };
-    const fixed = (await import(join(SAMPLES, 'tutorial/fix/src/total.ts'))) as {
+    const fixed = (await import(pathToFileURL(join(SAMPLES, 'tutorial/fix/src/total.ts')).href)) as {
       cartTotal: (prices: number[]) => number;
     };
     expect([start.total([2, 3]), broken.total([2, 3]), fixed.cartTotal([2, 3])]).toEqual([5, 5, 5]);

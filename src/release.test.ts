@@ -199,7 +199,7 @@ describe('Added in at release', () => {
     writeFileSync(join(docs, 'src/content/docs/reference/api.mdx'), '## lint\n\n<Since v="unreleased" />\n');
     writeFileSync(join(docs, 'src/content/docs/reference/old.mdx'), '## check\n\n<Since v="0.1.0" />\n');
     const stamped = stampUnreleased(docs, '1.3.0');
-    expect(stamped.map((file) => file.slice(docs.length + 1)).sort()).toEqual([
+    expect(stamped.map((file) => file.slice(docs.length + 1).replaceAll('\\', '/')).sort()).toEqual([
       'since.json',
       'src/content/docs/reference/api.mdx',
     ]);

@@ -69,7 +69,7 @@ pnpm install
 | `pnpm contracts`  | Runs each `--json` command on a fixed project, on `main` and on your work, and fails on a change to what one prints that no changeset announces.       |
 
 All seven pass before a pull request is merged. CI runs them on Node 22 and 24, and compares the contracts once,
-on Node 24. A change that means to change a JSON output says so in its changeset, below the summary:
+on Node 24. It runs them on Windows too, with Node 24, all but the docs build and the contracts. A change that means to change a JSON output says so in its changeset, below the summary:
 
 ````md title=".changeset/check-counts-files.md"
 ---
