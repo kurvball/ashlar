@@ -11,6 +11,7 @@ export {
   type SkillsConfig,
 } from './config.ts';
 export { checkConfig } from './configCheck.ts';
+export { decide, decideText, type DecideInput, type DecideReport, type DecisionsAt } from './decide.ts';
 export {
   DRIVE_COMMANDS,
   parseDrive,

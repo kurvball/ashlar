@@ -1,0 +1,8 @@
+name: A decision, recorded with --decisions in a project with no config
+describe: 'ashlar decide --decisions --json on the desk fixture with no ashlar.config.ts, with --dry-run so nothing is written: the decisions file comes from the flag, and each area from the folder it runs in.'
+covers: ['src/decide.ts', 'src/cli.ts', 'schema/decide.v1.json']
+contract: true
+run: node contracts/answer.mjs fresh {{output}}/decide-decisions.json decide "Reads go through the cache." --decisions memory/decisions.md --areas desktop/electron-main/store --by @lead --kind rule --date 2026-12-03 --dry-run --json
+output:
+  file: decide-decisions.json
+  layout: json

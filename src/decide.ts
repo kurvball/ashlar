@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { AshlarError, type Loaded } from './config.ts';
+import { dirname, join, relative, resolve } from 'node:path';
+import { AshlarError, CONFIG_FILE, findConfig, loadConfig, settle, type Loaded } from './config.ts';
 import { areasOf } from './knowledge/areas.ts';
 import {
   DECISION_KINDS,
@@ -23,6 +23,11 @@ export interface DecideInput {
   kind?: string;
   date?: string;
   dryRun?: boolean;
+}
+
+export interface DecisionsAt {
+  root: string;
+  decisions: string;
 }
 
 export interface DecideReport {
@@ -138,7 +143,40 @@ function appended(existing: string | null, line: string): string {
   return `${ended}${gap}${line}${eol}`;
 }
 
-export function decide(config: Loaded, input: DecideInput): DecideReport {
+function withDecisions(config: Loaded, given: string, from: string): Loaded {
+  const file = tidy(relative(config.root, resolve(from, given)));
+  if (
+    file === '' ||
+    file === '..' ||
+    file.startsWith('../') ||
+    file.startsWith('/') ||
+    /^[A-Za-z]:/.test(file)
+  ) {
+    throw new AshlarError(
+      `${given} lies outside the project: name a decisions file inside it, such as memory/decisions.md.`,
+    );
+  }
+  return { ...config, onboard: { ...config.onboard, decisions: file } };
+}
+
+const bare = (root: string): Loaded => settle({ include: ['.'], onboard: { areas: [] } }, resolve(root));
+
+export async function configFor(cwd: string, decisions: string | undefined): Promise<Loaded> {
+  if (decisions === undefined) {
+    if (findConfig(cwd)) return loadConfig(cwd);
+    throw new AshlarError(
+      `There is no ${CONFIG_FILE} in ${resolve(cwd)} or above it: name the decisions file instead, with --decisions (decisions for the MCP tool), such as memory/decisions.md.`,
+      'config',
+    );
+  }
+  const config = findConfig(cwd) ? await loadConfig(cwd) : bare(cwd);
+  return withDecisions(config, decisions, cwd);
+}
+
+const isLoaded = (given: Loaded | DecisionsAt): given is Loaded => 'onboard' in given;
+
+export function decide(given: Loaded | DecisionsAt, input: DecideInput): DecideReport {
+  const config = isLoaded(given) ? given : withDecisions(bare(given.root), given.decisions, given.root);
   const text = textOf(input.text);
   const by = byOf(input.by);
   const kind = kindOf(input.kind);
@@ -146,6 +184,9 @@ export function decide(config: Loaded, input: DecideInput): DecideReport {
   const areas = areasFor(config, input.areas);
   const file = config.onboard.decisions;
   const path = join(config.root, file);
+  if (statSync(path, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new AshlarError(`${file} is a folder: name the decisions file in it.`, 'decisions', { file });
+  }
   const existing = existsSync(path) ? readFileSync(path, 'utf8') : null;
   const before = existing === null ? [] : parseDecisions(existing, file);
   const same = before.find(

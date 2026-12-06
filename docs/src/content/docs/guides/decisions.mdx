@@ -11,6 +11,7 @@ import sample0 from '../../../../samples/decisions/ashlar.config.ts?raw';
 import sample1 from '../../../../samples/decisions/DECISIONS.md?raw';
 import sample2 from '../../../../samples/decisions/.claude/rules/apps-desktop-src-features.md?raw';
 import sample3 from '../../../../samples/decisions/memory/ashlar.config.ts?raw';
+import sample4 from '../../../../samples/decisions/app/record.ts?raw';
 
 At the end of this guide, the onboarding guide's questions are answered by decisions and folder rules, each
 sent to its owner, and `ashlar onboard --check` keeps the guide current.
@@ -169,6 +170,22 @@ It refuses a secret and a decision the file already holds too, with exit code 2,
 nothing. Separate the areas with commas, or give `--areas` more than once. A text that starts with `--` goes
 after `--`, which ends the options. With `--json` it prints the line and where it went, and the MCP server's `decide` tool answers with the
 same object.
+
+In a project with no `ashlar.config.ts`, name the decisions file with `--decisions`. Ashlar finds it from the
+folder you run in, and checks each area against that folder:
+
+```console title="Terminal"
+$ pnpm exec ashlar decide "Prices are whole cents." --areas src/cart --by @robin --kind rule --decisions memory/decisions.md
+Wrote a decision to memory/decisions.md, at line 5:
+- 2026-12-06 @robin [src/cart] rule: Prices are whole cents.
+```
+
+A program records a decision with the `decide` export. It takes the config `settle` builds, or the project's
+root and its decisions file:
+
+<Code code={sample4} lang="ts" title="record.ts" />
+
+It returns the object `--json` prints, and throws an `AshlarError` with what it refused.
 
 ## How each question is answered
 

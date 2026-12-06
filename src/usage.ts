@@ -40,12 +40,13 @@ export const USAGE = `Usage:
       Prints what an agent needs before it changes those files: the data rules, the rules that apply
       there, the folder rules and gotchas, the decisions, the features and the open questions. Never
       access lines, and never a secret-shaped value.
-  ashlar decide <what> --areas <areas> --by <@handle> [--kind <kind>] [--date <date>] [--dry-run] [--json]
+  ashlar decide <what> --areas <areas> --by <@handle> [--kind <kind>] [--date <date>] [--decisions <file>] [--dry-run] [--json]
       Adds one decision line to the decisions file the config names, DECISIONS.md unless onboard.decisions
       says otherwise, so an agent proposes what a person decided in a pull request. --areas takes the
       guide's areas, folders or files, separated by commas, or * for everywhere. --kind is decision,
       rule, trust, access, owner or setup, decision unless given, and --date is today unless given.
-      It refuses an area it can't find, a secret, and a decision the file already holds. --dry-run
+      It refuses an area it can't find, a secret, and a decision the file already holds. --decisions
+      names the file instead, from the folder it runs in, and needs no ashlar.config.ts. --dry-run
       prints the line it would write, and writes nothing.
   ashlar mcp
       Serves init, brief, check, affected, map, onboard and decide as MCP tools on stdio, for agents.

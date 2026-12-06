@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
-import { decide, decideText } from './decide.ts';
+import { configFor, decide, decideText } from './decide.ts';
 import { init, initText } from './init.ts';
 import { errorJson, scrubbed } from './errors.ts';
 import { gateAnswer } from './gate.ts';
@@ -37,7 +37,7 @@ const FLAGS: Readonly<Record<string, readonly string[]>> = {
   rehearse: ['json'],
   mcp: [],
   init: ['dry-run', 'json'],
-  decide: ['areas', 'by', 'kind', 'date', 'dry-run', 'json'],
+  decide: ['areas', 'by', 'kind', 'date', 'decisions', 'dry-run', 'json'],
 };
 
 const VALUED: ReadonlyMap<string, string> = new Map([
@@ -47,6 +47,7 @@ const VALUED: ReadonlyMap<string, string> = new Map([
   ['by', 'a handle, such as @robin'],
   ['kind', 'a kind, such as rule'],
   ['date', 'a date, such as 2026-12-03'],
+  ['decisions', 'the decisions file, such as memory/decisions.md'],
 ]);
 
 interface Parsed {
@@ -132,6 +133,29 @@ async function main(args: string[]): Promise<number> {
     await serve();
     return 0;
   }
+  if (command === 'decide') {
+    if (positional.length !== 1) {
+      throw new AshlarError(
+        'Give `ashlar decide` what was decided, in quotes: ashlar decide "Prices are whole cents." --areas src/cart --by @robin',
+      );
+    }
+    const areas = values.get('areas');
+    const by = values.get('by');
+    if (areas === undefined)
+      throw new AshlarError('Name the areas it covers with `--areas`, such as `--areas src/cart`.');
+    if (by === undefined) throw new AshlarError('Say who decided with `--by`, such as `--by @robin`.');
+    const config = await configFor(process.cwd(), values.get('decisions'));
+    const report = decide(config, {
+      text: positional[0]!,
+      areas: areas.split(','),
+      by,
+      kind: values.get('kind'),
+      date: values.get('date'),
+      dryRun: flags.has('dry-run'),
+    });
+    print(json, report, decideText(report));
+    return 0;
+  }
   const config = await loadConfig();
   if (command === 'check') {
     if (flags.has('gate') && (json || flags.has('shrink') || flags.has('accept-rise'))) {
@@ -205,28 +229,6 @@ async function main(args: string[]): Promise<number> {
     if (positional.length > 0) throw new AshlarError('`ashlar rehearse` takes no files.');
     const fill = rehearseFill(config);
     print(json, fill, fillText(fill));
-    return 0;
-  }
-  if (command === 'decide') {
-    if (positional.length !== 1) {
-      throw new AshlarError(
-        'Give `ashlar decide` what was decided, in quotes: ashlar decide "Prices are whole cents." --areas src/cart --by @robin',
-      );
-    }
-    const areas = values.get('areas');
-    const by = values.get('by');
-    if (areas === undefined)
-      throw new AshlarError('Name the areas it covers with `--areas`, such as `--areas src/cart`.');
-    if (by === undefined) throw new AshlarError('Say who decided with `--by`, such as `--by @robin`.');
-    const report = decide(config, {
-      text: positional[0]!,
-      areas: areas.split(','),
-      by,
-      kind: values.get('kind'),
-      date: values.get('date'),
-      dryRun: flags.has('dry-run'),
-    });
-    print(json, report, decideText(report));
     return 0;
   }
   if (command === 'drive') return drive(config, positional, flags, values);

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { AshlarConfig } from './config.ts';
 import { decide, decideText, today } from './decide.ts';
 import { parseDecisions } from './knowledge/decisions.ts';
-import { DESKTOP_CONFIG, project } from './test/scratch.ts';
+import { DESKTOP_CONFIG, project, scratch } from './test/scratch.ts';
 
 const files = {
   'desktop/electron-renderer/features/board/Board.tsx': 'export const Board = () => null;\n',
@@ -148,6 +148,43 @@ describe('ashlar decide', () => {
       }),
     ).toThrow(expect.objectContaining({ code: 'secret' }));
     expect(read(config.root)).toBe(files['DECISIONS.md']);
+  });
+
+  it('records to a decisions file given with the project root, with no config', () => {
+    const root = scratch({
+      'src/cart/cart.ts': 'export const cart = 1;\n',
+      'memory/README.md': '# Memory\n',
+    });
+    const report = decide(
+      { root, decisions: 'memory/decisions.md' },
+      { ...robin, text: 'Prices are whole cents.', areas: ['src/cart'], kind: 'rule' },
+    );
+    expect(report).toMatchObject({ file: 'memory/decisions.md', wrote: true });
+    expect(read(root, 'memory/decisions.md')).toBe(
+      '# Decisions\n\n- 2026-12-03 @robin [src/cart] rule: Prices are whole cents.\n',
+    );
+    expect(
+      decide(
+        { root, decisions: join(root, 'memory/decisions.md') },
+        { ...robin, text: 'x', areas: ['*'], dryRun: true },
+      ).file,
+    ).toBe('memory/decisions.md');
+    expect(() =>
+      decide({ root, decisions: '../decisions.md' }, { ...robin, text: 'x', areas: ['*'] }),
+    ).toThrow(
+      '../decisions.md lies outside the project: name a decisions file inside it, such as memory/decisions.md.',
+    );
+    expect(() => decide({ root, decisions: 'memory' }, { ...robin, text: 'x', areas: ['*'] })).toThrow(
+      expect.objectContaining({
+        code: 'decisions',
+        message: 'memory is a folder: name the decisions file in it.',
+      }),
+    );
+    expect(() =>
+      decide({ root, decisions: 'memory/decisions.md' }, { ...robin, text: 'x', areas: ['src/till'] }),
+    ).toThrow(
+      /src\/till is no area of the guide, and no folder or file in this repository\. Name a folder or a file/,
+    );
   });
 
   it('refuses a decision the file already holds, and a file it cannot read', () => {

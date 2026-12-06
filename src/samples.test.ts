@@ -6,6 +6,7 @@ import { checkConfig } from './configCheck.ts';
 import { parseDecisions } from './knowledge/decisions.ts';
 import { parseRule } from './knowledge/rules.ts';
 import { reachScriptOf } from './reach.ts';
+import { scratch } from './test/scratch.ts';
 
 const SAMPLES = fileURLToPath(new URL('../docs/samples/', import.meta.url));
 const PAGES = fileURLToPath(new URL('../docs/src/content/docs/', import.meta.url));
@@ -68,6 +69,17 @@ describe('the docs samples', () => {
 
   it.each(named('attach.md'))('%s is an attach section with a heading', (sample) => {
     expect(text(sample)).toMatch(/^## /);
+  });
+
+  it('records a decision from code, in a project with no config', async () => {
+    const { record } = (await import(pathToFileURL(join(SAMPLES, 'decisions/app/record.ts')).href)) as {
+      record: (project: string) => { file: string; wrote: boolean; line: string };
+    };
+    const project = scratch({ 'src/cart/cart.ts': 'export const cart = 1;\n' });
+    expect(record(project)).toMatchObject({ file: 'memory/decisions.md', wrote: true });
+    expect(readFileSync(join(project, 'memory/decisions.md'), 'utf8')).toMatch(
+      /^- \d{4}-\d{2}-\d{2} @robin \[src\/cart\] rule: Prices are whole cents\.$/m,
+    );
   });
 
   it('runs the tutorial code, before and after its fix', async () => {
