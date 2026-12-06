@@ -5,7 +5,7 @@ import { isGlob } from '../glob.ts';
 import { tidy, within } from '../layout.ts';
 import { nameOfFolder } from '../map.ts';
 import { byText } from '../order.ts';
-import { EVERYWHERE, type Decision } from './decisions.ts';
+import { EVERYWHERE, HANDLE, type Decision } from './decisions.ts';
 
 export type AreaKind = 'feature' | 'area' | 'folder';
 
@@ -84,8 +84,6 @@ export function isCrossCutting(rule: { paths: string[] | null }): boolean {
 export function decisionCovers(decision: Pick<Decision, 'areas'>, path: string): boolean {
   return decision.areas.some((area) => overlaps(area, path));
 }
-
-const HANDLE = /^@[A-Za-z0-9][\w.-]*$/;
 
 export function ownerOf(config: Loaded, decisions: readonly Decision[], path: string): Owner | null {
   for (const [folder, handle] of config.onboard.owners) {

@@ -55,12 +55,27 @@ writes nothing. Show a person the config before you commit it.
 5. **Lower the baseline when you fixed breaks.** When `slack` is above zero, run `check` with
    `{ "shrink": true }` (`ashlar check --shrink`) and commit `ashlar.baseline.json` with the fix.
 
+## When a person decides something
+
+When a person tells you how something should be done, and it should outlive your task, record it as one
+decision, in their words, with their handle:
+
+- Tool: `decide` with `{ "text": "Prices are whole cents.", "areas": ["src/cart"], "by": "@robin", "kind": "rule" }`.
+- Command: `ashlar decide "Prices are whole cents." --areas src/cart --by @robin --kind rule --json`.
+
+It adds the line to the decisions file the config names, and answers with the `line` it wrote and where.
+Commit it in your pull request, so people review the decision with the change. An area is one of the guide's
+areas, a folder or a file, or `*` for everywhere. The `kind` is `decision` unless you give one: `rule` (what an
+agent must do there), `trust` (a document is current), `access` (who grants access, never a credential),
+`owner` (the text is the owner's handle) or `setup` (how to run something). Record only what a person decided,
+never your own guess.
+
 ## Rules
 
 - Never raise the baseline yourself. `acceptRise` (`--accept-rise`) takes a rise in for good: ask a person
   first, and say which rule and file.
 - Never edit `ashlar.baseline.json` or the onboarding guide by hand. `check --shrink` writes the baseline, and
-  `onboard` writes the guide.
+  `onboard` writes the guide. Add a decision with `decide`, not by editing the decisions file.
 - Never turn a rule off with a comment: there is no such comment. A rule is turned off only in
   `ashlar.config.ts`, by a person.
 - When `onboard` with `{ "check": true }` answers `ok: false`, the guide is stale: run `onboard` and commit

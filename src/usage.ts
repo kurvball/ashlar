@@ -40,9 +40,16 @@ export const USAGE = `Usage:
       Prints what an agent needs before it changes those files: the data rules, the rules that apply
       there, the folder rules and gotchas, the decisions, the features and the open questions. Never
       access lines, and never a secret-shaped value.
+  ashlar decide <what> --areas <areas> --by <@handle> [--kind <kind>] [--date <date>] [--dry-run] [--json]
+      Adds one decision line to the decisions file the config names, DECISIONS.md unless onboard.decisions
+      says otherwise, so an agent proposes what a person decided in a pull request. --areas takes the
+      guide's areas, folders or files, separated by commas, or * for everywhere. --kind is decision,
+      rule, trust, access, owner or setup, decision unless given, and --date is today unless given.
+      It refuses an area it can't find, a secret, and a decision the file already holds. --dry-run
+      prints the line it would write, and writes nothing.
   ashlar mcp
-      Serves init, brief, check, affected, map and onboard as MCP tools on stdio, for agents. Each tool
-      takes its command's options and answers with the object its command prints with --json.
+      Serves init, brief, check, affected, map, onboard and decide as MCP tools on stdio, for agents.
+      Each tool takes its command's options and answers with the object its command prints with --json.
   ashlar snapshot [--json]
       Prints where things stand today: the ratchet, the map, the decisions and questions, and each
       area's recent commits. It writes nothing.

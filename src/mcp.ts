@@ -3,19 +3,22 @@ import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import { affectedAnswer, briefAnswer, checkAnswer, mapAnswer, onboardAnswer } from './answers.ts';
 import { AshlarError, loadConfig, type Loaded } from './config.ts';
+import { decide } from './decide.ts';
 import { errorJson } from './errors.ts';
 import { init } from './init.ts';
+import { DECISION_KINDS } from './knowledge/decisions.ts';
 
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'] as const;
 
 export const INSTRUCTIONS =
-  'Ashlar checks a TypeScript repository against rules that came from corrections, and holds each file to a baseline that only shrinks. In a repository with no ashlar.config.ts, init writes one. Brief before you write, and check before you push: the skill at skill/ashlar/SKILL.md in the package teaches the loop.';
+  'Ashlar checks a TypeScript repository against rules that came from corrections, and holds each file to a baseline that only shrinks. In a repository with no ashlar.config.ts, init writes one. Brief before you write, check before you push, and record what a person decides with decide: the skill at skill/ashlar/SKILL.md in the package teaches the loop.';
 
 type Kind = 'boolean' | 'string' | 'paths';
 
 interface Argument {
   kind: Kind;
   description: string;
+  values?: readonly string[];
 }
 
 interface Answer {
@@ -29,6 +32,7 @@ interface Tool {
   args: Record<string, Argument>;
   required?: string[];
   readOnly: boolean;
+  idempotent?: boolean;
   run?: (config: Loaded, args: Record<string, unknown>) => Answer;
   start?: (args: Record<string, unknown>, cwd: string) => Answer;
 }
@@ -120,6 +124,36 @@ export const TOOLS: readonly Tool[] = [
     readOnly: false,
     run: (config, args) => ({ json: onboardAnswer(config, flag(args, 'check')) }),
   },
+  {
+    name: 'decide',
+    description:
+      'Records one decision a person made: adds a well-formed line to the decisions file the config names, so it is proposed in a pull request rather than written by hand. It refuses an area that is neither one of the guide’s areas nor a folder or file in the repository, a secret, and a decision the file already holds. With dryRun, answers with the line it would write, and writes nothing. Answers with decide.v1.json.',
+    args: {
+      text: { kind: 'string', description: 'What was decided, in one line, in the person’s words.' },
+      areas: { kind: 'paths', description: 'The guide’s areas, folders or files it covers, or * for everywhere.' },
+      by: { kind: 'string', description: 'Who decided, as a handle such as @robin.' },
+      kind: {
+        kind: 'string',
+        description: 'What kind of line it is: decision, unless given.',
+        values: DECISION_KINDS,
+      },
+      date: { kind: 'string', description: 'The day it was decided, as 2026-12-03: today, unless given.' },
+      dryRun: { kind: 'boolean', description: 'Answer with the line it would write, and write nothing.' },
+    },
+    required: ['text', 'areas', 'by'],
+    readOnly: false,
+    idempotent: false,
+    run: (config, args) => ({
+      json: decide(config, {
+        text: text(args, 'text')!,
+        areas: paths(args, 'areas'),
+        by: text(args, 'by')!,
+        kind: text(args, 'kind'),
+        date: text(args, 'date'),
+        dryRun: flag(args, 'dryRun'),
+      }),
+    }),
+  },
 ];
 
 const SCHEMA_DIR = new URL('../schema/', import.meta.url);
@@ -134,7 +168,7 @@ function inputSchemaOf(tool: Tool): Record<string, unknown> {
       name,
       arg.kind === 'paths'
         ? { type: 'array', items: { type: 'string' }, description: arg.description }
-        : { type: arg.kind, description: arg.description },
+        : { type: arg.kind, ...(arg.values ? { enum: arg.values } : {}), description: arg.description },
     ]),
   );
   return {
@@ -154,7 +188,7 @@ export function toolList(): Record<string, unknown>[] {
     annotations: {
       readOnlyHint: tool.readOnly,
       ...(tool.readOnly ? {} : { destructiveHint: false }),
-      idempotentHint: true,
+      idempotentHint: tool.idempotent ?? true,
       openWorldHint: false,
     },
   }));

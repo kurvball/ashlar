@@ -116,9 +116,9 @@ state machine.
 `ashlar skill onboard` tells an agent to learn an area before it changes it, and to keep what people decide:
 
 - Before changing files, run `ashlar brief` on them, and follow what it says.
-- When a person says how something should be done, and it should outlive the task, add one line to
-  `DECISIONS.md` with the date, their handle, the area and the kind. Only on a person's word, never on a
-  guess.
+- When a person says how something should be done, and it should outlive the task, record it with
+  `ashlar decide`: one line in `DECISIONS.md` with the date, their handle, the area and the kind. Only on a
+  person's word, never on a guess.
 - A rule for one folder can go in `.claude/rules/<folder>.md` instead, with `paths:` in its frontmatter, and
   `gotcha:` when it guards against a mistake made before.
 - Never put a secret, a credential, a token or an account detail in the repository, and never edit the
@@ -136,12 +136,14 @@ access or account details, and you never ask for them.
 
 ## When a person decides something
 
-When a person tells you how something should be done, and it should outlive your task, add one line to
-`DECISIONS.md` with today's date, their handle, the area and the kind:
+When a person tells you how something should be done, and it should outlive your task, record it with
+`pnpm exec ashlar decide`, in their words, with their handle, the area and the kind:
 
-```markdown
-- 2026-12-03 @their-handle [src/area] rule: What they decided, in their words.
+```sh
+pnpm exec ashlar decide "What they decided, in their words." --areas src/area --by @their-handle --kind rule
 ```
+
+It adds one line to `DECISIONS.md` with today's date, and prints it. Commit it with your change.
 ````
 
 It names the file `onboard.decisions` sets, `DECISIONS.md` unless the config says otherwise. See

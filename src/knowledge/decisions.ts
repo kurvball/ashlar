@@ -22,7 +22,9 @@ const LINE =
 
 export const DECISION_SHAPE = '- 2026-12-03 @owner [area, another/area] kind: what was decided';
 
-const isDate = (date: string): boolean => {
+export const HANDLE = /^@[A-Za-z0-9][\w.-]*$/;
+
+export const isDate = (date: string): boolean => {
   const at = new Date(`${date}T00:00:00Z`);
   return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === date;
 };

@@ -73,6 +73,7 @@ describe("each command's JSON, against its schema", () => {
       'affected',
       'brief',
       'check',
+      'decide',
       'dependents',
       'drive',
       'error',
@@ -115,6 +116,9 @@ describe("each command's JSON, against its schema", () => {
     });
     valid('error', answer(root, 'brief'));
     valid('error', answer(root, 'map', '--all'));
+    expect(answer(root, 'decide', 'x', '--areas', 'nowhere', '--by', '@lead')).toMatchObject({
+      error: { code: 'usage', says: expect.stringMatching(/^nowhere is no area of the guide/) },
+    });
     const bare = scratch({ 'src/a.ts': 'export const a = 1;\n' });
     const missing = answer(bare, 'map');
     valid('error', missing);
@@ -124,6 +128,15 @@ describe("each command's JSON, against its schema", () => {
     const rules = answer(broken, 'brief', 'desktop/electron-main/store/db.ts');
     valid('error', rules);
     expect(rules).toMatchObject({ error: { code: 'rules', file: '.claude/rules/store.md', line: 3 } });
+  });
+
+  it('matches decide, with dryRun and without', () => {
+    const root = project();
+    const said = ['Reads go through the cache.', '--areas', 'desktop/electron-main/store', '--by', '@lead'];
+    valid('decide', answer(root, 'decide', ...said, '--date', '2026-12-03', '--dry-run'));
+    const wrote = answer(root, 'decide', ...said, '--kind', 'rule');
+    valid('decide', wrote);
+    expect(wrote).toMatchObject({ file: 'DECISIONS.md', wrote: true, decision: { line: 2, kind: 'rule' } });
   });
 
   it('matches init, with dryRun and without', () => {

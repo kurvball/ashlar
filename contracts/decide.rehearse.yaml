@@ -1,0 +1,8 @@
+name: A decision, as ashlar decide --json prints it
+describe: "What an agent reads back after it records a decision, on the desk fixture, with --dry-run so nothing is written. A field that changes here changes for every reader of decide.v1.json."
+covers: ['src/decide.ts', 'src/knowledge/decisions.ts', 'schema/decide.v1.json']
+contract: true
+run: node contracts/answer.mjs desk {{output}}/decide.json decide "Reads go through the cache." --areas desktop/electron-main/store --by @lead --kind rule --date 2026-12-03 --dry-run --json
+output:
+  file: decide.json
+  layout: json
