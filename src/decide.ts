@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { AshlarError, CONFIG_FILE, findConfig, loadConfig, settle, type Loaded } from './config.ts';
 import { areasOf } from './knowledge/areas.ts';
@@ -143,15 +152,15 @@ function appended(existing: string | null, line: string): string {
   return `${ended}${gap}${line}${eol}`;
 }
 
+const outside = (path: string): boolean =>
+  path === '..' || path.startsWith('../') || path.startsWith('/') || /^[A-Za-z]:/.test(path);
+
+const real = (path: string): string => (existsSync(path) ? realpathSync(path) : resolve(path));
+
 function withDecisions(config: Loaded, given: string, from: string): Loaded {
-  const file = tidy(relative(config.root, resolve(from, given)));
-  if (
-    file === '' ||
-    file === '..' ||
-    file.startsWith('../') ||
-    file.startsWith('/') ||
-    /^[A-Za-z]:/.test(file)
-  ) {
+  const file = tidy(relative(config.root, resolve(real(from), given)));
+  if (file === '') throw new AshlarError('Name the decisions file, such as memory/decisions.md.');
+  if (outside(file)) {
     throw new AshlarError(
       `${given} lies outside the project: name a decisions file inside it, such as memory/decisions.md.`,
     );
@@ -159,7 +168,46 @@ function withDecisions(config: Loaded, given: string, from: string): Loaded {
   return { ...config, onboard: { ...config.onboard, decisions: file } };
 }
 
-const bare = (root: string): Loaded => settle({ include: ['.'], onboard: { areas: [] } }, resolve(root));
+function bare(root: string): Loaded {
+  if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new AshlarError(`${root} isn't a folder: give decide the project's root.`);
+  }
+  return settle({ include: ['.'], onboard: { areas: [] } }, realpathSync(root));
+}
+
+function there(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function placed(config: Loaded, file: string): string {
+  const path = join(config.root, file);
+  let found = path;
+  while (!there(found)) found = dirname(found);
+  const at = existsSync(found) ? realpathSync(found) : null;
+  if (at === null || outside(tidy(relative(realpathSync(config.root), at)))) {
+    throw new AshlarError(
+      `${file} leads outside the project through a link: name a decisions file inside it.`,
+      'decisions',
+      { file },
+    );
+  }
+  if (found === path && statSync(at).isDirectory()) {
+    throw new AshlarError(`${file} is a folder: name the decisions file in it.`, 'decisions', { file });
+  }
+  if (found !== path && !statSync(at).isDirectory()) {
+    throw new AshlarError(
+      `${tidy(relative(config.root, found))} is a file, so ${file} can't go in it.`,
+      'decisions',
+      { file },
+    );
+  }
+  return path;
+}
 
 export async function configFor(cwd: string, decisions: string | undefined): Promise<Loaded> {
   if (decisions === undefined) {
@@ -173,20 +221,27 @@ export async function configFor(cwd: string, decisions: string | undefined): Pro
   return withDecisions(config, decisions, cwd);
 }
 
-const isLoaded = (given: Loaded | DecisionsAt): given is Loaded => 'onboard' in given;
+function configOf(given: Loaded | DecisionsAt): Loaded {
+  if (typeof given === 'object' && given !== null && 'onboard' in given && typeof given.root === 'string')
+    return given;
+  const { root, decisions } = (given ?? {}) as Partial<DecisionsAt>;
+  if (typeof root !== 'string' || typeof decisions !== 'string') {
+    throw new AshlarError(
+      'Give decide the config settle builds, or { root, decisions }: the project’s root and its decisions file.',
+    );
+  }
+  return withDecisions(bare(root), decisions, root);
+}
 
 export function decide(given: Loaded | DecisionsAt, input: DecideInput): DecideReport {
-  const config = isLoaded(given) ? given : withDecisions(bare(given.root), given.decisions, given.root);
+  const config = configOf(given);
   const text = textOf(input.text);
   const by = byOf(input.by);
   const kind = kindOf(input.kind);
   const date = dateOf(input.date);
   const areas = areasFor(config, input.areas);
   const file = config.onboard.decisions;
-  const path = join(config.root, file);
-  if (statSync(path, { throwIfNoEntry: false })?.isDirectory()) {
-    throw new AshlarError(`${file} is a folder: name the decisions file in it.`, 'decisions', { file });
-  }
+  const path = placed(config, file);
   const existing = existsSync(path) ? readFileSync(path, 'utf8') : null;
   const before = existing === null ? [] : parseDecisions(existing, file);
   const same = before.find(

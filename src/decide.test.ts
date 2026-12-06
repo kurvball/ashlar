@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AshlarConfig } from './config.ts';
@@ -184,6 +184,32 @@ describe('ashlar decide', () => {
       decide({ root, decisions: 'memory/decisions.md' }, { ...robin, text: 'x', areas: ['src/till'] }),
     ).toThrow(
       /src\/till is no area of the guide, and no folder or file in this repository\. Name a folder or a file/,
+    );
+  });
+
+  it('refuses a decisions file a link leads out of the project, a file in its path, and no file at all', () => {
+    const away = scratch({ 'kept.md': '# Kept\n' });
+    const root = scratch({ 'src/cart/cart.ts': 'export const cart = 1;\n', 'notes.md': '# Notes\n' });
+    symlinkSync(away, join(root, 'away'), 'junction');
+    const one = { ...robin, text: 'x', areas: ['*'] };
+    expect(() => decide({ root, decisions: 'away/decisions.md' }, one)).toThrow(
+      'away/decisions.md leads outside the project through a link: name a decisions file inside it.',
+    );
+    expect(existsSync(join(away, 'decisions.md'))).toBe(false);
+    expect(() => decide({ root, decisions: 'notes.md/decisions.md' }, one)).toThrow(
+      "notes.md is a file, so notes.md/decisions.md can't go in it.",
+    );
+    expect(() => decide({ root, decisions: '' }, one)).toThrow(
+      'Name the decisions file, such as memory/decisions.md.',
+    );
+    expect(() => decide({ root, decisions: '.' }, one)).toThrow(
+      'Name the decisions file, such as memory/decisions.md.',
+    );
+    expect(() => decide({ include: ['src'] } as never, one)).toThrow(/Give decide the config settle builds/);
+    const linked = join(scratch({}), 'project');
+    symlinkSync(root, linked, 'junction');
+    expect(decide({ root: linked, decisions: 'memory/decisions.md' }, { ...one, dryRun: true }).file).toBe(
+      'memory/decisions.md',
     );
   });
 
