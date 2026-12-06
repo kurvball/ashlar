@@ -380,10 +380,12 @@ describe('a memory folder: the decisions file and the guide in a folder with oth
     for (const file of ['memory/README.md', 'memory/notes.md', 'memory/rehearse.yaml', 'memory/decisions.md'])
       expect(read(root, file)).toBe(memory[file as keyof typeof memory]);
     expect(onboard(config, { check: true })).toMatchObject({ ok: true, stale: [], removed: [] });
-    expect(brief(config, ['desktop/electron-main/store']).decisions.map((d) => d.text)).toEqual([
+    expect(brief(config, ['desktop/electron-main/store'], root).decisions.map((d) => d.text)).toEqual([
       'One transaction per write.',
     ]);
-    expect(check(config)).toMatchObject({ ok: true });
+    expect(check(config).rises.map((rise) => rise.file)).toEqual([
+      'desktop/electron-renderer/features/inbox/reach.ts',
+    ]);
   });
 
   it('refuses to write the guide over a file it did not write, and writes nothing', () => {
@@ -398,5 +400,6 @@ describe('a memory folder: the decisions file and the guide in a folder with oth
     );
     expect(read(config.root, 'memory/README.md')).toBe(memory['memory/README.md']);
     expect(existsSync(join(config.root, 'memory/questions.md'))).toBe(false);
+    expect(onboard(config, { check: true })).toMatchObject({ ok: false, written: [] });
   });
 });

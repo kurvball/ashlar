@@ -200,15 +200,17 @@ Wrote the guide in memory/guide: 5 written, 0 removed.
 ```
 
 Ashlar reads decisions only from the decisions file. A `README.md`, notes with lists of their own, or a
-manifest beside it are never read as decisions, and the guide never writes over a file it didn't write. With
-`out: 'memory'`, the guide would write its `README.md` over the folder's own, so `ashlar onboard` stops:
+manifest beside it are never read as decisions. The first time the guide goes into a folder, it never writes
+over a file there. With `out: 'memory'`, the guide would write its `README.md` over the folder's own, so
+`ashlar onboard` stops:
 
 ```console title="Terminal"
 $ pnpm exec ashlar onboard
 memory/README.md isn't part of the guide, and `ashlar onboard` would write over it. Move it, or point `onboard.out` at a folder of the guide's own.
 ```
 
-It exits with 2 and writes nothing.
+It exits with 2 and writes nothing. Once the guide is in its folder, `ashlar onboard` writes its own pages again,
+edited by hand or not.
 
 ## Related
 
