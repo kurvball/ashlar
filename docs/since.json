@@ -18,7 +18,7 @@
     "mcp": "1.5.0",
     "init": "1.6.0",
     "decide": "1.9.0",
-    "decide --decisions": "unreleased"
+    "decide --decisions": "1.10.0"
   },
   "config": {
     "include": "0.1.0",
