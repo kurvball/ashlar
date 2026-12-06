@@ -26,14 +26,15 @@ export interface Owner {
 const isFolder = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
 
 function foldersOf(config: Loaded, pattern: string): string[] {
-  if (!pattern.endsWith('/*')) return isFolder(join(config.root, pattern)) ? [pattern] : [];
-  const parent = pattern.slice(0, -2);
+  if (pattern !== '*' && !pattern.endsWith('/*'))
+    return isFolder(join(config.root, pattern)) ? [pattern] : [];
+  const parent = pattern === '*' ? '' : pattern.slice(0, -2);
   if (!isFolder(join(config.root, parent))) return [];
   return readdirSync(join(config.root, parent), { withFileTypes: true })
     .filter(
       (entry) => entry.isDirectory() && !entry.name.startsWith('.') && !config.ignore.includes(entry.name),
     )
-    .map((entry) => tidy(`${parent}/${entry.name}`));
+    .map((entry) => (parent ? `${parent}/${entry.name}` : entry.name));
 }
 
 export function areasOf(config: Loaded, names: ReadonlyMap<string, string> = new Map()): Area[] {
@@ -48,7 +49,8 @@ export function areasOf(config: Loaded, names: ReadonlyMap<string, string> = new
       for (const path of foldersOf(config, pattern)) add(path, 'area', app.root);
   }
   const named =
-    config.onboard.areas ?? (config.apps.length === 0 ? config.include.map((folder) => `${folder}/*`) : []);
+    config.onboard.areas ??
+    (config.apps.length === 0 ? config.include.map((folder) => (folder ? `${folder}/*` : '*')) : []);
   for (const pattern of named) for (const path of foldersOf(config, pattern)) add(path, 'folder', null);
   return [...areas.values()].sort((a, b) => byText(a.path, b.path));
 }

@@ -102,6 +102,53 @@ describe('ashlar affected', () => {
     expect(since.unreached).toEqual([]);
   });
 
+  it('reads a deleted file and the changes from git when include names the root', () => {
+    const config = project(
+      {
+        'src/old.ts': 'export const old = 1;\n',
+        'src/use.ts': 'import { old } from "./old.ts";\nexport const use = old;\n',
+        'src/use.test.ts': 'import { use } from "./use.ts";\nexport const seen = use;\n',
+      },
+      { include: ['.'] },
+    );
+    committed(config.root);
+    rmSync(join(config.root, 'src/old.ts'));
+    write(config.root, { 'src/use.ts': 'export const use = 1;\n' });
+    expect(affected(config, { files: ['src/old.ts'], cwd: config.root })).toMatchObject({
+      tests: ['src/use.test.ts'],
+      deleted: ['src/old.ts'],
+    });
+    expect(affected(config, { files: [], since: 'main', cwd: config.root }).changed).toEqual([
+      'src/old.ts',
+      'src/use.ts',
+    ]);
+  });
+
+  it('follows CSS imports and workspace packages, and reads a root file named in any script, when include names the root', () => {
+    const config = project(
+      {
+        'résumé.md': '# Résumé\n',
+        'src/a.css': ':root { --ink: #111; }\n',
+        'src/b.css': '@import "./a.css";\n',
+        'src/style.test.ts': 'import "./b.css";\nexport const seen = 1;\n',
+        'sub/pkg/package.json': JSON.stringify({ name: '@acme/ui', exports: { '.': './src/index.ts' } }),
+        'sub/pkg/src/index.ts': 'export const ui = 1;\n',
+        'sub/pkg/src/gone.ts': 'export const gone = 1;\n',
+        'src/ui.test.ts': 'import { ui } from "@acme/ui";\nexport const seen = ui;\n',
+      },
+      { include: ['.'] },
+    );
+    committed(config.root);
+    expect(affected(config, { files: ['src/a.css'], cwd: config.root }).tests).toEqual(['src/style.test.ts']);
+    expect(affected(config, { files: ['sub/pkg/src/index.ts'], cwd: config.root }).tests).toEqual([
+      'src/ui.test.ts',
+    ]);
+    rmSync(join(config.root, 'sub/pkg/src/gone.ts'));
+    expect(affected(config, { files: ['sub/pkg/src/gone.ts'], cwd: config.root }).deleted).toEqual([
+      'sub/pkg/src/gone.ts',
+    ]);
+  });
+
   it('reports a deleted test apart, and never as a file no test reaches', () => {
     const config = project(kit);
     committed(config.root);

@@ -76,6 +76,18 @@ describe('the ratchet', () => {
     ]);
   });
 
+  it('marks the breaks on changed lines as new when include names the root', () => {
+    const config = project({ 'src/db.ts': 'export const db = 1;\n// a note\n' }, { include: ['.'] });
+    committed(config.root);
+    check(config, { shrink: true });
+    write(config.root, { 'src/db.ts': 'export const db = 1;\n// a note\n// and another\n' });
+    const [rise] = check(config).rises;
+    expect(rise?.breaks.map((found) => [found.line, found.fresh])).toEqual([
+      [2, false],
+      [3, true],
+    ]);
+  });
+
   it('fails on a new comment even where another one in its file went', () => {
     const config = project({ 'desktop/src/services/store/db.ts': commented });
     committed(config.root);
