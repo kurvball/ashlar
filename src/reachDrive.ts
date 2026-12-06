@@ -35,8 +35,17 @@ const BARE_ON_WINDOWS = /^[A-Za-z0-9_./:@+\\-]+$/;
 const CMD_META = /([()\][%!^"`<>&|;, *?])/g;
 
 function cmdQuote(arg: string): string {
-  const escaped = arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, '$1$1');
-  return `"${escaped}"`.replace(CMD_META, '^$1');
+  let quoted = '"';
+  let slashes = 0;
+  for (const char of arg) {
+    if (char === '\\') {
+      slashes += 1;
+      continue;
+    }
+    quoted += char === '"' ? `${'\\'.repeat(slashes * 2 + 1)}"` : `${'\\'.repeat(slashes)}${char}`;
+    slashes = 0;
+  }
+  return `${quoted}${'\\'.repeat(slashes * 2)}"`.replace(CMD_META, '^$1');
 }
 
 export const shellQuote = (arg: string, platform: NodeJS.Platform = process.platform): string => {
