@@ -42,7 +42,8 @@ export const DESKTOP_CONFIG: AshlarConfig = { include: ['desktop', 'packages'], 
 const roots: string[] = [];
 
 afterAll(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  for (const root of roots.splice(0))
+    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
 });
 
 export function write(root: string, files: Record<string, string>) {

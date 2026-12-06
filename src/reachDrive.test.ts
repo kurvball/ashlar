@@ -221,7 +221,17 @@ describe('the drive line', () => {
 
   it('passes each argument through the platform’s shell as it was', () => {
     const root = scratch({ 'echo.mjs': 'console.log(JSON.stringify(process.argv.slice(2)));\n' });
-    const args = ['Save draft', 'Delete path…', "it's", 'say "hi"', '50% & more', 'a\\b\\', '%PATH%', 'x,y', '(one) | two'];
+    const args = [
+      'Save draft',
+      'Delete path…',
+      "it's",
+      'say "hi"',
+      '50% & more',
+      'a\\b\\',
+      '%PATH%',
+      'x,y',
+      '(one) | two',
+    ];
     const line = driveLine(`${shellQuote(process.execPath)} echo.mjs`, args);
     const run = spawnSync(line, { shell: true, cwd: root, encoding: 'utf8' });
     expect(run.stderr).toBe('');

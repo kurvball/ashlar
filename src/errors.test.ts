@@ -59,9 +59,9 @@ describe('paths in what Ashlar says', () => {
     expect(scrubbed('C:\\Users\\robin\\work\\shop\\ashlar.config.ts has no default export.', windows)).toBe(
       'ashlar.config.ts has no default export.',
     );
-    expect(scrubbed('There is no ashlar.config.ts in C:\\Users\\robin\\work\\shop or above it.', windows)).toBe(
-      'There is no ashlar.config.ts in this folder or above it.',
-    );
+    expect(
+      scrubbed('There is no ashlar.config.ts in C:\\Users\\robin\\work\\shop or above it.', windows),
+    ).toBe('There is no ashlar.config.ts in this folder or above it.');
     expect(scrubbed('There is no ashlar.config.ts in C:\\Users\\robin\\notes or above it.', windows)).toBe(
       'There is no ashlar.config.ts in ~/notes or above it.',
     );
