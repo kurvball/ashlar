@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: ashlar mcp serves init, brief, check, affected, map and onboard as MCP tools on stdio. Each answers with the object its command prints with --json, and the Ashlar skill teaches agents the loop.
+description: ashlar mcp serves init, brief, check, affected, map, onboard and decide as MCP tools on stdio. Each answers with the object its command prints with --json, and the Ashlar skill teaches agents the loop.
 type: reference
 ---
 
@@ -22,19 +22,21 @@ Kurvball tool follows, set by [Rehearse's MCP page](https://rehearse.kurvball.ca
 ## Tools
 
 Each tool is one command, named with the command's word. Its arguments are the command's options in
-camelCase, and its positional words.
+camelCase, and its positional words: `decide` takes what was decided as `text`, and its areas as a list.
 
-| Tool       | Arguments                       | Answers with       | Changes files                                |
-| ---------- | ------------------------------- | ------------------ | -------------------------------------------- |
-| `init`     | `dryRun`                        | `init.v1.json`     | The config and the baseline, unless `dryRun` |
-| `brief`    | `paths`                         | `brief.v1.json`    | No                                           |
-| `check`    | `shrink`, `acceptRise`, `since` | `check.v1.json`    | The baseline, with `shrink` or `acceptRise`  |
-| `affected` | `files`, `since`                | `affected.v1.json` | No                                           |
-| `map`      | none                            | `map.v1.json`      | No                                           |
-| `onboard`  | `check`                         | `onboard.v1.json`  | The guide, unless `check` is `true`          |
+| Tool       | Arguments                                       | Answers with       | Changes files                                |
+| ---------- | ----------------------------------------------- | ------------------ | -------------------------------------------- |
+| `init`     | `dryRun`                                        | `init.v1.json`     | The config and the baseline, unless `dryRun` |
+| `brief`    | `paths`                                         | `brief.v1.json`    | No                                           |
+| `check`    | `shrink`, `acceptRise`, `since`                 | `check.v1.json`    | The baseline, with `shrink` or `acceptRise`  |
+| `affected` | `files`, `since`                                | `affected.v1.json` | No                                           |
+| `map`      | none                                            | `map.v1.json`      | No                                           |
+| `onboard`  | `check`                                         | `onboard.v1.json`  | The guide, unless `check` is `true`          |
+| `decide`   | `text`, `areas`, `by`, `kind`, `date`, `dryRun` | `decide.v1.json`   | The decisions file, unless `dryRun`          |
 
-`brief`, `affected` and `map` carry `readOnlyHint`. Every tool carries `idempotentHint`: calling it twice does
-no more than calling it once.
+`brief`, `affected` and `map` carry `readOnlyHint`. Every tool but `decide` says `idempotentHint: true`:
+calling it twice does no more than calling it once. `decide` says `false`: it adds a line each time, and refuses
+a decision the file already holds.
 
 Each call loads `ashlar.config.ts` again, from the folder the server started in, so it sees an edit to the
 config, as a new run of the command would. `init` needs no config: it writes one, only where there is none.

@@ -201,6 +201,28 @@ describe('the ashlar command', () => {
     });
   });
 
+  it('records a decision, taking --areas more than once and a text that starts with -- after --', () => {
+    const root = app();
+    const run = ashlar(
+      root,
+      'decide',
+      '--areas',
+      'desktop/src/services',
+      '--areas',
+      '*',
+      '--by',
+      '@robin',
+      '--date',
+      '2026-12-03',
+      '--',
+      '--no-verify is never used.',
+    );
+    expect(run).toMatchObject({ code: 0, err: '' });
+    expect(readFileSync(join(root, 'DECISIONS.md'), 'utf8')).toBe(
+      '# Decisions\n\n- 2026-12-03 @robin [desktop/src/services, *] decision: --no-verify is never used.\n',
+    );
+  });
+
   it('prints its own version with --version', () => {
     const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     const run = ashlar(app(), '--version');

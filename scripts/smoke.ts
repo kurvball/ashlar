@@ -173,7 +173,7 @@ function smoke(): void {
     const tools = (replies[1]?.result.tools as { name: string; outputSchema: { $id: string } }[]) ?? [];
     assert.deepEqual(
       tools.map((tool) => tool.name),
-      ['init', 'brief', 'check', 'affected', 'map', 'onboard'],
+      ['init', 'brief', 'check', 'affected', 'map', 'onboard', 'decide'],
     );
     assert.ok(tools.every((tool) => tool.outputSchema.$id.endsWith(`/${tool.name}.v1.json`)));
     assert.deepEqual(replies[2]?.result.structuredContent, map, 'the map tool answers as map --json does');

@@ -40,6 +40,30 @@ const CALLS: [string, Record<string, unknown>, string[]][] = [
   ],
   ['map', {}, ['map']],
   ['onboard', { check: true }, ['onboard', '--check']],
+  [
+    'decide',
+    {
+      text: 'One write per transaction.',
+      areas: ['desktop/src/services/store'],
+      by: '@robin',
+      kind: 'rule',
+      date: '2026-12-03',
+      dryRun: true,
+    },
+    [
+      'decide',
+      'One write per transaction.',
+      '--areas',
+      'desktop/src/services/store',
+      '--by',
+      '@robin',
+      '--kind',
+      'rule',
+      '--date',
+      '2026-12-03',
+      '--dry-run',
+    ],
+  ],
 ];
 
 let root = '';
@@ -63,17 +87,32 @@ afterAll(async () => {
 });
 
 describe('ashlar mcp, through an MCP client', () => {
-  it('names itself, and serves the five commands as tools with their schemas', async () => {
+  it('names itself, and serves the commands as tools with their schemas', async () => {
     expect(client.getServerVersion()).toEqual({ name: 'ashlar', version: VERSION });
     expect(client.getInstructions()).toContain('skill/ashlar/SKILL.md');
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['init', 'brief', 'check', 'affected', 'map', 'onboard']);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      'init',
+      'brief',
+      'check',
+      'affected',
+      'map',
+      'onboard',
+      'decide',
+    ]);
     for (const tool of tools) {
       expect(tool.outputSchema).toEqual(schemaOf(tool.name));
       expect(tool.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
     }
     const readOnly = tools.filter((tool) => tool.annotations?.readOnlyHint).map((tool) => tool.name);
     expect(readOnly).toEqual(['brief', 'affected', 'map']);
+    const repeatable = tools.filter((tool) => tool.annotations?.idempotentHint).map((tool) => tool.name);
+    expect(repeatable).not.toContain('decide');
+    const decide = tools.find((tool) => tool.name === 'decide');
+    expect(decide?.inputSchema).toMatchObject({
+      required: ['text', 'areas', 'by'],
+      properties: { kind: { enum: ['decision', 'rule', 'trust', 'access', 'owner', 'setup'] } },
+    });
   });
 
   it.each(CALLS)('answers %s with the object its command prints with --json', async (name, args, cli) => {
@@ -117,6 +156,12 @@ describe('ashlar mcp, through an MCP client', () => {
     });
     expect(await refusal('brief', { paths: 'desktop' })).toMatchObject({
       error: { code: 'usage', says: 'Give `paths` a list of paths.' },
+    });
+    expect(await refusal('decide', { text: 'x', areas: ['desktop/payments'], by: '@robin' })).toMatchObject({
+      error: { code: 'usage', says: expect.stringMatching(/^desktop\/payments is no area of the guide/) },
+    });
+    expect(await refusal('decide', { text: 'x', areas: ['*'] })).toMatchObject({
+      error: { code: 'usage', says: '`decide` needs by.' },
     });
   });
 });

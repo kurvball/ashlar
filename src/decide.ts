@@ -1,0 +1,183 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { AshlarError, type Loaded } from './config.ts';
+import { areasOf } from './knowledge/areas.ts';
+import {
+  DECISION_KINDS,
+  EVERYWHERE,
+  HANDLE,
+  isDate,
+  parseDecisions,
+  type Decision,
+  type DecisionKind,
+} from './knowledge/decisions.ts';
+import { secretsIn } from './knowledge/secrets.ts';
+import { tidy } from './layout.ts';
+
+export const DECIDE_VERSION = 1;
+
+export interface DecideInput {
+  text: string;
+  areas: readonly string[];
+  by: string;
+  kind?: string;
+  date?: string;
+  dryRun?: boolean;
+}
+
+export interface DecideReport {
+  version: typeof DECIDE_VERSION;
+  file: string;
+  wrote: boolean;
+  line: string;
+  decision: Decision;
+}
+
+const pad = (n: number): string => String(n).padStart(2, '0');
+
+export const today = (now: Date = new Date()): string =>
+  `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+const isKind = (kind: string): kind is DecisionKind => (DECISION_KINDS as readonly string[]).includes(kind);
+
+function textOf(given: string): string {
+  const text = given.trim();
+  if (text === '') throw new AshlarError('Say what was decided, in one line.');
+  if (/[\r\n\u2028\u2029]/.test(text)) {
+    throw new AshlarError(
+      'A decision is one line: say it without line breaks, or record each part on its own.',
+    );
+  }
+  const secret = secretsIn(text)[0];
+  if (secret) {
+    throw new AshlarError(
+      `What was decided holds what looks like ${secret.kind}. Secrets never enter the decisions file: say who grants access instead, as an \`access\` line, never the credential.`,
+      'secret',
+    );
+  }
+  return text;
+}
+
+function areaOf(given: string): string {
+  const area = given.trim();
+  if (area === EVERYWHERE) return EVERYWHERE;
+  if (/[[\],]/.test(area)) {
+    throw new AshlarError(`An area is a folder, a file or *, with no brackets or commas: ${area} isn't one.`);
+  }
+  const path = tidy(area);
+  if (path.startsWith('/') || /^[A-Za-z]:/.test(path) || path === '..' || path.startsWith('../')) {
+    throw new AshlarError(`${area} lies outside the repository: name it from the repository's root.`);
+  }
+  if (path === '') throw new AshlarError('Name the area as a folder or a file, or * for everywhere.');
+  return path;
+}
+
+function namedAs(root: string, path: string): boolean {
+  let folder = root;
+  for (const part of path.split('/')) {
+    if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) return false;
+    if (!readdirSync(folder).includes(part)) return false;
+    folder = join(folder, part);
+  }
+  return true;
+}
+
+function areasFor(config: Loaded, given: readonly string[]): string[] {
+  const areas = [...new Set(given.map(areaOf))];
+  if (areas.length === 0) {
+    throw new AshlarError('Name the areas it covers: folders, files, or * for everywhere.');
+  }
+  const guide = areasOf(config).map((area) => area.path);
+  const unknown = areas.filter(
+    (area) => area !== EVERYWHERE && !guide.includes(area) && !namedAs(config.root, area),
+  );
+  if (unknown.length > 0) {
+    const named = guide.length > 0 ? `one of the guide's areas (${guide.join(', ')}), ` : '';
+    throw new AshlarError(
+      `${unknown.join(', ')} ${unknown.length === 1 ? 'is' : 'are'} no area of the guide, and no folder or file in this repository. Name ${named}a folder or a file, or * for everywhere.`,
+    );
+  }
+  return areas;
+}
+
+function byOf(given: string): string {
+  const by = given.trim();
+  if (!HANDLE.test(by)) {
+    throw new AshlarError(`Say who decided as a handle, such as @robin: ${by || 'nothing'} isn't one.`);
+  }
+  return by;
+}
+
+function kindOf(given: string | undefined): DecisionKind {
+  const kind = given === undefined ? 'decision' : given.trim();
+  if (!isKind(kind))
+    throw new AshlarError(
+      `A decision's kind is one of ${DECISION_KINDS.join(', ')}: not ${kind || 'nothing'}.`,
+    );
+  return kind;
+}
+
+function dateOf(given: string | undefined): string {
+  const date = given === undefined ? today() : given.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isDate(date)) {
+    throw new AshlarError(`Give the date as 2026-12-03: ${date || 'nothing'} isn't one.`);
+  }
+  return date;
+}
+
+const sameAreas = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n');
+
+function appended(existing: string | null, line: string): string {
+  if (existing === null) return `# Decisions\n\n${line}\n`;
+  if (existing === '') return `${line}\n`;
+  const eol = existing.includes('\r\n') ? '\r\n' : '\n';
+  const ended = existing.endsWith('\n') ? existing : `${existing}${eol}`;
+  const last = ended.split(/\r?\n/).at(-2)?.trimEnd() ?? '';
+  const gap = last === '' || last.startsWith('- ') ? '' : eol;
+  return `${ended}${gap}${line}${eol}`;
+}
+
+export function decide(config: Loaded, input: DecideInput): DecideReport {
+  const text = textOf(input.text);
+  const by = byOf(input.by);
+  const kind = kindOf(input.kind);
+  const date = dateOf(input.date);
+  const areas = areasFor(config, input.areas);
+  const file = config.onboard.decisions;
+  const path = join(config.root, file);
+  const existing = existsSync(path) ? readFileSync(path, 'utf8') : null;
+  const before = existing === null ? [] : parseDecisions(existing, file);
+  const same = before.find(
+    (decision) => decision.kind === kind && decision.text === text && sameAreas(decision.areas, areas),
+  );
+  if (same)
+    throw new AshlarError(`${file}:${same.line} already records this ${kind}.`, 'decisions', {
+      file,
+      line: same.line,
+    });
+  const line = `- ${date} ${by} [${areas.join(', ')}] ${kind}: ${text}`;
+  const next = appended(existing, line);
+  const at = next.split('\n').length - 1;
+  const decision = parseDecisions(next, file).find((read) => read.line === at);
+  if (!decision || decision.text !== text || decision.kind !== kind || !sameAreas(decision.areas, areas)) {
+    throw new AshlarError(
+      `${file} wouldn't read the new line back as a decision: does it end inside a code block?`,
+      'decisions',
+      { file },
+    );
+  }
+  if (!input.dryRun) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, next);
+  }
+  return { version: DECIDE_VERSION, file, wrote: !input.dryRun, line, decision };
+}
+
+export function decideText(report: DecideReport): string {
+  const where = `${report.file}, at line ${report.decision.line}`;
+  const said = report.wrote
+    ? `Wrote a decision to ${where}:`
+    : `Would write a decision to ${where}, and wrote nothing:`;
+  return `${said}\n${report.line}\n`;
+}
