@@ -6,6 +6,14 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.10.1
+
+_Released 2026-12-06._
+
+### Patch Changes
+
+- A project whose `include` names its root (`'.'`) works as one that names its folders. The guide, `brief`, `snapshot` and `decide` name each folder of the root as `src`, not `/src`, so `snapshot` counts each area's commits again, and an app at the root with `areas: ['*']` gets those folders as its areas. `ashlar affected` follows CSS imports and workspace packages there again, and an app at the root asks about its `README.md` once. `ashlar check` marks the breaks on the lines a change touched and follows renamed files, and `affected` reads a deleted file from git, whatever the root's files are named: git refused the empty path Ashlar gave it for the root.
+
 ## 1.10.0
 
 _Released 2026-12-06._
