@@ -6,6 +6,19 @@ changesets merged since the release before it, under its version and release dat
 and patch changes; see [RELEASING.md](RELEASING.md). Versions up to 1.0.1 follow
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 1.9.0
+
+_Released 2026-12-06._
+
+### Minor Changes
+
+- `ashlar decide` records one decision: it adds a well-formed line to the decisions file the config names, so an agent proposes what a person decided in a pull request instead of editing the file by hand. It takes who decided (`--by`), the guide's areas, folders or files (`--areas`), a `--kind` and a `--date`, and refuses an area it can't find, a secret, malformed input and a decision the file already holds. It prints the line it wrote, or with `--json` the new `decide.v1.json`, and `--dry-run` writes nothing. `ashlar mcp` serves it as the `decide` tool, and the Ashlar and onboard skills now record decisions with it. On every command, `--` now ends the options, so what follows is read as it is.
+
+### Patch Changes
+
+- The decisions file and the guide can live together in a folder with other files, through `onboard.decisions` and `onboard.out`, such as `memory/decisions.md` and `memory/guide`. Only the decisions file's lines are read as decisions, and `ashlar onboard` now refuses to write the guide into a folder that doesn't hold it yet over a file it didn't write, such as the folder's own `README.md`, instead of replacing it. Two new contract scenarios prove it on a fixture with such a folder.
+- Ashlar runs on Windows, and CI checks it there. A drive command runs through the platform's shell, with each argument quoted for it, and `driveLine` takes the platform to quote for. A skill linked out of the repository is found on any drive.
+
 ## 1.8.2
 
 _Released 2026-12-04._
