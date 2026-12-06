@@ -8,7 +8,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { AshlarError, CONFIG_FILE, findConfig, loadConfig, settle, type Loaded } from './config.ts';
 import { areasOf } from './knowledge/areas.ts';
 import {
@@ -155,10 +155,34 @@ function appended(existing: string | null, line: string): string {
 const outside = (path: string): boolean =>
   path === '..' || path.startsWith('../') || path.startsWith('/') || /^[A-Za-z]:/.test(path);
 
-const real = (path: string): string => (existsSync(path) ? realpathSync(path) : resolve(path));
+function there(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function nearest(path: string): string | null {
+  let found = path;
+  while (!there(found)) {
+    const up = dirname(found);
+    if (up === found) return null;
+    found = up;
+  }
+  return found;
+}
+
+function realFolder(folder: string): string {
+  const found = nearest(folder);
+  if (found === null || !existsSync(found)) return folder;
+  return join(realpathSync(found), relative(found, folder));
+}
 
 function withDecisions(config: Loaded, given: string, from: string): Loaded {
-  const file = tidy(relative(config.root, resolve(real(from), given)));
+  const target = resolve(from, given);
+  const file = tidy(relative(config.root, join(realFolder(dirname(target)), basename(target))));
   if (file === '') throw new AshlarError('Name the decisions file, such as memory/decisions.md.');
   if (outside(file)) {
     throw new AshlarError(
@@ -175,21 +199,20 @@ function bare(root: string): Loaded {
   return settle({ include: ['.'], onboard: { areas: [] } }, realpathSync(root));
 }
 
-function there(path: string): boolean {
-  try {
-    lstatSync(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function placed(config: Loaded, file: string): string {
   const path = join(config.root, file);
-  let found = path;
-  while (!there(found)) found = dirname(found);
-  const at = existsSync(found) ? realpathSync(found) : null;
-  if (at === null || outside(tidy(relative(realpathSync(config.root), at)))) {
+  const found = nearest(path);
+  const at = found !== null && existsSync(found) ? realpathSync(found) : null;
+  if (found === null || at === null) {
+    throw new AshlarError(
+      `${file} goes through a broken link: name a decisions file inside the project.`,
+      'decisions',
+      {
+        file,
+      },
+    );
+  }
+  if (outside(tidy(relative(realpathSync(config.root), at)))) {
     throw new AshlarError(
       `${file} leads outside the project through a link: name a decisions file inside it.`,
       'decisions',
@@ -222,8 +245,13 @@ export async function configFor(cwd: string, decisions: string | undefined): Pro
 }
 
 function configOf(given: Loaded | DecisionsAt): Loaded {
-  if (typeof given === 'object' && given !== null && 'onboard' in given && typeof given.root === 'string')
-    return given;
+  const loaded = given as Partial<Loaded> | null;
+  if (
+    typeof loaded?.root === 'string' &&
+    Array.isArray(loaded.apps) &&
+    typeof loaded.onboard?.decisions === 'string'
+  )
+    return given as Loaded;
   const { root, decisions } = (given ?? {}) as Partial<DecisionsAt>;
   if (typeof root !== 'string' || typeof decisions !== 'string') {
     throw new AshlarError(
@@ -233,8 +261,28 @@ function configOf(given: Loaded | DecisionsAt): Loaded {
   return withDecisions(bare(root), decisions, root);
 }
 
-export function decide(given: Loaded | DecisionsAt, input: DecideInput): DecideReport {
+function inputOf(input: DecideInput): DecideInput {
+  const given = input as Partial<DecideInput> | null;
+  const strings = [given?.kind, given?.date].every(
+    (value) => value === undefined || typeof value === 'string',
+  );
+  if (
+    typeof given?.text !== 'string' ||
+    typeof given.by !== 'string' ||
+    !Array.isArray(given.areas) ||
+    !given.areas.every((area) => typeof area === 'string') ||
+    !strings
+  ) {
+    throw new AshlarError(
+      'Give decide { text, areas, by }, and kind, date or dryRun as you need them: areas is a list of strings, and text, by, kind and date are strings.',
+    );
+  }
+  return input;
+}
+
+export function decide(given: Loaded | DecisionsAt, asked: DecideInput): DecideReport {
   const config = configOf(given);
+  const input = inputOf(asked);
   const text = textOf(input.text);
   const by = byOf(input.by);
   const kind = kindOf(input.kind);

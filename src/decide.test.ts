@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AshlarConfig } from './config.ts';
+import { settle, type AshlarConfig } from './config.ts';
 import { decide, decideText, today } from './decide.ts';
 import { parseDecisions } from './knowledge/decisions.ts';
 import { DESKTOP_CONFIG, project, scratch } from './test/scratch.ts';
@@ -193,6 +193,10 @@ describe('ashlar decide', () => {
     symlinkSync(away, join(root, 'away'), 'junction');
     const one = { ...robin, text: 'x', areas: ['*'] };
     expect(() => decide({ root, decisions: 'away/decisions.md' }, one)).toThrow(
+      'away/decisions.md lies outside the project: name a decisions file inside it, such as memory/decisions.md.',
+    );
+    const configured = settle({ include: ['src'], onboard: { decisions: 'away/decisions.md' } }, root);
+    expect(() => decide(configured, one)).toThrow(
       'away/decisions.md leads outside the project through a link: name a decisions file inside it.',
     );
     expect(existsSync(join(away, 'decisions.md'))).toBe(false);
@@ -211,6 +215,16 @@ describe('ashlar decide', () => {
     expect(decide({ root: linked, decisions: 'memory/decisions.md' }, { ...one, dryRun: true }).file).toBe(
       'memory/decisions.md',
     );
+    expect(
+      decide({ root: linked, decisions: join(linked, 'memory/decisions.md') }, { ...one, dryRun: true }).file,
+    ).toBe('memory/decisions.md');
+    expect(() => decide({ root, onboard: {} } as never, one)).toThrow(/Give decide the config settle builds/);
+    expect(() => decide({ root, decisions: 'memory/decisions.md' }, undefined as never)).toThrow(
+      /Give decide \{ text, areas, by \}/,
+    );
+    expect(() =>
+      decide({ root, decisions: 'memory/decisions.md' }, { ...one, areas: 'src' } as never),
+    ).toThrow(/areas is a list of strings/);
   });
 
   it('refuses a decision the file already holds, and a file it cannot read', () => {
