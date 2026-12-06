@@ -4,7 +4,7 @@ import { AshlarError, type Loaded } from '../config.ts';
 import { ownerOf, type Area } from '../knowledge/areas.ts';
 import type { Decision } from '../knowledge/decisions.ts';
 import type { FolderRule } from '../knowledge/rules.ts';
-import { areaPage, guideOf, MARK } from './guide.ts';
+import { areaPage, GENERATED, guideOf } from './guide.ts';
 import { knowledgeOf } from './model.ts';
 import { questionsOf, type Question } from './questions.ts';
 
@@ -36,7 +36,7 @@ function generatedIn(root: string, out: string): string[] {
     for (const entry of readdirSync(join(root, out, folder), { withFileTypes: true })) {
       const path = folder ? `${folder}/${entry.name}` : entry.name;
       if (entry.isDirectory()) visit(path);
-      else if (entry.name.endsWith('.md') && readFileSync(join(root, out, path), 'utf8').includes(MARK))
+      else if (entry.name.endsWith('.md') && readFileSync(join(root, out, path), 'utf8').includes(GENERATED))
         found.push(path);
     }
   };
@@ -52,9 +52,10 @@ export function onboard(config: Loaded, options: { check?: boolean; json?: boole
   const ours = generatedIn(config.root, out);
   const theirs = [...files.keys()].filter((path) => {
     const file = join(config.root, out, path);
-    return existsSync(file) && !readFileSync(file, 'utf8').includes(MARK);
+    return existsSync(file) && !readFileSync(file, 'utf8').includes(GENERATED);
   });
-  if (!options.check && ours.length === 0 && theirs.length > 0) {
+  const present = [...files.keys()].some((path) => ours.includes(path));
+  if (!options.check && !present && theirs.length > 0) {
     const named = theirs.map((path) => `${out}/${path}`);
     throw new AshlarError(
       `${named.join(', ')} ${named.length === 1 ? "isn't" : "aren't"} part of the guide, and \`ashlar onboard\` would write over ${named.length === 1 ? 'it' : 'them'}. Move ${named.length === 1 ? 'it' : 'them'}, or point \`onboard.out\` at a folder of the guide's own.`,

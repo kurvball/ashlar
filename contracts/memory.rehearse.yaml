@@ -1,5 +1,5 @@
 name: The guide, from a decisions file kept in a folder with other files
-describe: "ashlar onboard --json on the desk fixture with onboard.decisions in memory/ and the guide in memory/guide, beside a README, notes with their own list, and a manifest. Only the decisions file's lines are read, and nothing else in the folder is written over."
+describe: "ashlar onboard --json on the desk fixture with onboard.decisions in memory/ and the guide in memory/guide, beside a README, notes with their own list, and a manifest. Only the decisions file's lines are read, and the guide's pages are the only files it writes."
 covers: ['src/onboard/onboard.ts', 'src/onboard/model.ts', 'src/knowledge/decisions.ts', 'contracts/desk.mjs']
 contract: true
 run: node contracts/answer.mjs memory {{output}}/memory.json onboard --json
