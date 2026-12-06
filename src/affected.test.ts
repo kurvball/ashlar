@@ -124,6 +124,31 @@ describe('ashlar affected', () => {
     ]);
   });
 
+  it('follows CSS imports and workspace packages, and reads a root file named in any script, when include names the root', () => {
+    const config = project(
+      {
+        'résumé.md': '# Résumé\n',
+        'src/a.css': ':root { --ink: #111; }\n',
+        'src/b.css': '@import "./a.css";\n',
+        'src/style.test.ts': 'import "./b.css";\nexport const seen = 1;\n',
+        'sub/pkg/package.json': JSON.stringify({ name: '@acme/ui', exports: { '.': './src/index.ts' } }),
+        'sub/pkg/src/index.ts': 'export const ui = 1;\n',
+        'sub/pkg/src/gone.ts': 'export const gone = 1;\n',
+        'src/ui.test.ts': 'import { ui } from "@acme/ui";\nexport const seen = ui;\n',
+      },
+      { include: ['.'] },
+    );
+    committed(config.root);
+    expect(affected(config, { files: ['src/a.css'], cwd: config.root }).tests).toEqual(['src/style.test.ts']);
+    expect(affected(config, { files: ['sub/pkg/src/index.ts'], cwd: config.root }).tests).toEqual([
+      'src/ui.test.ts',
+    ]);
+    rmSync(join(config.root, 'sub/pkg/src/gone.ts'));
+    expect(affected(config, { files: ['sub/pkg/src/gone.ts'], cwd: config.root }).deleted).toEqual([
+      'sub/pkg/src/gone.ts',
+    ]);
+  });
+
   it('reports a deleted test apart, and never as a file no test reaches', () => {
     const config = project(kit);
     committed(config.root);

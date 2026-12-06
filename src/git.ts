@@ -134,7 +134,7 @@ function said(output: string | Buffer | null): string {
 export function atRef<T>(config: Loaded, ref: string, read: (tree: Tree) => T): T | null {
   knownRef(config.root, ref);
   const wanted = [...pathspecs(config.include), 'tsconfig.json'];
-  const listing = spawnSync('git', ['ls-tree', '--name-only', ref, '--', ...wanted], {
+  const listing = spawnSync('git', ['ls-tree', '-z', '--name-only', ref, '--', ...wanted], {
     cwd: config.root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
@@ -142,9 +142,9 @@ export function atRef<T>(config: Loaded, ref: string, read: (tree: Tree) => T): 
   if (listing.status !== 0) {
     throw new AshlarError(`git couldn't list the files at ${ref}: ${said(listing.stderr)}`, 'git');
   }
-  const listed = lines(listing.stdout);
+  const listed = listing.stdout.split('\0').filter((name) => name !== '');
   if (listed.length === 0) return null;
-  const archive = spawnSync('git', ['archive', '--format=tar', ref, '--', ...listed], {
+  const archive = spawnSync('git', ['--literal-pathspecs', 'archive', '--format=tar', ref, '--', ...listed], {
     cwd: config.root,
     maxBuffer: 1024 * 1024 * 1024,
   });

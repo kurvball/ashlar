@@ -346,6 +346,7 @@ describe('ashlar snapshot', () => {
 describe('a project whose include or app is its root', () => {
   const root = {
     'package.json': JSON.stringify({ name: 'shop', scripts: { test: 'vitest run' } }),
+    'README.md': '# Shop\n',
     'src/cart/cart.ts': 'export const cart = 1;\n',
     'lib/lib.ts': 'export const lib = 1;\n',
   };
@@ -361,7 +362,11 @@ describe('a project whose include or app is its root', () => {
       apps: [{ root: '.', stack: 'web', main: ['.'], renderer: [], shared: [], areas: ['*'] }],
       onboard: { owner: '@lead' },
     });
-    expect(onboard(app, { check: true }).areas.map((area) => area.path)).toEqual(['lib', 'src']);
+    const report = onboard(app, { check: true });
+    expect(report.areas.map((area) => area.path)).toEqual(['lib', 'src']);
+    expect(report.questions.filter((question) => question.id.startsWith('trust:')).map((q) => q.id)).toEqual([
+      'trust:README.md',
+    ]);
   });
 });
 

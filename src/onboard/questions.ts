@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { AshlarError, type Loaded } from '../config.ts';
 import { decisionCovers, ownerOf, ruleCoversArea } from '../knowledge/areas.ts';
 import { EVERYWHERE } from '../knowledge/decisions.ts';
-import { tidy, within } from '../layout.ts';
+import { within } from '../layout.ts';
 import { byText } from '../order.ts';
 import { REACH_FILE } from '../reach.ts';
 import type { Knowledge } from './model.ts';
@@ -36,7 +36,7 @@ function scriptsOf(root: string, folder: string): Record<string, unknown> | null
 export function documentsOf(config: Loaded): string[] {
   const named = config.onboard.documents ?? [
     'README.md',
-    ...config.apps.map((app) => tidy(`${app.root}/README.md`)),
+    ...config.apps.map((app) => (app.root ? `${app.root}/README.md` : 'README.md')),
   ];
   return [...new Set(named)].filter((file) => existsSync(join(config.root, file))).sort();
 }

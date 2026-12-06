@@ -38,9 +38,10 @@ export function walkFolders(
       return;
     }
     for (const entry of entries) {
-      if (entry.isFile()) onFile?.(tidy(`${folder}/${entry.name}`));
+      const path = folder ? `${folder}/${entry.name}` : entry.name;
+      if (entry.isFile()) onFile?.(path);
       if (!entry.isDirectory() || entry.name.startsWith('.') || skip.has(entry.name)) continue;
-      visit(tidy(`${folder}/${entry.name}`));
+      visit(path);
     }
   };
   for (const folder of include) if (existsSync(join(root, folder))) visit(tidy(folder));
@@ -122,7 +123,7 @@ function flatExports(json: Record<string, unknown>): Record<string, string> {
 export function readWorkspace(root: string, include: string[], skip: Set<string>): Workspace {
   const tsconfigs: TsPaths[] = [];
   const packages: WorkspacePackage[] = [];
-  for (const folder of ['', ...walkFolders(root, include, skip)]) {
+  for (const folder of new Set(['', ...walkFolders(root, include, skip)])) {
     const tsconfig = join(root, folder, 'tsconfig.json');
     if (existsSync(tsconfig)) {
       const options = tsOptions(tsconfig, new Set());
